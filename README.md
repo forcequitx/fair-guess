@@ -1,6 +1,6 @@
 # <img src="apps/web/app/icon.svg" alt="" width="24" height="24"> Fair Guess
 
-**Fair Guess is a prediction market on Stellar for questions with a number as the answer. Instead of betting yes or no, you pick a range around your best guess, and you win if the result lands inside it. One pool of money prices every range at once, so each trade reshapes the whole forecast. This kind of market is called a distribution market.**
+**Fair Guess is a distribution market on Stellar, a new kind of prediction market. Most prediction markets ask yes or no and trade one chance. A distribution market asks for a number and trades the whole forecast: the chance of every possible result, in one market. You pick the range you believe in, and if the result lands inside it, each of your shares pays $1.**
 
 <p>
 <picture>
@@ -17,15 +17,23 @@
 
 ## <img src="assets/icons/lightbulb.svg" alt="" width="18" height="18"> Overview
 
-Every market asks for a number. It can be the price of Bitcoin in 5 minutes, an exchange rate in a month, tomorrow's highest temperature in Paris, or how often someone posts in a week.
+Take one question: where will the Mexican peso be on January 25?
 
-- **See the whole forecast.** Each market shows the chance of every possible range. Together, the chances always make 100%.
-- **Buy any range in one trade.** Drag over the chart, enter an amount and sign once. A share costs as much as the chance of its range, and it pays $1 if the result lands inside.
-- **Know your risk.** You can lose what you paid, and never more.
-- **Sell early.** Until trading stops, you can sell your shares back to the pool at the current price.
-- **Protect a bill.** If your company owes pesos or reais, enter the amount and a budget. One trade limits what the bill can cost you in dollars.
-- **Get paid automatically.** The contract reads final prices from Reflector, and my keeper copies event results from Polymarket. While the keeper runs, it also pays every winner.
-- **Build on it.** Any contract on Stellar can read a forecast with one call.
+**On a yes/no market,** the question has to be cut into many separate bets. Will it end above 19? Above 20? Above 21? Each bet has its own price and its own money behind it, and the prices do not have to fit together.
+
+**On a distribution market,** it stays one question. The possible results are split into ranges, and every range has a chance. Side by side, these chances are the **distribution**: one picture of where the number could end up, and how likely each result is. This picture is what you trade. When you buy a range, its chance goes up and all the others go down in the same trade, because one pool of money prices them together. The chances always add up to 100%.
+
+The idea comes from Paradigm's article [Distribution Markets](https://www.paradigm.xyz/writing/distribution-markets). I know of no other distribution market on Stellar.
+
+**What you can do with it:**
+
+- **Buy any range in one trade.** Drag over the chart, enter an amount and sign once. A range with a 41% chance costs about 41¢ a share, and each share pays $1 if the result lands inside.
+- **Sell before the end.** Until trading stops, the pool buys your shares back at the current price.
+- **Know your risk.** You can never lose more than you paid.
+- **Limit the cost of a bill.** If your company owes pesos or reais, enter the bill and a budget. One trade limits what the bill can cost you in dollars.
+- **Use the forecast in your own contract.** Any contract on Stellar can read the chance of every range with one call.
+
+There are markets on crypto prices, on exchange rates, and on events such as the weather, economic data and social media. For prices, the contract itself reads the result from Reflector. For events, my keeper copies the result from Polymarket. The keeper is a program that also opens the markets and pays the winners.
 
 Fair Guess runs on **Stellar testnet with test money only**. It has not been audited, and it is not insurance or financial advice.
 
@@ -37,7 +45,7 @@ Fair Guess runs on **Stellar testnet with test money only**. It has not been aud
 
 ## <img src="assets/icons/target.svg" alt="" width="18" height="18"> Why I built Fair Guess
 
-Many useful questions have a number as the answer, but prediction markets usually ask yes or no. On December 26, 2026, I looked at a Polymarket question about how many posts Elon Musk makes in one week. The first three rows come from it.
+Many useful questions have a number as the answer, and yes/no markets handle them badly. On December 26, 2026, I looked at a question on Polymarket: how many posts will Elon Musk make in one week? The first three problems in this table come from it.
 
 | Problem                                     | Example                                                                               | On Fair Guess                                     |
 | ------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -47,7 +55,7 @@ Many useful questions have a number as the answer, but prediction markets usuall
 | **Exchange rates change what a bill costs** | A bill of 400,000 pesos costs $20,000 at 20 pesos per dollar, but $22,222 at 18       | One trade limits what the bill can cost           |
 | **Contracts cannot read a forecast**        | A payroll app wants to know how many dollars to set aside for a bill due in one month | It gets the chance of every range with one call   |
 
-**Example: a forecast.** A market asks where the peso will be in one month. Today, one dollar buys 20 pesos. You expect 19 to 20, a range with a 41% chance, and you pay $50 for 115.4 shares. If you are right, you receive $115.40. If you are wrong, you lose the $50.
+**Example: a forecast.** A market asks where the peso will be in one month. Today, one dollar buys 20 pesos. You expect 19 to 20, a range with a 41% chance, and you pay $50 for 115.4 shares. That is about 43¢ a share, a little more than 41¢, because your own trade moves the price and there is a 1% fee. If you are right, you receive $115.40. If you are wrong, you lose the $50.
 
 **Example: a bill.** Ana's company must pay 400,000 pesos in one month. Today, that costs $20,000. Ana spends $500 on **Bill protection**. Now the bill costs at most $20,619, including the $500, as long as the rate ends at 17.75 or higher. If the peso does not get stronger, Ana has paid $500 for protection that was not needed.
 
@@ -66,7 +74,7 @@ I built Fair Guess alone for Stellar Hacks: Full Orbit. This is how it answers w
 | Question                                                             | My answer                                                                                                                                                                                                                                            | Where to check                                                                             |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | **Working product:** does it build, run and do what the README says? | Yes. Price markets run on testnet from opening to the last payment. The site starts from a fresh clone with one command and no keys.                                                                                                                 | [How to run](#-how-to-run) and [one whole market](VERIFY.md#-one-whole-market)             |
-| **Innovation:** is it new for Stellar?                               | I know of no other market like this on Stellar. One pool prices every range of a number, other contracts can read the forecast, and a trade can protect a bill.                                                                                      | [How it works](#-how-it-works) and [`pool.rs`](contracts/market/src/pool.rs)               |
+| **Innovation:** is it new for Stellar?                               | It is a distribution market, and I know of no other on Stellar. One pool prices the whole forecast, other contracts can read it, and one trade can protect a bill.                                                                                   | [How it works](#-how-it-works) and [`pool.rs`](contracts/market/src/pool.rs)               |
 | **Market fit:** who is it for, and would they use it?                | Forecasters, and companies with bills in pesos or reais. This is my own reasoning. Fair Guess has no users yet.                                                                                                                                      | [Why I built Fair Guess](#-why-i-built-fair-guess)                                         |
 | **Code quality:** would another developer trust it and build on it?  | One contract holds the money and enforces the rules. The kit gives other developers the same prices and calls that the site uses. The tests play 240 random markets, and GitHub is set up to run this README's commands on Linux, Windows and macOS. | [Verify each claim](VERIFY.md#-verify-each-claim) and [`ci.yml`](.github/workflows/ci.yml) |
 | **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 25 transactions.                                                                                                                                                                              | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
@@ -135,7 +143,7 @@ flowchart LR
 ```
 
 1. **A market opens** with a pool of money. The possible results are split into 2 to 64 ranges, and each range starts with a chance.
-2. **You buy shares of a range.** They cost as much as the chance of the range, and each pays $1 if the result lands inside. Your purchase makes this range more expensive and all others cheaper.
+2. **You buy shares of a range.** A share costs about as much as the chance of its range, and pays $1 if the result lands inside. Your purchase makes this range more expensive and all others cheaper.
 3. **You can sell early** to the same pool, at the current price.
 4. **Trading stops before the end,** so nobody can trade when the answer is almost known. It stops for the last quarter of the market, and at least 5 minutes before a price market closes.
 5. **The market settles.** For a price, the contract reads the result from Reflector. For an event, the keeper posts the range that won on Polymarket.
