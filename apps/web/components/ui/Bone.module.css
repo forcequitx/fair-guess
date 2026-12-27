@@ -1,0 +1,47 @@
+.bone {
+  max-width: 100%;
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+/** As high as the line of text that will stand here, with a bar as high as a capital letter. */
+.word {
+  position: relative;
+  display: inline-block;
+}
+
+.word::before {
+  content: "\200b";
+}
+
+.word::after {
+  position: absolute;
+  inset: 0;
+  height: 0.75em;
+  margin: auto 0;
+  border-radius: 4px;
+  background: var(--tint-strong);
+  content: "";
+}
+
+.block {
+  display: block;
+  flex-shrink: 0;
+  border-radius: var(--radius-control);
+  background: var(--tint-strong);
+}
+
+.round {
+  border-radius: var(--radius-pill);
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}

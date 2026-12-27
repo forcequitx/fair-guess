@@ -1,0 +1,9 @@
+.remembered,
+.none {
+  display: contents;
+}
+
+:global(html:not([data-wallet="remembered"])) .remembered,
+:global(html[data-wallet="remembered"]) .none {
+  display: none;
+}

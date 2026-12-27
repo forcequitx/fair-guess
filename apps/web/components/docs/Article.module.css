@@ -1,0 +1,96 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 720px);
+  justify-content: center;
+  min-width: 0;
+}
+
+.column {
+  min-width: 0;
+  padding: var(--space-6) 0 var(--space-10);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.group {
+  color: var(--text-muted);
+  font: 500 14px/1.4 var(--font);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.head h1 {
+  font: 600 clamp(28px, 4vw, 34px) / 1.2 var(--font);
+  letter-spacing: -0.03em;
+}
+
+.lead {
+  color: var(--text-muted);
+  font: 400 18px/1.55 var(--font);
+}
+
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.title a {
+  text-decoration: none;
+}
+
+.title a::after {
+  margin-left: var(--space-2);
+  color: var(--edge);
+  content: "#";
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.title a:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+
+.part > .title {
+  font: 600 24px/1.3 var(--font);
+  letter-spacing: -0.02em;
+}
+
+.inner > .title {
+  font: 600 19px/1.35 var(--font);
+  letter-spacing: -0.012em;
+}
+
+.contents {
+  display: none;
+}
+
+@media (width >= 1180px) {
+  .page {
+    grid-template-columns: minmax(0, 720px) 230px;
+    justify-content: space-between;
+    gap: var(--space-12);
+  }
+
+  .contents {
+    display: block;
+    padding: var(--space-6) 0 var(--space-16);
+  }
+}

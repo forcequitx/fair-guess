@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+contracts/
+.next/
+dist/
+next-env.d.ts

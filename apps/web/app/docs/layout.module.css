@@ -1,0 +1,17 @@
+.docs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+}
+
+/** The menu reaches up to the header, without the space above other pages. */
+@media (width >= 1024px) {
+  .docs {
+    grid-template-columns: 256px minmax(0, 1fr);
+    gap: var(--space-12);
+    margin-top: calc(-1 * var(--space-6));
+  }
+}

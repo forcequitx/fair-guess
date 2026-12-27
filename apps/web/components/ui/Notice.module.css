@@ -1,0 +1,40 @@
+.notice {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--fill);
+  font: var(--small);
+}
+
+.notice > svg {
+  margin-top: 1px;
+  color: var(--tone);
+}
+
+.text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.info {
+  --tone: var(--text-muted);
+  --fill: var(--tint);
+}
+
+.good {
+  --tone: var(--positive);
+  --fill: var(--positive-soft);
+}
+
+.warning {
+  --tone: var(--warning);
+  --fill: var(--warning-soft);
+}
+
+.bad {
+  --tone: var(--negative);
+  --fill: var(--negative-soft);
+}

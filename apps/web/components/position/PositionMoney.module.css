@@ -1,0 +1,22 @@
+.money {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.money dt {
+  color: var(--text-muted);
+  font: var(--caption);
+}
+
+.money dd {
+  font: 600 17px/1.4 var(--font);
+}
+
+.gain {
+  color: var(--positive);
+}
+
+.loss {
+  color: var(--negative);
+}

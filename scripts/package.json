@@ -1,0 +1,22 @@
+{
+  "name": "@fair-guess/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "deploy-contracts": "node src/deploy.ts",
+    "play": "node --env-file=../apps/indexer/.env.development src/play-market.ts"
+  },
+  "dependencies": {
+    "@fair-guess/kit": "workspace:*",
+    "@fair-guess/service-kit": "workspace:*",
+    "@stellar/stellar-sdk": "catalog:",
+    "valibot": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

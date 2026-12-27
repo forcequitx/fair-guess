@@ -1,0 +1,49 @@
+{
+  "name": "fair-guess",
+  "description": "A distribution market on Stellar testnet: trade a range of a number, not just yes or no.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.18.3",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "start": "node scripts/run.mjs dev",
+    "demo": "node scripts/run.mjs play",
+    "verify": "node scripts/run.mjs verify",
+    "build": "pnpm --recursive build",
+    "build:contracts": "stellar contract build --locked --manifest-path contracts/Cargo.toml",
+    "check-types": "pnpm --recursive check-types",
+    "deploy:contracts": "pnpm --filter @fair-guess/scripts deploy-contracts",
+    "dev": "pnpm --parallel --filter @fair-guess/web --filter @fair-guess/indexer dev",
+    "format": "prettier --write . --ignore-path .prettierignore --ignore-path .git/info/exclude",
+    "format:check": "prettier --check . --ignore-path .prettierignore --ignore-path .git/info/exclude",
+    "knip": "knip",
+    "lint": "eslint . --max-warnings 0",
+    "play": "pnpm --filter @fair-guess/scripts play",
+    "prepare": "husky",
+    "test": "pnpm --recursive test",
+    "test:contracts": "cargo test --workspace --locked --manifest-path contracts/Cargo.toml"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "eslint-config-prettier": "^10.2.0",
+    "husky": "^9.1.7",
+    "knip": "^6.57.0",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "typescript": "catalog:",
+    "typescript-eslint": "^8.77.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,mjs}": [
+      "eslint --max-warnings 0 --fix",
+      "prettier --write"
+    ],
+    "*.{css,json,md,yml,yaml}": "prettier --write"
+  }
+}

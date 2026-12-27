@@ -1,0 +1,184 @@
+.held {
+  display: grid;
+  gap: clamp(72px, 14svh, 160px);
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: clamp(90px, 14svh, 180px) clamp(20px, 6vw, 130px);
+}
+
+.statement {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(18px, 3.6svh, 44px);
+  text-align: center;
+}
+
+.statement > p {
+  max-width: 17em;
+  font: 700 clamp(30px, min(4.4vw + 13px, 12svh), 112px) / 1.12 var(--font);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.statement > p > span {
+  display: inline-block;
+  white-space: pre;
+}
+
+.statement mark {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.14em 0.06em;
+  border-radius: 0.16em;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.statement > a {
+  color: var(--link);
+  font: 600 var(--lead-size) / 1.4 var(--font);
+}
+
+/** Browsers without scroll timelines show all sentences below each other, with their markers. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section {
+      height: calc((var(--count) * 1.15 + 1) * 100lvh);
+      view-timeline: --statements;
+    }
+
+    .held {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding-block: min(70px, 8svh) 70px;
+    }
+
+    .statement {
+      --share: calc(100% / var(--count));
+      --start: calc(var(--order) * var(--share));
+
+      grid-area: 1 / 1;
+      animation: hold linear both;
+      animation-timeline: --statements;
+      animation-range: contain var(--start) contain calc(var(--start) + var(--share));
+    }
+
+    /** The first sentence begins while the screen is still coming up. */
+    .statement:first-child {
+      --start: -7%;
+      --share: calc(100% / var(--count) + 7%);
+
+      animation-name: hold-first;
+    }
+
+    .statement:last-child {
+      animation-name: hold-last;
+    }
+
+    .statement > p > span {
+      animation: sharpen linear both;
+      animation-timeline: --statements;
+      animation-range: contain calc(var(--start) + var(--share) * var(--place) * 0.34) contain
+        calc(var(--start) + var(--share) * (var(--place) * 0.34 + 0.13));
+    }
+
+    .statement mark {
+      background: none;
+      color: inherit;
+    }
+
+    /** The marked words once more in the colours of the marker, uncovered from left to right. */
+    .statement mark::after {
+      content: attr(data-text) / "";
+      position: absolute;
+      inset: 0;
+      padding: inherit;
+      border-radius: inherit;
+      background: var(--brand);
+      color: var(--on-brand);
+      animation: sweep linear both;
+      animation-timeline: --statements;
+      animation-range: contain calc(var(--start) + var(--share) * 0.48) contain
+        calc(var(--start) + var(--share) * 0.64);
+    }
+
+    .statement > a {
+      animation: come-up linear both;
+      animation-timeline: --statements;
+      animation-range: contain calc(var(--start) + var(--share) * 0.56) contain
+        calc(var(--start) + var(--share) * 0.66);
+    }
+  }
+}
+
+@keyframes hold {
+  0% {
+    visibility: hidden;
+  }
+
+  1%,
+  90% {
+    visibility: visible;
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    visibility: hidden;
+    transform: translateY(-90px) scale(0.94);
+    opacity: 0;
+  }
+}
+
+@keyframes hold-first {
+  0%,
+  90% {
+    visibility: visible;
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    visibility: hidden;
+    transform: translateY(-90px) scale(0.94);
+    opacity: 0;
+  }
+}
+
+@keyframes hold-last {
+  0% {
+    visibility: hidden;
+  }
+
+  1%,
+  100% {
+    visibility: visible;
+  }
+}
+
+@keyframes sharpen {
+  from {
+    transform: translateY(0.35em);
+    filter: blur(0.22em);
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes come-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}

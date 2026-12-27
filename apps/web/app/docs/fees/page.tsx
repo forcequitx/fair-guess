@@ -1,0 +1,99 @@
+import Link from "next/link";
+
+import { DocsPage } from "@/components/docs/DocsPage";
+import { docsMetadata } from "@/lib/docs-pages";
+
+const PATH = "/docs/fees";
+
+export const metadata = docsMetadata(PATH);
+
+const FEES = [
+  {
+    name: "Trade",
+    amount: "1%",
+    text: "Of the price of the shares, when buying and when selling.",
+  },
+  { name: "Payout", amount: "None", text: "The contract pays the full amount." },
+  { name: "Refund", amount: "None", text: "Everyone gets back what they paid, trading fees included." },
+  { name: "Network", amount: "Small", text: "Stellar charges a fee in test XLM for every transaction." },
+];
+
+const LIMITS = [
+  { name: "Smallest trade", value: "$0.10" },
+  { name: "Ranges in a market", value: "2 to 64" },
+  { name: "End of trading", value: "At the latest after three quarters of the time until the close" },
+  { name: "Length of a market", value: "8 minutes to 90 days" },
+  { name: "Liquidity pool of a market", value: "$100 to $100,000 in test USDC" },
+];
+
+const PARTS = [
+  {
+    id: "fees",
+    title: "Fees",
+    content: (
+      <>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Action</th>
+              <th scope="col">Fee</th>
+              <th scope="col">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FEES.map(({ name, amount, text }) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td>{amount}</td>
+                <td>{text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          The trading fee goes to the account that supplied the liquidity pool of the market. The app takes
+          purchases from $1.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "limits",
+    title: "Limits",
+    content: (
+      <>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Limit</th>
+              <th scope="col">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {LIMITS.map(({ name, value }) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          Trading in a price market also ends at least 5 minutes before the close. A purchase cannot push any
+          other range below a chance of one in a million, so a small pool may refuse a very large trade.{" "}
+          <Link href="/docs/selling">Selling before the result</Link> explains when money from a sale arrives.
+        </p>
+      </>
+    ),
+  },
+];
+
+export default function FeesPage() {
+  return (
+    <DocsPage
+      path={PATH}
+      lead="A trade has one fee, and the ticket shows it before signing. The contract applies all limits on this page."
+      parts={PARTS}
+    />
+  );
+}

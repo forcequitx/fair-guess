@@ -1,0 +1,29 @@
+.segments {
+  display: flex;
+  width: fit-content;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.segments > button {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font: var(--label);
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.segments > button:hover,
+.segments > button[aria-pressed="true"] {
+  color: var(--text);
+}
+
+.segments > button[aria-pressed="true"] {
+  background: var(--tint);
+}

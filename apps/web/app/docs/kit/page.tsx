@@ -1,0 +1,127 @@
+import { Callout } from "@/components/docs/Callout";
+import { CodeBlock } from "@/components/docs/CodeBlock";
+import { DocsPage } from "@/components/docs/DocsPage";
+import { DocsTable } from "@/components/docs/DocsTable";
+import { KIT_BILL, KIT_ESTIMATE, KIT_READ, KIT_SEND, KIT_SETUP } from "@/lib/code-samples";
+import { docsMetadata } from "@/lib/docs-pages";
+
+const PATH = "/docs/kit";
+
+export const metadata = docsMetadata(PATH);
+
+const code = (name: string) => <code key={name}>{name}</code>;
+
+const PARTS = [
+  {
+    id: "setup",
+    title: "Set up the connection",
+    content: (
+      <>
+        <p>
+          The kit is the package <code>@fair-guess/kit</code> in the Fair Guess repository. The app, the
+          keeper and the tests use the same package. Every function is imported from the file it belongs to.
+        </p>
+        <CodeBlock samples={[{ name: "chain.ts", language: "typescript", code: KIT_SETUP }]} />
+      </>
+    ),
+  },
+  {
+    id: "read",
+    title: "Read markets and positions",
+    content: (
+      <>
+        <CodeBlock samples={[{ name: "read.ts", language: "typescript", code: KIT_READ }]} />
+        <p>
+          Markets have the numbers 1 to <code>readMarketCount(chain)</code>. Markets that the network has
+          archived are left out of the answer.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "trade",
+    title: "Trade",
+    parts: [
+      {
+        id: "estimate",
+        title: "Work out a price",
+        content: (
+          <>
+            <p>
+              <code>buy</code> and <code>sell</code> calculate a trade without the network, with the same
+              formula as the contract.
+            </p>
+            <CodeBlock samples={[{ name: "estimate.ts", language: "typescript", code: KIT_ESTIMATE }]} />
+          </>
+        ),
+      },
+      {
+        id: "send",
+        title: "Sign and send",
+        content: (
+          <>
+            <p>
+              <code>send</code> builds the transaction, tries it out, asks the wallet for a signature and
+              waits until the result is certain. <code>costLimit</code> adds 2%, because other trades can move
+              the price in the meantime.
+            </p>
+            <CodeBlock samples={[{ name: "send.ts", language: "typescript", code: KIT_SEND }]} />
+            <Callout isWarning>
+              An error of the kind <code>unconfirmed</code> means that the transaction may still arrive.
+              Sending the trade again could buy twice.
+            </Callout>
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    id: "bill",
+    title: "Plan the protection of a bill",
+    content: (
+      <>
+        <p>
+          <code>planBill</code> finds the lowest limit that a budget can put on a bill of, for example,
+          400,000 pesos.
+        </p>
+        <CodeBlock samples={[{ name: "bill.ts", language: "typescript", code: KIT_BILL }]} />
+      </>
+    ),
+  },
+  {
+    id: "modules",
+    title: "Main modules",
+    content: (
+      <DocsTable
+        head={["Module", "What it holds"]}
+        rows={[
+          [code("addresses"), "The addresses of testnet, of USDC and of Reflector"],
+          [code("network"), "The connection to the contract"],
+          [code("read"), "Markets, positions, traders and quotes"],
+          [code("balances"), "The XLM and USDC of an account"],
+          [code("market"), "The types of a market, and stageOf"],
+          [code("trade"), "Estimates of purchases and sales"],
+          [code("pool"), "The price formula by itself"],
+          [code("bill"), "Bill protection"],
+          [code("ranges"), "The ranges and opening chances of a new market"],
+          [code("operation"), "One call for each function of the contract that changes something"],
+          [code("send"), "Signing, sending and waiting for the result"],
+          [code("event"), "What changed in each ledger, from the events of the contract"],
+          [code("feed"), "The latest Reflector price"],
+          [code("test-money"), "Free test XLM and the swap for test USDC"],
+          [code("units"), "Conversion between dollars and contract units"],
+        ]}
+      />
+    ),
+  },
+];
+
+export default function KitPage() {
+  return (
+    <DocsPage
+      path={PATH}
+      lead="The kit reads the contract, works out prices and sends trades. It needs no React and runs in Node.js and in the browser."
+      parts={PARTS}
+    />
+  );
+}

@@ -1,0 +1,64 @@
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ticket);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.names {
+  min-width: 0;
+}
+
+.choice {
+  font: var(--heading-3);
+}
+
+.choice > span {
+  color: var(--text-muted);
+  font: var(--caption);
+  white-space: nowrap;
+}
+
+.question {
+  overflow: hidden;
+  color: var(--text-muted);
+  font: 500 14px/1.4 var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.price {
+  margin-left: auto;
+  font: 600 20px/1.2 var(--font);
+}
+
+.actions {
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: var(--space-2);
+}
+
+.terms {
+  color: var(--text-muted);
+  font: var(--caption);
+  text-align: center;
+}

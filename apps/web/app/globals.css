@@ -1,0 +1,251 @@
+:root {
+  color-scheme: light;
+
+  --page: #ffffff;
+  --card: #ffffff;
+  --raised: #ffffff;
+  --tint: #f4f5f6;
+  --tint-strong: #e9ebee;
+  --line: #e7e9ec;
+  --edge: #cfd4da;
+  --text: #0e0f11;
+  --text-muted: #636b75;
+
+  --brand: #2e5cff;
+  --brand-pressed: #2650e6;
+  --brand-edge: #2042bd;
+  --brand-soft: #eaefff;
+  --on-brand: #ffffff;
+  --link: #2450e0;
+
+  --positive: #007e26;
+  --positive-soft: #d9f0df;
+  --negative: #c90c11;
+  --negative-soft: #fce9e9;
+  --warning: #7a5600;
+  --warning-soft: #fff4d1;
+
+  --series-1: #2e5cff;
+  --series-2: #e07b00;
+  --series-3: #1e9bd7;
+  --series-4: #b3246b;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --gutter: 16px;
+  --radius-small: 7px;
+  --radius-control: 9px;
+  --radius-card: 16px;
+  --radius-ticket: 15px;
+  --radius-dialog: 16px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(14 15 17 / 5%);
+  --shadow-raised: 0 12px 40px rgb(14 15 17 / 16%);
+
+  --page-width: 1348px;
+  --reading-width: 680px;
+  --header-height: 108px;
+  --control-height: 40px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fast: 130ms;
+  --medium: 240ms;
+}
+
+/** The styles name the font, so the landing page with its own font works them out again. */
+:root,
+[data-font="landing"] {
+  --font: var(--font-landing, var(--font-inter)), sans-serif;
+  --heading-1: 600 24px/1.25 var(--font);
+  --heading-2: 600 20px/1.3 var(--font);
+  --heading-3: 600 16px/1.35 var(--font);
+  --number: 600 26px/1.15 var(--font);
+  --lead: 400 17px/1.55 var(--font);
+  --body: 400 15px/1.55 var(--font);
+  --label: 600 14px/1.35 var(--font);
+  --small: 400 14px/1.5 var(--font);
+  --caption: 500 13px/1.4 var(--font);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #0c0f12;
+  --card: #15181d;
+  --raised: #1d1f26;
+  --tint: #1e2428;
+  --tint-strong: #2a3136;
+  --line: #262b31;
+  --edge: #3d444c;
+  --text: #eceef1;
+  --text-muted: #929ca8;
+
+  --brand: #3363ff;
+  --brand-pressed: #4a75ff;
+  --brand-edge: #2141ab;
+  --brand-soft: #18244d;
+  --link: #8ba6ff;
+
+  --positive: #52e77f;
+  --positive-soft: #11311d;
+  --negative: #ff7666;
+  --negative-soft: #3a1517;
+  --warning: #ffcf5c;
+  --warning-soft: #332a10;
+
+  --series-1: #4f78ff;
+  --series-2: #d98200;
+  --series-3: #3f9fe0;
+  --series-4: #c9407c;
+
+  --shadow-card: none;
+  --shadow-raised: 0 12px 40px rgb(0 0 0 / 55%);
+}
+
+@media (width >= 768px) {
+  :root {
+    --gutter: 24px;
+    --heading-1: 600 28px/1.2 var(--font);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+  scroll-padding-top: calc(var(--header-height) + var(--space-6));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--page);
+  color: var(--text);
+  font: var(--body);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+h1 {
+  font: var(--heading-1);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font: var(--heading-2);
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font: var(--heading-3);
+  letter-spacing: -0.01em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: currentcolor;
+}
+
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/** A list that scrolls inside its container. The bar is slim and has no arrows at its ends. */
+.slim-scroll {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.slim-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.slim-scroll::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--edge);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .slim-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) transparent;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

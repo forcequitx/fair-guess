@@ -1,0 +1,23 @@
+.callout {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--link) 26%, var(--page));
+  border-radius: var(--radius-card);
+  background: var(--brand-soft);
+  font: 400 15px/1.6 var(--font);
+}
+
+.callout > svg {
+  margin-top: 2px;
+  color: var(--link);
+}
+
+.isWarning {
+  border-color: color-mix(in srgb, var(--warning) 34%, var(--page));
+  background: var(--warning-soft);
+}
+
+.isWarning > svg {
+  color: var(--warning);
+}

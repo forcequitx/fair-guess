@@ -1,0 +1,12 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: var(--space-3);
+  min-height: 212px;
+}
+
+.frame {
+  min-height: 212px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}

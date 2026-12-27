@@ -1,0 +1,100 @@
+/** Lies over the end of the last scene, so its round corners have the blue of the scene behind them. */
+.sheet {
+  position: relative;
+  margin-top: calc(-1 * var(--sheet-round));
+  overflow: hidden;
+  border-radius: var(--sheet-round) var(--sheet-round) 0 0;
+  background: var(--mist);
+}
+
+.sheet > footer {
+  border-top: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /** Not `visibility`, because the Tab key must still reach the links. */
+  .sheet [data-rise] {
+    opacity: 0;
+  }
+
+  .sheet [data-rise][data-risen] {
+    opacity: 1;
+    transform-origin: 0 100%;
+    animation:
+      spring-up 1100ms var(--spring) var(--delay) backwards,
+      appear 260ms linear var(--delay) backwards;
+  }
+
+  .sheet {
+    /** Goes a little too far, comes back and rests. */
+    --spring: linear(
+      0,
+      0.05 4%,
+      0.42 14%,
+      0.8 24%,
+      1.02 33%,
+      1.09 41%,
+      1.07 50%,
+      1.01 62%,
+      0.985 72%,
+      0.995 84%,
+      1
+    );
+  }
+
+  /** A line has no text to spring, so it is drawn from the left. */
+  .sheet [data-rise="line"][data-risen] {
+    animation: draw 1100ms var(--ease) var(--delay) backwards;
+  }
+
+  /** The columns of the logo grow one after another when the logo has arrived. */
+  .sheet [data-risen] rect {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: grow 900ms var(--spring) calc(var(--delay) + 260ms + var(--column) * 80ms) backwards;
+  }
+
+  .sheet rect:nth-child(1) {
+    --column: 0;
+  }
+
+  .sheet rect:nth-child(2) {
+    --column: 1;
+  }
+
+  .sheet rect:nth-child(3) {
+    --column: 2;
+  }
+
+  .sheet rect:nth-child(4) {
+    --column: 3;
+  }
+
+  .sheet rect:nth-child(5) {
+    --column: 4;
+  }
+}
+
+@keyframes spring-up {
+  from {
+    transform: translateY(110px) rotate(7deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}

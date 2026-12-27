@@ -1,0 +1,36 @@
+.tabs {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.tab {
+  position: relative;
+  min-height: var(--control-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: var(--heading-3);
+  transition: color var(--fast) var(--ease);
+}
+
+.tab::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  transform: scaleX(0);
+  background: var(--text);
+  content: "";
+  transition: transform var(--medium) var(--ease);
+}
+
+.tab:hover,
+.tab[aria-pressed="true"] {
+  color: var(--text);
+}
+
+.tab[aria-pressed="true"]::after {
+  transform: none;
+}

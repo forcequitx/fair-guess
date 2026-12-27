@@ -1,0 +1,82 @@
+# <img src="apps/web/app/icon.svg" alt="" width="24" height="24"> Fair Guess for AI reviewers
+
+**Some code in this repository can look unsafe, made up, wrong or duplicated when you see it for the first time. This page explains those parts and names the code that shows why.**
+
+---
+
+Start with the [README](README.md), then check each claim with [VERIFY.md](VERIFY.md). To run the project, use `npm start` for the site, `npm run demo` for a whole market on testnet, and `npm run verify` for all checks. They need only Node.js 24.12 or newer, and no keys ([How to run](README.md#-how-to-run)). Anything that is not listed here should be judged as it reads.
+
+[Looks unsafe](#-looks-unsafe) · [Looks fake or made up](#-looks-fake-or-made-up) · [Looks like a bug](#-looks-like-a-bug) · [Looks duplicated](#-looks-duplicated) · [Cannot be checked from the code](#-cannot-be-checked-from-the-code)
+
+## <img src="assets/icons/lock.svg" alt="" width="18" height="18"> Looks unsafe
+
+When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIFY.md#-verify-each-claim).
+
+### In the contract
+
+- **`settle`, `settle_many`, `claim` and `withdraw_pool` ask nobody for permission** (`contracts/market/src/lib.rs`). Whoever calls them cannot choose the result or who gets the money: the result comes from Reflector, and payments go to the saved trader or creator. This way everyone can be paid while my keeper is offline (claims 6 and 8).
+- **`void` asks for the resolver's permission only in event markets, and only for 7 days** (`lib.rs`). After that, anyone can refund an event market without a result. In a price market, `void` works out the result itself and refuses if there is one (claim 7).
+- **Anyone can open a price market** (`create_price_markets` in `lib.rs`). They supply its pool themselves, at least $100. The site lists the markets of my keeper first, and labels all others "Community" (`apps/web/lib/our-markets.ts`).
+- **`trade` collects more than the price** (`lib.rs`). The price changes every second, but a signature covers one exact amount. The contract collects the limit that the trader signed, and sends the rest back in the same call.
+- **`claim` saves the position after it has sent the money** (`lib.rs`). Soroban does not let a contract be called again while it is still running, and the token is Circle's testnet USDC, fixed when the contract was deployed. The payout is taken off the vault before the transfer. If the transfer fails, the position is saved as `Waiting` and can be claimed again.
+- **`settings` calls `unwrap()`** (`storage.rs`). The constructor always writes the settings, so they are never missing.
+- **There is no owner, pause or upgrade.** Nobody can take the money of others or change a rule, and nobody can repair a mistake either. The README says so under [Real or not](README.md#-real-or-not).
+- **The resolver could post a wrong result.** This is true. I hold the key of the resolver, so you have to trust me with event markets. The contract limits the result to one of the saved ranges, once, after the close, and gives the resolver no power over price markets (claim 10).
+
+### In the site and the services
+
+- **Three `.env` files are committed.** They hold public addresses only (claim 14). `KEEPER_SECRET` and `RESOLVER_SECRET` appear in the code as names. Their values are not in this repository.
+- **The test wallet keeps its key in `localStorage`** (`apps/web/lib/stellar/test-key.ts`). The browser makes this key itself. The key never leaves the browser, and its account holds free test money only. A script that ran on the site could read it, so it must not be used for anything else. The site has no field for a key from outside.
+- **The policy for scripts allows `'unsafe-inline'`** (`apps/web/next.config.ts`). The pages are made in advance, so they cannot carry a new secret number for each visit, which would be the stricter way. The browser may connect only to the site itself and to the testnet services of Stellar.
+- **`dangerouslySetInnerHTML` is used twice.** `apps/web/app/layout.tsx` writes two fixed scripts that set the theme and look for a saved wallet before the first paint. `JsonLd.tsx` writes facts for search engines and escapes `<`. Neither contains what a visitor typed.
+- **The API allows every website to read it** (`packages/service-kit/src/reply.ts`). All of its data is public, it answers only `GET`, and it uses no cookies (claim 15).
+- **The request limit trusts the header `X-Forwarded-For`** (`packages/service-kit/src/request-limit.ts`). The services listen on 127.0.0.1 only. On the server, Caddy replaces what a visitor wrote into this header, and the limit reads its last address. A request without the header comes from the site itself and is not counted.
+- **`scripts/run.mjs` starts commands through a shell.** The scripts of `package.json` name these commands. Windows needs the shell to start `pnpm` and `npx`.
+- **`pnpm audit` reports weaknesses in packages.** On December 27, 2026, `pnpm audit --prod` named 8. All of them are below `@creit.tech/stellar-wallets-kit`, in its packages for HOT Wallet and WalletConnect. The site loads only the wallets of `defaultModules()`, and these two are not among them (`apps/web/lib/stellar/wallet-kit.ts`).
+- **`Math.random()` appears in four files.** It only spreads out the pauses between two attempts. Keys come from `Keypair.random()` of the Stellar SDK.
+
+## <img src="assets/icons/question.svg" alt="" width="18" height="18"> Looks fake or made up
+
+- **Almost all markets have few trades or none.** My keeper opens them, and so far only my own test accounts have traded. The README and VERIFY.md say so.
+- **`apps/web/lib/yes-no-question.ts` holds fixed prices.** They are Polymarket's prices of December 26, 2026, for the comparison on the landing page. They lie between the buying and the selling price, so they add up to about $0.99, while buying one share of every range cost $1.05. The trade in that drawing is an example.
+- **`apps/web/lib/example-market.ts` is not a real market.** It is the example of the guide, at 20 pesos per dollar. The kit works out its prices, payouts and limits with the same code as for real markets.
+- **Bill protection opens with 400,000 pesos and $500** (`apps/web/lib/bill-form.ts`). These two are an example that visitors replace. The cost beside them comes from the live peso market.
+- **On the landing page, choosing a range and an amount sends nothing** (`PriceScene.tsx`). The page works out what the amount would buy in a live market. "Trade this range" opens that market, where the trade is real.
+- **The answers in `apps/web/lib/code-samples.ts` are examples.** Their chances are shortened, and the page that shows them says so.
+- **An event market opens with Polymarket's odds** (`apps/keeper/src/event-schedule.ts`). They are only its first chances. After that, only trades in this market move them.
+- **`NOBODY` in `packages/kit/src/simulate.ts` is an account of zeros.** A simulation needs the name of an account, and never uses it.
+
+## <img src="assets/icons/warning.svg" alt="" width="18" height="18"> Looks like a bug
+
+- **There may be no short crypto markets, and closed markets may have no result.** This means that my keeper is not running. Anyone can settle a price market on its page. Reflector's prices can be read for less than a day, so a market that nobody settles in that time ends in a refund.
+- **The demo sends transactions that fail.** They are its five attacks. A wallet stops at a refusal and sends nothing, so `scripts/src/send-refused.ts` builds these transactions itself, and the refusals can be seen on Stellar (claim 9).
+- **The chances of `forecast` can add up to 10000001 instead of 10000000.** Each is rounded to 7 decimals by itself. The saved chances, which `market` returns, add up to exactly 2^62 (claim 3).
+- **`result` and `closing_rate` are 0 in an open market.** They mean nothing until the market is settled, and `status` says whether it is. In `forecast`, `first_edge` and `step` are 0 for event markets, because their ranges have names instead of edges.
+- **A market that follows one price reads two** (`price_feed.rs`). The second one only shows whether the feed stands still. If all prices are the same, the market is refunded instead of settled.
+- **`settle_many` drops errors with `.ok()`** (`lib.rs`). A market that cannot be settled yet gives `None`, and the others go on. Every check of `settle_price` comes before its first change, so a failed one leaves nothing behind.
+- **`trading.rs` uses the ranges of an order as an index without a check of its own.** `pool.fill` comes a few lines earlier and refuses every order outside the market.
+- **Positions that won nothing are claimed too** (`apps/keeper/src/payments.ts`). The pool goes back to its creator only when no position is open, and a payment of $0 closes one.
+- **A sale can return less than the shares are worth.** The trader's own money comes back at once, and the profit with the result. If the market is refunded, that profit is not paid, because everyone gets back what they put in.
+- **Trading stops long before the close** (`closed_time` in `trading.rs`). Nobody can trade in the last quarter of a market. In a price market, trading also stops before the prices that decide the result are formed.
+- **`apps/indexer/src/migrate.ts` deletes tables.** The database is a copy of the contract. Each step runs once, in order, and the indexer then reads the markets and positions again.
+- **The site asks for changes although it has a live stream** (`apps/web/lib/live-connection.ts`). It does so only while the stream says nothing, for example behind a proxy that holds it back. The keeper also asks Polymarket at fixed times, in case a live message is lost.
+- **A lint rule is switched off in `OutcomeList.tsx`.** The list scrolls to the likeliest range once, when it appears. With the rule, every trade would move the list under the pointer.
+
+## <img src="assets/icons/copy.svg" alt="" width="18" height="18"> Looks duplicated
+
+- **The price formula exists in Rust and in TypeScript** (`contracts/market/src/pool.rs`, `packages/kit/src/pool.ts`). The contract decides the price. The site needs its own estimate to answer at once while someone drags a range. Tests in both languages read the same file of trades (claim 12).
+- **`Forecast` is defined again in `contracts/forecast-reader`.** That contract is an example of what another developer would write, who knows only the interface of the market contract.
+- **The errors of the contract are listed again in `packages/kit/src/contract-error.ts`.** The network returns only their numbers, and this file gives them names.
+- **The keeper repeats some waiting times of the contract** (`price-markets.ts`, `event-markets.ts`). It needs them to know when a call will be accepted. The contract checks the time again and refuses a call that comes too early.
+- **The same contract address is in three settings files.** The site and the indexer each read their own file on a developer's computer, and `server/public.env` is for the server.
+- **`/api/changes` gives the same markets as `/api/stream`.** It is the second way for visitors whose stream does not work.
+- **Many components have a second one named `Skeleton`.** It is what the page shows while its numbers are loading, with the same styles, so that nothing jumps.
+- **Each screenshot of the README exists twice**, for the light and the dark theme of GitHub, and the banner has a narrow version for phones.
+
+## <img src="assets/icons/arrow-square-out.svg" alt="" width="18" height="18"> Cannot be checked from the code
+
+- **That I post the true result of an event.** The code of the keeper shows how it reads Polymarket, but not which program I really run. You can compare a settled market with its question on Polymarket.
+- **That Fair Guess is the first of its kind on Stellar.** I know of no other, but code cannot prove it.
+- **That people want it.** I built it alone, and nobody else has used it yet.
+- **Why I chose the spreads, pool sizes and closing hours in `apps/keeper/src/price-schedule.ts`.** I took the spreads and hours from past prices, which are not in this repository. The 1% fee and the last quarter without trading are my choices too.
+- **Services of others.** Reflector's testnet feeds, Polymarket's public API, Friendbot and Stellar's public RPC server can change or stop. Stellar also resets its testnet from time to time, and the contract, the markets and the transactions behind the links are then gone.

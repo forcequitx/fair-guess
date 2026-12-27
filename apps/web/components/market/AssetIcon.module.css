@@ -1,0 +1,65 @@
+/** The colours belong to what a market follows, so they are the same in the light and the dark theme. */
+.icon {
+  --orange: #f7931a;
+  --ink: #23272d;
+  --green: #0b7a4b;
+  --blue: #1f4fbf;
+  --red: #b3202c;
+  --indigo: #4a5bc9;
+  --purple: #7440d8;
+
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-small);
+  color: #ffffff;
+  font: 700 13px/1 var(--font);
+  letter-spacing: -0.03em;
+}
+
+.icon > svg {
+  width: 22px;
+  height: 22px;
+}
+
+.large {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-control);
+  font-size: 19px;
+}
+
+.large > svg {
+  width: 32px;
+  height: 32px;
+}
+
+.orange {
+  background: var(--orange);
+}
+
+.ink {
+  background: var(--ink);
+}
+
+.green {
+  background: var(--green);
+}
+
+.blue {
+  background: var(--blue);
+}
+
+.red {
+  background: var(--red);
+}
+
+.indigo {
+  background: var(--indigo);
+}
+
+.purple {
+  background: var(--purple);
+}

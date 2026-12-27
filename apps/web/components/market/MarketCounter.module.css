@@ -1,0 +1,58 @@
+.counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  min-height: 82px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.name,
+.tiles dt {
+  color: var(--text-muted);
+  font: var(--caption);
+}
+
+.number {
+  font: var(--number);
+  letter-spacing: -0.02em;
+}
+
+.number > span {
+  color: var(--text-muted);
+  font: var(--caption);
+  letter-spacing: 0;
+}
+
+.time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.tiles {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tiles > div {
+  min-width: 50px;
+  padding: 6px 0;
+  border-radius: var(--radius-control);
+  background: var(--tint);
+  text-align: center;
+}
+
+.tiles dd {
+  font: 600 16px/1.4 var(--font);
+}
+
+.tiles dt {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

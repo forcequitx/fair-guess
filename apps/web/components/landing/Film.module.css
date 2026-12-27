@@ -1,0 +1,303 @@
+.film {
+  --column-radius: clamp(4px, 0.7vw, 14px);
+}
+
+.layer {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+/** Free of the navigation at the bottom, at the height that a phone shows with its address bar. */
+.content {
+  display: grid;
+  align-content: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 1500px;
+  height: 100svh;
+  padding: 72px var(--gutter);
+}
+
+/** Dark in both themes. The blue scene in the hole of the "O" gives the light. */
+.question {
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  height: 100svh;
+  background:
+    radial-gradient(55% 60% at 62% 32%, color-mix(in srgb, var(--brand) 24%, transparent), transparent),
+    radial-gradient(120% 100% at 50% 0, var(--mist-light), #05070b 75%);
+  color: var(--text);
+}
+
+.words {
+  align-self: center;
+  padding-top: 13svh;
+  font: 800 min(22vw, 20svh) / 0.92 var(--font);
+  letter-spacing: -0.045em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.words > span:last-child {
+  display: inline-block;
+  transform-origin: 0 0;
+}
+
+/** The "O" of the font, drawn, with the next scene in its hole. It reaches a little below the line. */
+.words i {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  margin: 0 0 -0.012em 0.044em;
+  border: 0.15em solid currentcolor;
+  border-radius: 50%;
+  background: var(--brand);
+  background-clip: padding-box;
+}
+
+.under {
+  display: grid;
+  gap: 0.35em;
+  max-width: 44em;
+  padding: 0 var(--gutter) max(9svh, 92px);
+  color: var(--text-muted);
+  font: 500 var(--lead-size) / 1.5 var(--font);
+  text-align: center;
+  opacity: calc(1 - var(--gone, 0));
+  transform: translateY(calc(var(--gone, 0) * 24px));
+}
+
+.under p {
+  text-wrap: balance;
+}
+
+.slogan {
+  color: var(--text);
+  font: 700 1.5em/1.25 var(--font);
+  letter-spacing: -0.025em;
+}
+
+.under b {
+  color: var(--link);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/** Like a sky: deep above, where the words are, and light behind the columns. */
+.world {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 90px;
+  background:
+    radial-gradient(70% 60% at 50% 108%, var(--brand-light), transparent),
+    linear-gradient(var(--brand-deep), var(--brand) 70%);
+  color: var(--on-brand);
+}
+
+.headlines {
+  display: grid;
+  gap: 48px;
+  padding: clamp(76px, 13svh, 190px) var(--gutter) 0;
+  text-align: center;
+}
+
+.headlines > div {
+  --fade: clamp(0, var(--in, 1) * 2 - 1 - var(--out, 0) * 2, 1);
+
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: clamp(10px, 2svh, 26px);
+}
+
+.headlines h1,
+.headlines h2 {
+  font: 700 var(--display) / 1.02 var(--font);
+  letter-spacing: -0.045em;
+}
+
+.headlines p {
+  max-width: 34em;
+  font: 500 var(--lead-size) / 1.5 var(--font);
+  text-wrap: balance;
+  opacity: var(--fade);
+  transform: translateY(calc((1 - var(--fade)) * 18px));
+}
+
+.forecast {
+  align-self: end;
+  height: 44svh;
+}
+
+/** The colour of the column that opens into this scene. */
+.trade {
+  --quiet: color-mix(in srgb, var(--page) 66%, var(--text));
+  --groove: color-mix(in srgb, var(--page) 24%, transparent);
+
+  background: var(--text);
+  color: var(--page);
+}
+
+.trade .content {
+  --text: var(--page);
+  --text-muted: var(--quiet);
+
+  position: relative;
+}
+
+/** The light of a scene comes with its content, because the shape that opens the scene has one flat colour. */
+.trade::before,
+.bill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--in, 1);
+  pointer-events: none;
+}
+
+.trade::before {
+  background: radial-gradient(
+    75% 80% at 50% 42%,
+    color-mix(in srgb, var(--brand) 26%, transparent),
+    transparent
+  );
+}
+
+.comparison {
+  background: radial-gradient(100% 80% at 50% 0, var(--mist-light), var(--mist));
+}
+
+.bill {
+  background: var(--brand-soft);
+}
+
+/** Ends in the colour of the section below, so no edge shows between them. */
+.bill::after {
+  background:
+    radial-gradient(60% 55% at 50% 40%, var(--mist-light), transparent),
+    linear-gradient(transparent 35%, var(--mist));
+}
+
+.bill .content {
+  position: relative;
+  z-index: 1;
+}
+
+.wipe {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .film {
+    height: calc((var(--length) + 1) * 100lvh);
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: hidden;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .world {
+    clip-path: circle(0);
+  }
+
+  .headlines > div {
+    --in: 0;
+
+    grid-area: 1 / 1;
+  }
+
+  .forecast {
+    --grow: 0;
+
+    position: absolute;
+    inset: auto 0 0;
+    height: 46%;
+  }
+
+  .trade {
+    --in: 0;
+
+    clip-path: inset(100% 50% 0);
+  }
+
+  .comparison {
+    --sides: 0;
+    --markets: 0;
+    --view: 0;
+    --move: 0;
+
+    clip-path: circle(0 at 50% 100%);
+  }
+
+  .bill {
+    --in: 0;
+
+    clip-path: inset(100% 0 0);
+  }
+
+  /** The columns of the forecast grow until they fill the screen, the likeliest first. */
+  .wipe {
+    position: absolute;
+    inset: 0;
+    display: flex;
+  }
+
+  .wipe > span {
+    flex: 1;
+    /** Neighbours overlap, so no line shows between them. */
+    margin-right: -1px;
+    background: var(--brand-soft);
+    transform: scaleY(clamp(0, (var(--wipe, 0) - (1 - var(--height)) * 0.42) / 0.58, 1));
+    transform-origin: bottom;
+  }
+
+  .trade .content,
+  .bill .content {
+    opacity: var(--in);
+    transform: translateY(calc((1 - var(--in)) * 36px));
+  }
+}
+
+/** A low screen needs the place that is free above the scenes. */
+@media (height < 720px) {
+  .content {
+    padding-block: 20px 82px;
+  }
+}
+
+@media (height < 520px) {
+  .content {
+    padding-block: 20px 68px;
+  }
+
+  .words {
+    padding-top: 0;
+    font-size: min(22vw, 24svh);
+  }
+
+  .under {
+    max-width: 24em;
+    padding-bottom: 12px;
+  }
+
+  .headlines {
+    padding-top: 28px;
+  }
+
+  .headlines p {
+    max-width: 46em;
+  }
+
+  .forecast {
+    height: 30%;
+  }
+}

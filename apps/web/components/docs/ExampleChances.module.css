@@ -1,0 +1,40 @@
+.figure {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.columns {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 160px;
+  border-bottom: 1px solid var(--line);
+}
+
+.columns > span {
+  flex: 1;
+  min-width: 0;
+  min-height: 3px;
+  border-radius: 4px 4px 0 0;
+  background: var(--edge);
+}
+
+.columns > .isChosen {
+  background: var(--brand);
+}
+
+.names {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font: 500 12px/1.4 var(--font);
+}
+
+.figure figcaption {
+  font: var(--label);
+}

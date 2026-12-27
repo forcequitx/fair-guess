@@ -1,0 +1,45 @@
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.head h1 {
+  font: var(--heading-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.parts {
+  width: 100%;
+}
+
+/** Wider screens have the search in the header. */
+.search {
+  width: 100%;
+}
+
+@media (width >= 768px) {
+  .search {
+    display: none;
+  }
+}
+
+@media (width >= 1080px) {
+  .hasFeatured {
+    grid-template-columns: minmax(0, 1fr) 316px;
+  }
+}

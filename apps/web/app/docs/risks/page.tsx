@@ -1,0 +1,75 @@
+import Link from "next/link";
+
+import { DocsPage } from "@/components/docs/DocsPage";
+import { docsMetadata } from "@/lib/docs-pages";
+
+const PATH = "/docs/risks";
+
+export const metadata = docsMetadata(PATH);
+
+const PARTS = [
+  {
+    id: "traders",
+    title: "For traders",
+    content: (
+      <p>
+        Shares that do not win pay nothing, so a trader can lose everything that was paid for them. More than
+        that can never be owed. The profit of an early sale is paid with the result, and not at all if the
+        market is refunded.
+      </p>
+    ),
+  },
+  {
+    id: "pools",
+    title: "For liquidity pools",
+    content: (
+      <p>
+        A liquidity pool sells every share and pays the winners. It can lose all of its money when an unlikely
+        range wins, but never more. Fair Guess supplies the pools of its own markets.
+      </p>
+    ),
+  },
+  {
+    id: "contract",
+    title: "The contract",
+    content: (
+      <p>
+        The contract has not been audited. It cannot be changed, so an error in it would remain. Nobody,
+        including Fair Guess, can withdraw the money of a trader.
+      </p>
+    ),
+  },
+  {
+    id: "sources",
+    title: "Result sources",
+    content: (
+      <p>
+        Price markets rely on Reflector. Event markets rely on Polymarket and on the Fair Guess server copying
+        the result correctly. Fair Guess also supplies the pools of these markets, so it could gain from a
+        wrong result. Every event market links to the original question for comparison.{" "}
+        <Link href="/docs/results">Results and refunds</Link> describes both sources and when a market is
+        refunded.
+      </p>
+    ),
+  },
+  {
+    id: "testnet",
+    title: "The test network",
+    content: (
+      <p>
+        Fair Guess runs on Stellar testnet with test money, which has no value. Stellar resets this network
+        from time to time, which removes all markets, positions and test money.
+      </p>
+    ),
+  },
+];
+
+export default function RisksPage() {
+  return (
+    <DocsPage
+      path={PATH}
+      lead="Fair Guess is a testnet release for trying out a new kind of market. These are its known risks."
+      parts={PARTS}
+    />
+  );
+}

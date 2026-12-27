@@ -1,0 +1,48 @@
+.box {
+  min-height: 220px;
+}
+
+/** Five rows and a half on a phone, and seven and a half on a wide screen. */
+.list {
+  max-height: 440px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 2px var(--space-4);
+  min-height: 80px;
+  border-bottom: 1px solid var(--line);
+  font: var(--small);
+}
+
+.what {
+  font-weight: 600;
+}
+
+.amount {
+  font-weight: 600;
+  text-align: right;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.link {
+  text-align: right;
+}
+
+@media (width >= 768px) {
+  .list {
+    max-height: 390px;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) 90px 200px 110px;
+    align-items: center;
+    min-height: 52px;
+    padding-right: var(--space-2);
+  }
+}

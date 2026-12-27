@@ -1,0 +1,100 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 92px;
+  align-items: center;
+  gap: var(--space-3);
+  height: 68px;
+  padding-right: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.name {
+  font: var(--heading-3);
+}
+
+.note {
+  color: var(--text-muted);
+  font: var(--caption);
+}
+
+.chance {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.chance b {
+  margin-left: auto;
+  font: 600 20px/1.2 var(--font);
+  letter-spacing: -0.02em;
+}
+
+.bar {
+  display: none;
+}
+
+.bar > span {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--edge);
+  transition: width var(--medium) var(--ease);
+}
+
+.isChosen .bar > span {
+  background: var(--brand);
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--brand-soft);
+  color: var(--link);
+  font: var(--label);
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.pick:hover,
+.pick[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.pick:focus-visible {
+  outline-offset: -3px;
+}
+
+.winner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--positive);
+  font: var(--label);
+}
+
+@media (width >= 768px) {
+  .row {
+    grid-template-columns: 220px minmax(0, 1fr) 112px;
+    gap: var(--space-4);
+  }
+
+  .chance b {
+    min-width: 58px;
+    text-align: right;
+  }
+
+  .bar {
+    display: block;
+    flex: 1;
+    height: 14px;
+  }
+}

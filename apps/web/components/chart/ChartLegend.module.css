@@ -1,0 +1,21 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--text-muted);
+  font: 500 13px/1.5 var(--font);
+}
+
+.legend li::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color);
+  content: "";
+}
+
+.legend b {
+  color: var(--text);
+}

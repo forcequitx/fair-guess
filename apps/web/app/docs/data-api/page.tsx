@@ -1,0 +1,195 @@
+import { Callout } from "@/components/docs/Callout";
+import { CodeBlock } from "@/components/docs/CodeBlock";
+import { DocsPage } from "@/components/docs/DocsPage";
+import { DocsTable } from "@/components/docs/DocsTable";
+import {
+  API_ANSWER,
+  API_EVENTS,
+  API_NEXT_PAGE,
+  API_PROBLEM,
+  API_REQUEST,
+  API_STREAM,
+  API_STREAM_ANSWER,
+} from "@/lib/code-samples";
+import { docsMetadata } from "@/lib/docs-pages";
+
+const PATH = "/docs/data-api";
+
+export const metadata = docsMetadata(PATH);
+
+const code = (name: string) => <code key={name}>{name}</code>;
+
+const PARTS = [
+  {
+    id: "request",
+    title: "A first request",
+    content: (
+      <>
+        <CodeBlock
+          samples={[
+            { name: "Request", language: "shell", code: API_REQUEST },
+            { name: "Answer", language: "json", code: API_ANSWER },
+          ]}
+        />
+        <p>
+          Requests use <code>GET</code> and need no key. The pages of any website can send them too. The
+          chances are shortened in this answer.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "endpoints",
+    title: "Endpoints",
+    content: (
+      <DocsTable
+        head={["Address after /api", "Returns"]}
+        rows={[
+          [
+            code("/markets"),
+            <>
+              The newest 500 markets without a result. <code>isComplete</code> says whether these are all.
+            </>,
+          ],
+          [code("/markets/{id}"), "One market, with or without a result"],
+          [code("/markets/{id}/events"), "Everything that happened in one market"],
+          [
+            code("/results"),
+            <>
+              Markets that ended, the latest closing time first. <code>kind</code> can be crypto, currencies
+              or events. <code>timeframe</code> can be 5m, 10m, 15m, 1h, 1d, 1w or 1mo.
+            </>,
+          ],
+          [code("/traders/{address}/positions"), "What one account has or had, each with its market"],
+          [code("/traders/{address}/events"), "The trades and payouts of one account"],
+          [code("/trades"), "The trades of all markets"],
+          [code("/stream"), "Every change at the moment it happens"],
+          [
+            code("/changes"),
+            <>
+              Every change after <code>since</code>, for programs that cannot use the stream.{" "}
+              <code>isReset</code> means the same as the event <code>reset</code>.
+            </>,
+          ],
+          [code("/health"), "How many seconds the copy is behind the network"],
+        ]}
+      />
+    ),
+  },
+  {
+    id: "values",
+    title: "Markets and prices",
+    content: (
+      <>
+        <p>
+          A market has the same fields as in the contract. Money is text and counts units of USDC with 7
+          decimals, so <code>&quot;10000000&quot;</code> is $1. Chances go from 0 to 1.
+        </p>
+        <p>
+          <code>rates</code> has the latest price of every asset at Reflector, with its Unix time.{" "}
+          <code>change</code> grows with every change of any market. Of two answers with the same market, the
+          one with the higher number is newer.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "stream",
+    title: "Live changes",
+    content: (
+      <>
+        <CodeBlock
+          samples={[
+            { name: "Browser", language: "typescript", code: API_STREAM },
+            { name: "Message", language: "json", code: API_STREAM_ANSWER },
+          ]}
+        />
+        <p>
+          The stream uses server-sent events. <code>since</code> is the <code>change</code> of an earlier
+          answer, and the first message has every market that changed after it. Later messages follow each
+          ledger that changed something, and their <code>id</code> is the new <code>change</code>.
+        </p>
+        <DocsTable
+          head={["Event", "Meaning"]}
+          rows={[
+            [
+              code("message"),
+              "The markets that changed, the accounts whose positions changed, and new prices",
+            ],
+            [code("alive"), "Sent every 20 seconds, so that a dead connection can be noticed"],
+            [code("reset"), "Too much has changed to send. The markets have to be read again."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "event",
+    title: "Fields of an event",
+    content: (
+      <>
+        <CodeBlock samples={[{ name: "Answer", language: "json", code: API_EVENTS }]} />
+        <DocsTable
+          head={["Field", "Meaning"]}
+          rows={[
+            [code("id"), "Unique and in order of time"],
+            [code("market_id"), "The number of the market"],
+            [code("type"), "opened, traded, finished or claimed"],
+            [code("time"), "Unix time in seconds, UTC"],
+            [code("hash"), "The transaction on Stellar"],
+            [code("trader"), "The account, or null"],
+            [code("chances"), "The chance of each range after the event, from 0 to 1, or null"],
+            [code("orders"), "The ranges and shares of a trade. Sales are negative."],
+            [
+              code("amount"),
+              "The cost of a trade with its fee, or a payout, in units of USDC with 7 decimals. Sales are negative.",
+            ],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "pages",
+    title: "Pages",
+    content: (
+      <>
+        <p>
+          Lists start with the newest entry. <code>limit</code> sets how many come at once, and is 20 without
+          it. Events allow up to 1000, results and positions up to 100. The answer names the start of the next
+          page in <code>next</code>, which goes into <code>before</code>. At the end of the list,{" "}
+          <code>next</code> is <code>null</code>.
+        </p>
+        <CodeBlock samples={[{ name: "Next page", language: "shell", code: API_NEXT_PAGE }]} />
+      </>
+    ),
+  },
+  {
+    id: "errors",
+    title: "Limits and errors",
+    content: (
+      <>
+        <p>
+          One IP address can send 120 requests per minute and keep 50 streams open. After that, the answer has
+          the status 429, or 503 for a stream, and the header <code>Retry-After</code> says how many seconds
+          to wait. Errors follow the standard RFC 9457.
+        </p>
+        <CodeBlock samples={[{ name: "Error", language: "json", code: API_PROBLEM }]} />
+        <Callout>
+          The API is a copy of the contract, a few seconds behind it. The contract itself is the source of
+          truth, and the final price of a trade always comes from there.
+        </Callout>
+      </>
+    ),
+  },
+];
+
+export default function DataApiPage() {
+  return (
+    <DocsPage
+      path={PATH}
+      lead="Every market, price, trade and result of Fair Guess as JSON, and a stream that sends each change at once."
+      parts={PARTS}
+    />
+  );
+}

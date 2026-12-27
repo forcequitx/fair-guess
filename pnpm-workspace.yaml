@@ -1,0 +1,25 @@
+packages:
+  - apps/*
+  - packages/*
+  - scripts
+
+catalog:
+  "@stellar/stellar-sdk": ^17.5.0
+  "@types/node": ^24.19.5
+  esbuild: ^0.28.2
+  typescript: ~6.0.3
+  valibot: ^1.6.0
+
+# In minutes. A package must be public for a day before it is installed.
+minimumReleaseAge: 1440
+
+# Stellar's packages ask for exact older versions, which have known vulnerabilities.
+overrides:
+  axios: ^1.23.0
+  semver@7: ^7.8.6
+
+# Only these packages may run a script when they are installed.
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - unrs-resolver

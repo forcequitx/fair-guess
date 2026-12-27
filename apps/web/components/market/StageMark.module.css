@@ -1,0 +1,27 @@
+.mark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 var(--space-2);
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--text-muted);
+  font: 600 12px/1 var(--font);
+  white-space: nowrap;
+}
+
+.open {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
+.closing,
+.waiting {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.settled {
+  background: var(--brand-soft);
+  color: var(--link);
+}

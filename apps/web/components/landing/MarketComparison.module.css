@@ -1,0 +1,280 @@
+/** The free place below is where the navigation lies, and the one above keeps the scene in the middle. */
+.scene {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 2svh, 26px);
+  justify-self: center;
+  width: 100%;
+  max-width: 1720px;
+  min-height: 100svh;
+  padding: 68px var(--gutter) 78px;
+}
+
+.head {
+  text-align: center;
+}
+
+.head h2 {
+  font: 700 clamp(24px, min(2.6vw + 14px, 7svh), 76px) / 1.08 var(--font);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.head p {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font: 500 var(--lead-size) / 1.4 var(--font);
+}
+
+.sides {
+  display: grid;
+  gap: clamp(8px, 1vw, 18px);
+  min-height: 0;
+}
+
+.side {
+  display: grid;
+  grid-template-rows: auto minmax(72px, 1fr) auto;
+  gap: clamp(8px, 2.2svh, 28px);
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(12px, 2vw, 36px);
+  border-radius: clamp(18px, 2.4vw, 40px);
+  box-shadow: var(--shadow-soft);
+}
+
+.side h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  font: 700 clamp(17px, 0.9vw + 13px, 32px) / 1.2 var(--font);
+  letter-spacing: -0.03em;
+}
+
+.side h3 span {
+  font: 600 clamp(14px, 0.3vw + 13px, 19px) / 1.3 var(--font);
+  letter-spacing: 0;
+}
+
+.many {
+  background: var(--card);
+  transform: translateX(calc((1 - var(--sides, 1)) * -110%));
+}
+
+.many h3 span {
+  color: var(--text-muted);
+}
+
+.one {
+  background: linear-gradient(170deg, var(--brand), var(--brand-deep));
+  color: var(--on-brand);
+  transform: translateX(calc((1 - var(--sides, 1)) * 110%));
+}
+
+/** Small screens show each market as its two buttons only. */
+.markets {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(3px, 0.5vw, 8px);
+  min-height: 0;
+}
+
+.market {
+  --there: clamp(0, var(--markets, 1) * 2 - var(--place), 1);
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  min-width: 0;
+  opacity: var(--there);
+  transform: scale(calc(0.5 + 0.5 * var(--there)));
+}
+
+.market b {
+  display: none;
+}
+
+.market i {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--tint-strong);
+  color: transparent;
+  font-size: 0;
+  font-style: normal;
+}
+
+/** One market after another is bought, because each needs its own trade. */
+.market.isInView i:first-of-type {
+  --lit: clamp(0, var(--view, 1) * 6 - var(--turn), 1);
+
+  background: color-mix(in srgb, var(--brand) calc(var(--lit) * 100%), var(--tint-strong));
+  color: color-mix(in srgb, var(--on-brand) calc(var(--lit) * 100%), var(--text-muted));
+}
+
+/** The one market that the last trade moves. */
+.market:nth-child(17) {
+  z-index: 1;
+  transform: scale(calc(0.5 + 0.5 * var(--there) + 0.22 * var(--move, 0)));
+}
+
+.forecast {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1px, 0.25vw, 5px);
+  min-height: 0;
+}
+
+.forecast span {
+  --risen: clamp(0, var(--markets, 1) * 1.7 - var(--away) * 1.4, 1);
+  --height: calc(var(--before) + (var(--after) - var(--before)) * var(--move, 0));
+
+  flex: 1;
+  height: max(3px, calc(var(--height) * var(--risen) * 100%));
+  border-radius: clamp(2px, 0.4vw, 8px) clamp(2px, 0.4vw, 8px) 0 0;
+  background: rgb(255 255 255 / 34%);
+}
+
+.forecast .isInView {
+  background: rgb(255 255 255 / calc(34% + 66% * min(1, var(--view, 1) * 3)));
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  font: 600 var(--lead-size) / 1.3 var(--font);
+  list-style: none;
+}
+
+.facts li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+}
+
+.facts b {
+  font: 700 clamp(44px, min(6.4vw, 13svh), 128px) / 0.9 var(--font);
+  font-variant-numeric: proportional-nums;
+  letter-spacing: -0.05em;
+}
+
+.source {
+  color: var(--text-muted);
+  font: 500 13px/1.4 var(--font);
+  text-align: center;
+}
+
+@media (width < 700px) and (height < 740px) {
+  .scene {
+    padding-top: 62px;
+  }
+
+  .head h2 {
+    font-size: 21px;
+  }
+
+  .head p {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+
+  .side {
+    grid-template-rows: auto minmax(40px, 1fr) auto;
+    padding: 10px 12px;
+  }
+
+  .facts b {
+    font-size: 36px;
+  }
+}
+
+@media (width >= 700px) and (height >= 700px) {
+  .market {
+    align-content: center;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--tint);
+  }
+
+  .market b {
+    display: block;
+    grid-column: 1 / -1;
+    overflow: hidden;
+    font: 600 clamp(11px, 0.3vw + 8px, 15px) / 1.5 var(--font);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .market i {
+    padding: clamp(2px, 0.5svh, 6px) 0;
+    border-radius: 6px;
+    color: var(--text-muted);
+    font: 600 clamp(11px, 0.25vw + 8px, 14px) / 1.3 var(--font);
+  }
+}
+
+@media (width >= 1024px), (height < 520px) and (width >= 640px) {
+  .sides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1024px) and (height >= 700px) {
+  .markets {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (height < 520px) {
+  .scene {
+    gap: 10px;
+    padding: 14px var(--gutter) 68px;
+  }
+
+  .head h2 {
+    font-size: 21px;
+  }
+
+  .side {
+    grid-template-rows: auto minmax(40px, 1fr) auto;
+    padding: 12px 16px;
+  }
+
+  .head p {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .scene {
+    height: 100svh;
+  }
+
+  /** The three facts take the same place, one after another. */
+  .facts li {
+    grid-area: 1 / 1;
+    opacity: calc(clamp(0, var(--in) * 3 - 1, 1) - clamp(0, var(--out) * 3, 1));
+    transform: translateY(calc((1 - var(--in) - var(--out)) * 24px));
+  }
+
+  .facts li:nth-child(1) {
+    --in: var(--markets);
+    --out: var(--view);
+  }
+
+  .facts li:nth-child(2) {
+    --in: var(--view);
+    --out: var(--move);
+  }
+
+  .facts li:nth-child(3) {
+    --in: var(--move);
+    --out: 0;
+  }
+}

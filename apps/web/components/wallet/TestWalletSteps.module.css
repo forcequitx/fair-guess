@@ -1,0 +1,66 @@
+.wallet {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ticket);
+}
+
+.cash {
+  margin-left: auto;
+  text-align: right;
+}
+
+.amount {
+  font: var(--heading-2);
+}
+
+.steps {
+  display: grid;
+  margin-top: var(--space-2);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 76px;
+  border-bottom: 1px solid var(--line);
+}
+
+.step > svg {
+  transition: color var(--medium) var(--ease);
+}
+
+.title {
+  font-weight: 600;
+  transition: color var(--medium) var(--ease);
+}
+
+.text {
+  color: var(--text-muted);
+  font: var(--small);
+}
+
+.waiting > svg {
+  color: var(--edge);
+}
+
+.waiting .title {
+  color: var(--text-muted);
+}
+
+.done > svg {
+  color: var(--positive);
+}
+
+.failed > svg {
+  color: var(--negative);
+}
+
+.end {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+}

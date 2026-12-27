@@ -1,0 +1,23 @@
+{
+  "name": "@fair-guess/indexer",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.ts src/migrate.ts src/backup.ts --bundle --platform=node --format=esm --target=node24 --outdir=dist",
+    "check-types": "tsc --noEmit",
+    "dev": "node --env-file=.env.development src/migrate.ts && node --env-file=.env.development src/main.ts"
+  },
+  "dependencies": {
+    "@fair-guess/kit": "workspace:*",
+    "@fair-guess/service-kit": "workspace:*",
+    "@stellar/stellar-sdk": "catalog:",
+    "valibot": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "esbuild": "catalog:",
+    "typescript": "catalog:"
+  }
+}

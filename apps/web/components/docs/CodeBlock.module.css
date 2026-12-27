@@ -1,0 +1,127 @@
+.block {
+  --code-string: #0a7a3d;
+  --code-word: #b4234f;
+  --code-call: #7038c9;
+  --code-number: #0b64b8;
+
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+:global([data-theme="dark"]) .block {
+  --code-string: #7bdc9d;
+  --code-word: #ff8aa8;
+  --code-call: #c3a1ff;
+  --code-number: #82bdff;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--tint);
+}
+
+.bar > div {
+  display: flex;
+  height: 100%;
+}
+
+.name {
+  position: relative;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: 500 13px/1 var(--font);
+}
+
+.name[aria-pressed="true"] {
+  color: var(--link);
+  font-weight: 600;
+}
+
+.name[aria-pressed="true"]::after {
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 2px;
+  background: var(--link);
+  content: "";
+}
+
+.name:focus-visible {
+  outline-offset: -3px;
+}
+
+.copy {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.copy:hover {
+  color: var(--text);
+}
+
+.code {
+  max-height: 460px;
+  padding: var(--space-4) var(--space-5);
+  overflow: auto;
+  font:
+    400 13px/1.75 ui-monospace,
+    "Cascadia Code",
+    Consolas,
+    monospace;
+  tab-size: 2;
+}
+
+.code::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.code::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--edge);
+}
+
+.code:focus-visible {
+  outline-offset: -3px;
+}
+
+.plain {
+  color: var(--text);
+}
+
+.comment {
+  color: var(--text-muted);
+}
+
+.string {
+  color: var(--code-string);
+}
+
+.word {
+  color: var(--code-word);
+}
+
+.call {
+  color: var(--code-call);
+}
+
+.number {
+  color: var(--code-number);
+}

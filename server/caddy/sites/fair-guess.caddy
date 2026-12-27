@@ -1,0 +1,25 @@
+# The name of the site without https://, from /etc/fair-guess/site.env.
+{$SITE_ADDRESS} {
+	header -Server
+
+	# Leaves the live stream alone, because its answer says "no-transform".
+	encode zstd gzip
+
+	# No page and no service takes anything longer.
+	request_body {
+		max_size 64KB
+	}
+
+	# lb_try_duration lets visitors wait while a program restarts. Caddy replaces a visitor's own X-Forwarded-For, which
+	# the request limits rely on.
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3101 {
+			lb_try_duration 15s
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3100 {
+			lb_try_duration 15s
+		}
+	}
+}

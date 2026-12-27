@@ -1,0 +1,15 @@
+# Copies the database while the indexer keeps running. The timer of the same name starts it every day.
+[Unit]
+Description=Fair Guess database copy
+
+[Service]
+Type=oneshot
+# The same name as in the indexer gives both the same user and the same folder.
+User=fair-guess-indexer
+WorkingDirectory=/srv/fair-guess/current/indexer
+ExecStart=/usr/bin/node backup.js
+Environment=DATABASE_PATH=/var/lib/fair-guess-indexer/history.db
+StateDirectory=fair-guess-indexer
+StateDirectoryMode=0700
+IPAddressDeny=any
+MemoryMax=256M

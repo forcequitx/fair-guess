@@ -1,0 +1,12 @@
+.order {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.notices {
+  display: grid;
+  gap: var(--space-2);
+}

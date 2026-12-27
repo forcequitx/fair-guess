@@ -1,0 +1,139 @@
+.section {
+  --circle: var(--on-brand);
+  --arrow: #0e0f11;
+
+  color: var(--on-brand);
+}
+
+/** The upper end has the colour of the columns that stand on it. */
+.stage {
+  overflow: hidden;
+  background:
+    radial-gradient(75% 55% at 50% 112%, var(--brand-light), transparent),
+    linear-gradient(var(--brand), var(--brand-deep) 45%, var(--brand));
+}
+
+/** Lower than the middle, because the footer pushes the scene up at the end of the page. */
+.content {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(18px, 5svh, 64px);
+  min-height: 100svh;
+  padding: clamp(72px, 38svh - 60px, 360px) var(--gutter) 72px;
+  text-align: center;
+}
+
+.headline {
+  font: 800 min(12.6vw, 26svh) / 1.05 var(--font);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.before,
+.letter,
+.after {
+  display: inline-block;
+}
+
+/** A point on the line of the text, where the "g" begins. */
+.place {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+/** Lies exactly on the round part of the "g" of this font. */
+.ring {
+  position: absolute;
+  bottom: 0.025em;
+  left: 0.0475em;
+  width: 0.536em;
+  height: 0.536em;
+  border: 0.14em solid currentcolor;
+  border-radius: 50%;
+}
+
+.skyline {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .section {
+    --letter: 0;
+    --letters: 0;
+    --rest: 0;
+
+    height: 240lvh;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+  }
+
+  /** Outside every screen until the script has measured its place. */
+  .ring {
+    transform: scale(150);
+  }
+
+  /** The letter is drawn from its top to the end of its hook, which reaches below the line. */
+  .letter {
+    clip-path: inset(0 0 calc(106% - var(--letter) * 126%) 0);
+  }
+
+  .before,
+  .after {
+    opacity: var(--letters);
+    transform: translateX(calc((1 - var(--letters)) * 0.5em));
+  }
+
+  .after {
+    transform: translateX(calc((1 - var(--letters)) * -0.5em));
+  }
+
+  .rest {
+    opacity: var(--rest);
+    transform: translateY(calc((1 - var(--rest)) * 40px));
+  }
+
+  /** The columns stand on the scene and grow while it comes up, from the left to the right. */
+  @supports (animation-timeline: view()) {
+    .section {
+      position: relative;
+      view-timeline: --closing;
+    }
+
+    .skyline {
+      position: absolute;
+      inset: auto 0 calc(100% - 1px);
+      display: flex;
+      align-items: flex-end;
+      height: 64svh;
+      pointer-events: none;
+    }
+
+    .skyline > span {
+      flex: 1;
+      height: calc(var(--height) * 100%);
+      margin-right: -1px;
+      background: var(--brand);
+      transform-origin: bottom;
+      animation: grow linear both;
+      animation-timeline: --closing;
+      animation-range: entry calc(var(--at) * 34%) entry calc(var(--at) * 34% + 46%);
+    }
+
+    .skyline > span:last-child {
+      margin-right: 0;
+    }
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}

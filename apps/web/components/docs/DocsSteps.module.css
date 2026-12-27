@@ -1,0 +1,37 @@
+/** A line joins the numbers, because the steps follow each other. */
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  padding-bottom: var(--space-6);
+}
+
+.step:not(:last-child)::before {
+  position: absolute;
+  top: 34px;
+  bottom: 4px;
+  left: 14px;
+  width: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--link);
+  font: 600 14px/1 var(--font);
+}
+
+.step h3 {
+  padding-top: 3px;
+}
+
+.text {
+  margin-top: var(--space-1);
+  font: 400 16px/1.65 var(--font);
+}

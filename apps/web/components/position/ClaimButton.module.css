@@ -1,0 +1,30 @@
+.actions {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 360px;
+}
+
+/** The button and the message become cells of the row around them. */
+.inRow {
+  display: contents;
+}
+
+.inRow > .button,
+.inRow > .notice {
+  grid-column: 1 / -1;
+}
+
+.button:empty,
+.notice:empty {
+  display: none;
+}
+
+@media (width >= 860px) {
+  .inRow > .button {
+    grid-column: auto;
+  }
+
+  .inRow > .button:empty {
+    display: block;
+  }
+}

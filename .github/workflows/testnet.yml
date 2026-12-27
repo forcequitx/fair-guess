@@ -1,0 +1,49 @@
+name: Testnet
+
+# These need Stellar testnet, and the first one sends real transactions there, so someone starts them by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testnet
+
+jobs:
+  market:
+    name: play a whole market
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # Naming the shell makes the step fail when the command before the pipe fails.
+      - shell: bash
+        run: npm run demo | tee output.txt
+      # The last lines are a table with a link to each transaction.
+      - if: always()
+        run: sed -n '/^| Step/,$p' output.txt >> "$GITHUB_STEP_SUMMARY"
+
+  code:
+    name: compare the code on testnet
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
+        with:
+          version: 30.0.1
+      - run: stellar contract build --locked --manifest-path contracts/Cargo.toml
+      - name: The contract on testnet has the hash of this build
+        run: |
+          . server/public.env
+          deployed=$(stellar contract info hash --contract-id "$CONTRACT_ID" --network testnet)
+          echo "$deployed  contracts/target/wasm32v1-none/release/fair_guess_market.wasm" | sha256sum --check

@@ -1,0 +1,41 @@
+.chip {
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--tint);
+  color: var(--text);
+  font: 600 13px/1 var(--font);
+  white-space: nowrap;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.chip:hover {
+  background: var(--tint-strong);
+}
+
+/** A chip that only does something looks like a button. */
+.chip:not([aria-pressed]) {
+  min-height: 30px;
+  border-color: var(--line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.chip:not([aria-pressed]):hover {
+  background: var(--tint);
+}
+
+.chip[aria-pressed="false"] {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.chip[aria-pressed="false"]:hover {
+  background: var(--tint);
+  color: var(--text);
+}

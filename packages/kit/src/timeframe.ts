@@ -1,0 +1,26 @@
+import type { Market } from "./market.ts";
+
+/** How often the keeper opens a price market of a kind. */
+export const TIMEFRAMES = ["5m", "10m", "15m", "1h", "1d", "1w", "1mo"] as const;
+export type Timeframe = (typeof TIMEFRAMES)[number];
+
+const MINUTE = 60;
+const DAY = 24 * 60 * MINUTE;
+
+/** A price market of each timeframe is shorter than this, from its opening to its close. Trading takes
+    only a part of that time, so a market that trades for 5 minutes lasts about 11. */
+const SHORTER_THAN: Record<Timeframe, number> = {
+  "5m": 11.5 * MINUTE,
+  "10m": 16.25 * MINUTE,
+  "15m": 40 * MINUTE,
+  "1h": 6 * 60 * MINUTE,
+  "1d": 3 * DAY,
+  "1w": 14 * DAY,
+  "1mo": Infinity,
+};
+
+/** The timeframe a price market belongs to, whoever opened it. */
+export function timeframeOf(market: Pick<Market, "opened_at" | "closes_at">): Timeframe {
+  const duration = market.closes_at - market.opened_at;
+  return TIMEFRAMES.find((timeframe) => duration < SHORTER_THAN[timeframe]) ?? "1mo";
+}

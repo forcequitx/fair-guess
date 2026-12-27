@@ -1,0 +1,22 @@
+.names {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
+  font: var(--caption);
+}
+
+/** Six rows and a half. */
+.list {
+  min-height: 136px;
+  max-height: 442px;
+}
+
+@media (width >= 768px) {
+  .names {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 120px;
+    gap: var(--space-4);
+  }
+}

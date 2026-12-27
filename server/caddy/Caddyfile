@@ -1,0 +1,19 @@
+# The main file of a server that runs only Fair Guess. A server with other sites keeps its own and adds the last line.
+{
+	# Otherwise any program on the server could change what the site serves, through Caddy's local control port.
+	admin off
+
+	# These two would write the address of a visitor whose request failed. Caddy logs no other visits.
+	log default {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
+
+	servers {
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+import sites/*.caddy

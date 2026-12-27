@@ -1,0 +1,65 @@
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.card,
+.ticket {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ticket);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+/** The minimum heights are those of the filled card, so the page does not move when the plan arrives. */
+.card {
+  gap: var(--space-5);
+  min-height: 706px;
+  padding: var(--space-5);
+}
+
+/** A message or a skeleton stands alone under the heading and takes the whole card. */
+.head + :last-child {
+  flex: 1;
+}
+
+.ticket {
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.head h1 {
+  font: var(--heading-2);
+}
+
+.topic {
+  color: var(--text-muted);
+  font: var(--caption);
+}
+
+@media (width >= 768px) {
+  .card {
+    min-height: 447px;
+  }
+}
+
+@media (width >= 1080px) {
+  .frame {
+    grid-template-columns: minmax(0, 1fr) 316px;
+  }
+
+  .card {
+    min-height: 538px;
+  }
+}

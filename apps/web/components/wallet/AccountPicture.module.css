@@ -1,0 +1,21 @@
+.picture {
+  display: block;
+  flex-shrink: 0;
+  overflow: hidden;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tint-strong);
+}
+
+.large {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-control);
+}
+
+.picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

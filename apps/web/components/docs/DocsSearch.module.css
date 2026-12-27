@@ -1,0 +1,78 @@
+.opener {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--tint);
+  color: var(--text-muted);
+  font: var(--small);
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.opener:hover {
+  background: var(--tint-strong);
+}
+
+.opener > span {
+  flex: 1;
+  overflow: hidden;
+}
+
+.opener > kbd {
+  font: 500 12px/1 var(--font);
+}
+
+.input {
+  width: 100%;
+  height: 46px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control);
+  background: var(--page);
+  font: 400 16px/1 var(--font);
+  outline-offset: -1px;
+}
+
+/** Seven and a half rows, so the cut row shows that there are more. */
+.found {
+  height: 330px;
+  margin-top: var(--space-3);
+}
+
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  font: 500 15px/1.3 var(--font);
+  cursor: pointer;
+}
+
+.page[aria-selected="true"] {
+  background: var(--brand-soft);
+  color: var(--link);
+}
+
+.page small {
+  color: var(--text-muted);
+  font: var(--caption);
+  white-space: nowrap;
+}
+
+.nothing {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  color: var(--text-muted);
+}

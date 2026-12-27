@@ -1,0 +1,9 @@
+[Unit]
+Description=Fair Guess database copy, every day
+
+[Timer]
+OnCalendar=*-*-* 03:20:00 UTC
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

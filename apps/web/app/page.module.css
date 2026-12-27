@@ -1,0 +1,60 @@
+/** The sizes grow with the width of the window, and stay small enough for its height. */
+.page {
+  --display: clamp(34px, min(4.4vw + 24px, 15svh), 140px);
+  --lead-size: clamp(16px, 0.5vw + 14px, 25px);
+  /** The round upper corners of the footer. It covers the page by the same height. */
+  --sheet-round: clamp(26px, 3vw, 52px);
+
+  /** The colours of this page: a soft mist instead of white, and a blue that gets deeper and lighter. */
+  --mist: #eceff6;
+  --mist-light: #fafbfe;
+  --text: #11141d;
+  --text-muted: #565f72;
+  --brand-deep: #1f47d9;
+  --brand-light: #6d92ff;
+  --shadow-soft: 0 24px 60px -24px rgb(24 38 92 / 28%);
+  --shadow-chip: 0 12px 22px -14px rgb(24 38 92 / 45%);
+
+  background: var(--mist);
+  color: var(--text);
+  font: var(--body);
+  /** The spaces of this font are narrow, and tight headlines would run together. */
+  word-spacing: 0.07em;
+}
+
+:global([data-theme="dark"]) .page,
+.page [data-theme="dark"] {
+  --mist: #090c11;
+  --mist-light: #171d27;
+  --text: #eceef1;
+  --text-muted: #97a1b0;
+  --brand-deep: #2148d6;
+  --shadow-soft: 0 24px 60px -24px rgb(0 0 0 / 70%);
+  --shadow-chip: 0 12px 22px -14px rgb(0 0 0 / 80%);
+}
+
+.questions {
+  display: grid;
+  gap: clamp(28px, 4vw, 64px);
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: clamp(80px, 12svh, 170px) var(--gutter) clamp(60px, 10svh, 140px);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-8);
+}
+
+.row h2 {
+  font: 700 var(--display) / 1.02 var(--font);
+  letter-spacing: -0.045em;
+}
+
+.row a {
+  color: var(--link);
+  font: 600 var(--lead-size) / 1.4 var(--font);
+}

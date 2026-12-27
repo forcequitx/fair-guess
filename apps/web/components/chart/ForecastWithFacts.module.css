@@ -1,0 +1,52 @@
+.parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.facts {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.facts :is(dt, .note) {
+  color: var(--text-muted);
+  font: var(--caption);
+}
+
+.facts dd {
+  font: 600 22px/1.25 var(--font);
+  letter-spacing: -0.02em;
+}
+
+.facts > :first-child > dd:not(.note) {
+  color: var(--link);
+  font-size: 32px;
+}
+
+.facts .note {
+  letter-spacing: 0;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: auto;
+  color: var(--text-muted);
+  font: var(--caption);
+}
+
+@media (width >= 768px) {
+  .parts {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+@media (width >= 1080px) {
+  .parts {
+    --chart-height: 344px;
+  }
+}

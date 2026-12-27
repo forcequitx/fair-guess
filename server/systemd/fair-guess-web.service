@@ -1,0 +1,19 @@
+[Unit]
+Description=Fair Guess web app
+
+[Service]
+WorkingDirectory=/srv/fair-guess/current/web/apps/web
+ExecStart=/usr/bin/node server.js
+Environment=HOSTNAME=127.0.0.1 PORT=3100 INDEXER_URL=http://127.0.0.1:3101
+SocketBindAllow=tcp:3100
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+MemoryMax=768M
+
+# Only Caddy talks to it, and it asks only the indexer, both on this server.
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

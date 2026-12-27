@@ -1,0 +1,40 @@
+.group + .group {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 var(--space-4) var(--space-2);
+  font: 600 13px/1.4 var(--font);
+}
+
+.link {
+  display: block;
+  padding: 7px var(--space-4);
+  border-radius: 11px;
+  color: var(--text-muted);
+  font: 400 14.5px/1.4 var(--font);
+  text-decoration: none;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.link:hover {
+  background: var(--tint);
+  color: var(--text);
+}
+
+.link:focus-visible {
+  outline-offset: -2px;
+}
+
+.link[aria-current] {
+  background: var(--brand-soft);
+  color: var(--link);
+  font-weight: 600;
+}

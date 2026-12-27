@@ -1,0 +1,16 @@
+[Unit]
+Description=Fair Guess keeper
+
+[Service]
+WorkingDirectory=/srv/fair-guess/current/keeper
+ExecStart=/usr/bin/node main.js
+# Holds two testnet keys, so only root can read the file. systemd reads it before it drops root.
+EnvironmentFile=/etc/fair-guess/keeper.env
+Restart=always
+RestartSec=5
+# A transaction can take three minutes. Stopping sooner could open the same market twice after a restart.
+TimeoutStopSec=200
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

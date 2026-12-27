@@ -1,0 +1,161 @@
+/** The bar and the page share one cell. So the bar comes first for the keyboard, and still sticks to the
+    bottom of the screen until the page ends. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page > * {
+  grid-area: 1 / 1;
+}
+
+/** Takes no height, so the page lies under it. */
+.bar {
+  --inset: clamp(12px, 1.2vw, 24px);
+  --below: calc(var(--inset) + env(safe-area-inset-bottom));
+  --height: 48px;
+
+  position: sticky;
+  bottom: var(--below);
+  z-index: 3;
+  align-self: end;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 0;
+  margin-bottom: calc(var(--inset) + var(--sheet-round));
+  pointer-events: none;
+}
+
+.chip {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: var(--height);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--height) / 2);
+  background: var(--page);
+  box-shadow: var(--shadow-chip);
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: auto;
+  transition:
+    border-radius 420ms var(--ease),
+    border-color 420ms var(--ease);
+}
+
+.brand,
+.links {
+  left: var(--inset);
+}
+
+.theme,
+.start {
+  right: var(--inset);
+}
+
+.brand,
+.theme {
+  bottom: calc(100dvh - var(--height) - var(--inset) - var(--below));
+}
+
+/** The chip cuts off what does not fit, so the frame of the keyboard focus goes around the chip. */
+.brand,
+.start {
+  overflow: hidden;
+}
+
+.brand:has(:focus-visible),
+.start:has(:focus-visible) {
+  z-index: 1;
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.brand :focus-visible,
+.start :focus-visible {
+  outline: none;
+}
+
+.brand {
+  padding: 0 14px 0 12px;
+}
+
+.network {
+  margin-left: var(--space-3);
+  color: var(--text-muted);
+  font: 600 12px/1.4 var(--font);
+}
+
+.links {
+  gap: 2px;
+  padding: 0 6px;
+}
+
+.links a {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding: 0 clamp(8px, 1vw, 14px);
+  border-radius: var(--radius-pill);
+  font: 600 14px/1 var(--font);
+  text-decoration: none;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.links a:hover {
+  background: var(--tint);
+}
+
+.theme {
+  padding: 0 3px;
+}
+
+.theme button {
+  border-radius: 50%;
+}
+
+.start {
+  justify-content: flex-end;
+  padding: 0 7px 0 16px;
+}
+
+/** Each part covers the edge of the one before it, so no line shows between them. The ends stay round
+    until the parts arrive. */
+.bar[data-together] .chip {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  right: auto;
+  border-inline-color: transparent;
+  border-radius: 0;
+  transition-delay: 300ms;
+}
+
+.bar[data-together] .chip + .chip {
+  margin-left: -1px;
+}
+
+.bar[data-together] .brand {
+  border-left-color: var(--line);
+  border-radius: calc(var(--height) / 2) 0 0 calc(var(--height) / 2);
+}
+
+.bar[data-together] .start {
+  border-right-color: var(--line);
+  border-radius: 0 calc(var(--height) / 2) calc(var(--height) / 2) 0;
+}
+
+/** On a phone the bar has room for the sign of the logo and the arrow of the start only. */
+@media (width < 640px) {
+  .bar[data-together] .brand,
+  .bar[data-together] .start {
+    width: 48px;
+  }
+
+  .bar[data-together] .theme {
+    padding: 0;
+  }
+}

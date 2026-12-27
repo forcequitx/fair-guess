@@ -1,0 +1,6 @@
+# Another compiler version can give the contracts other hashes than those on testnet.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+targets = ["wasm32v1-none"]
+profile = "minimal"

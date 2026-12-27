@@ -1,0 +1,172 @@
+.chart {
+  --handle: 22px;
+
+  min-width: 0;
+  padding: 0 calc(var(--handle) / 2);
+}
+
+.columns {
+  position: relative;
+  display: flex;
+  height: var(--chart-height, 253px);
+  padding-top: 24px;
+}
+
+.canChoose {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.columns > span:not(.mark, .tip) {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+  padding: 0 1px;
+}
+
+.columns > span:not(.mark, .tip) > span {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--edge);
+  transition:
+    height var(--medium) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+
+.canChoose > span:not(.mark, .tip):hover > span {
+  background: var(--text-muted);
+}
+
+.columns > .isChosen:not(.mark, .tip) > span,
+.canChoose > .isChosen:not(.mark, .tip):hover > span {
+  background: var(--brand);
+}
+
+.mark {
+  position: absolute;
+  top: 18px;
+  bottom: 0;
+  border-left: 2px dotted var(--text);
+  pointer-events: none;
+}
+
+.mark > span {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  color: var(--text);
+  font: 600 12px/18px var(--font);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.tip {
+  position: absolute;
+  top: 24px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--raised);
+  box-shadow: var(--shadow-raised);
+  font: var(--caption);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.track {
+  position: relative;
+  height: 20px;
+}
+
+.track::before,
+.fill {
+  position: absolute;
+  top: 0;
+  height: 4px;
+  background: var(--tint-strong);
+}
+
+.track::before {
+  right: 0;
+  left: 0;
+  content: "";
+}
+
+.fill {
+  background: var(--brand);
+}
+
+/** The two sliders lie on each other. Only their handles can be touched, and the sliders are wider than
+    the columns by one handle, so that a handle stands exactly on the edge of a column. */
+.track input {
+  position: absolute;
+  top: calc(2px - var(--handle) / 2);
+  left: calc(var(--handle) / -2);
+  width: calc(100% + var(--handle));
+  height: var(--handle);
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.track input:focus-visible {
+  outline: none;
+}
+
+.track input::-webkit-slider-thumb {
+  width: var(--handle);
+  height: var(--handle);
+  appearance: none;
+  border: 2px solid var(--brand);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.track input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--handle);
+  height: var(--handle);
+  border: 2px solid var(--brand);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.track input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.track input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.axis {
+  position: relative;
+  height: 18px;
+  color: var(--text-muted);
+  font: 500 12px/18px var(--font);
+}
+
+.axis > span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+@media (width < 480px) {
+  .columns {
+    height: var(--chart-height, 222px);
+  }
+
+  .axis > span:nth-child(even) {
+    display: none;
+  }
+}

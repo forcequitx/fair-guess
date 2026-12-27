@@ -1,0 +1,46 @@
+/** On a phone the row can be moved sideways. */
+.nav {
+  display: flex;
+  gap: var(--space-5);
+  height: 48px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter);
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.link {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--text-muted);
+  font: var(--label);
+  text-decoration: none;
+  transition: color var(--fast) var(--ease);
+}
+
+.link::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  transform: scaleX(0);
+  background: var(--text);
+  content: "";
+  transition: transform var(--medium) var(--ease);
+}
+
+.link:hover,
+.link[aria-current] {
+  color: var(--text);
+}
+
+.link[aria-current]::after {
+  transform: none;
+}
+
+.link:focus-visible {
+  outline-offset: -3px;
+}

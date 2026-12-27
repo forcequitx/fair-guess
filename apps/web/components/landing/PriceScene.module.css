@@ -1,0 +1,114 @@
+.scene {
+  display: grid;
+  justify-items: center;
+  gap: clamp(8px, 2.2svh, 30px);
+  text-align: center;
+}
+
+.head h2 {
+  font: 700 clamp(18px, 0.8vw + 15px, 32px) / 1.2 var(--font);
+  letter-spacing: -0.03em;
+}
+
+.head p {
+  margin-top: 6px;
+  color: var(--quiet);
+  font: 500 var(--lead-size) / 1.4 var(--font);
+}
+
+.forecast {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(2px, 0.3vw, 5px);
+  width: min(100%, 760px);
+  height: 11svh;
+}
+
+.forecast > span {
+  flex: 1;
+  height: max(3px, calc(var(--height) * 100%));
+  border-radius: 4px 4px 0 0;
+  background: var(--groove);
+  transform-origin: bottom;
+  transition: background-color var(--medium) var(--ease);
+  scale: 1 calc(1 + var(--lift, 0) * 0.14);
+}
+
+.forecast > [data-chosen] {
+  background: var(--brand);
+}
+
+.price {
+  font: 700 min(23vw, 26svh) / 0.95 var(--font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.065em;
+}
+
+.trade {
+  display: grid;
+  justify-items: center;
+  gap: clamp(6px, 1.8svh, 22px);
+  width: 100%;
+}
+
+.trade > p {
+  max-width: 34em;
+  font: 500 var(--lead-size) / 1.4 var(--font);
+  text-wrap: balance;
+}
+
+.sliders {
+  display: grid;
+  gap: 0 clamp(24px, 4vw, 56px);
+  width: min(100%, 760px);
+}
+
+@media (width >= 640px) {
+  .sliders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/** On a small phone, the first slider alone names the range. */
+@media (height < 700px) and (width < 640px) {
+  .head p {
+    display: none;
+  }
+}
+
+/** A phone held sideways: the price on the left, the trade on the right. */
+@media (height < 520px) and (width >= 640px) {
+  .scene {
+    grid-template-columns: minmax(200px, 2fr) minmax(0, 3fr);
+    align-items: center;
+    column-gap: 40px;
+    text-align: left;
+  }
+
+  .price {
+    grid-row: 2;
+    grid-column: 1;
+    font-size: min(13vw, 28svh);
+  }
+
+  .forecast {
+    grid-row: 1;
+    grid-column: 1;
+    height: 17svh;
+  }
+
+  .head,
+  .trade {
+    grid-column: 2;
+    justify-self: start;
+    justify-items: start;
+  }
+
+  .head {
+    grid-row: 1;
+  }
+
+  .trade {
+    grid-row: 2;
+  }
+}

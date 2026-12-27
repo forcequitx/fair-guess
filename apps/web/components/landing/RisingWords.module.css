@@ -1,0 +1,15 @@
+/** The padding leaves room for letters that reach below the line. */
+.line {
+  display: inline-block;
+  overflow: clip;
+  margin: -0.12em -0.06em -0.2em;
+  padding: 0.12em 0.06em 0.2em;
+}
+
+.line > span {
+  --risen: clamp(0, var(--in, 1) * 1.7 - var(--place) * 0.7, 1);
+  --left: clamp(0, var(--out, 0) * 1.7 - var(--place) * 0.7, 1);
+
+  display: inline-block;
+  transform: translateY(calc((1 - var(--risen) - var(--left)) * 125%));
+}

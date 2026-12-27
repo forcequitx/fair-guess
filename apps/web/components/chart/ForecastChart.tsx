@@ -1,0 +1,143 @@
+"use client";
+
+import { type PointerEvent, useRef, useState } from "react";
+
+import type { Source } from "@fair-guess/kit/market";
+
+import { formatChance } from "@/lib/format";
+import { type Span, spanLabel } from "@/lib/market-text";
+import { axisLabels, placeOf } from "@/lib/range-choice";
+
+import styles from "./ForecastChart.module.css";
+
+type Props = {
+  source: Source;
+  chances: readonly number[];
+  /** The ranges in colour. `null` leaves every column grey. */
+  span: Span | null;
+  /** Without it, the chart only shows the forecast. */
+  onChange?: ((span: Span) => void) | undefined;
+  /** A price or rate to mark, such as the present one. */
+  mark?: { name: string; rate: number } | null;
+};
+
+/** A column with almost no chance keeps this height, so the row of columns has no holes. */
+const LOWEST_COLUMN = 0.015;
+
+/** The whole forecast, with one column for each range. Dragging over the columns, or moving the two
+    handles under them, chooses neighbouring ranges. */
+export function ForecastChart(props: Props) {
+  const { source, chances, span, onChange, mark = null } = props;
+  const count = chances.length;
+  const highest = Math.max(...chances);
+  /** The column where the pointer went down. */
+  const anchor = useRef<number | null>(null);
+  const [pointed, setPointed] = useState<number | null>(null);
+  const nameOf = (range: number) => spanLabel(source, count, { first: range, last: range });
+  const markAt = mark && placeOf(source, count, mark.rate);
+
+  function columnAt(event: PointerEvent<HTMLDivElement>): number {
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    return Math.min(count - 1, Math.max(0, Math.floor(((event.clientX - left) / width) * count)));
+  }
+
+  function start(event: PointerEvent<HTMLDivElement>): void {
+    if (!onChange) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    anchor.current = columnAt(event);
+    onChange({ first: anchor.current, last: anchor.current });
+  }
+
+  function follow(event: PointerEvent<HTMLDivElement>): void {
+    const column = columnAt(event);
+    setPointed(column);
+    if (anchor.current === null) return;
+    const next = { first: Math.min(anchor.current, column), last: Math.max(anchor.current, column) };
+    if (next.first !== span?.first || next.last !== span.last) onChange?.(next);
+  }
+
+  function release(): void {
+    anchor.current = null;
+  }
+
+  return (
+    <div className={styles.chart}>
+      <div
+        className={`${styles.columns} ${onChange ? styles.canChoose : ""}`}
+        onPointerDown={start}
+        onPointerMove={follow}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onPointerLeave={() => setPointed(null)}
+        aria-hidden
+      >
+        {chances.map((chance, i) => (
+          <span key={i} className={span && i >= span.first && i <= span.last ? styles.isChosen : ""}>
+            <span style={{ height: `${100 * Math.max(LOWEST_COLUMN, chance / highest)}%` }} />
+          </span>
+        ))}
+        {mark && markAt !== null && (
+          <span className={styles.mark} style={{ left: `${100 * markAt}%` }}>
+            <span>{mark.name}</span>
+          </span>
+        )}
+        {pointed !== null && (
+          <span
+            className={styles.tip}
+            style={
+              pointed < count / 2
+                ? { left: `${(100 * pointed) / count}%` }
+                : { right: `${100 - (100 * (pointed + 1)) / count}%` }
+            }
+          >
+            <b>{formatChance(chances[pointed] ?? 0)}</b> {nameOf(pointed)}
+          </span>
+        )}
+      </div>
+      <div className={styles.track}>
+        {span && (
+          <span
+            className={styles.fill}
+            style={{
+              left: `${(100 * span.first) / count}%`,
+              right: `${100 - (100 * (span.last + 1)) / count}%`,
+            }}
+          />
+        )}
+        {span && onChange && (
+          <>
+            <input
+              type="range"
+              aria-label="Start of the range"
+              aria-valuetext={nameOf(span.first)}
+              min={0}
+              max={count}
+              value={span.first}
+              onChange={(event) =>
+                onChange({ ...span, first: Math.min(Number(event.target.value), span.last) })
+              }
+            />
+            <input
+              type="range"
+              aria-label="End of the range"
+              aria-valuetext={nameOf(span.last)}
+              min={0}
+              max={count}
+              value={span.last + 1}
+              onChange={(event) =>
+                onChange({ ...span, last: Math.max(Number(event.target.value) - 1, span.first) })
+              }
+            />
+          </>
+        )}
+      </div>
+      <div className={styles.axis} aria-hidden>
+        {axisLabels(source, count).map(({ at, text }) => (
+          <span key={text} style={{ left: `${100 * at}%` }}>
+            {text}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

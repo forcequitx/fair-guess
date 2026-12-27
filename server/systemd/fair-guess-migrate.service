@@ -1,0 +1,17 @@
+# deploy.sh starts it once for each version, before the indexer of that version.
+[Unit]
+Description=Fair Guess database changes
+Conflicts=fair-guess-indexer.service
+After=fair-guess-indexer.service
+
+[Service]
+Type=oneshot
+# The same name as in the indexer gives both the same user and the same folder.
+User=fair-guess-indexer
+WorkingDirectory=/srv/fair-guess/current/indexer
+ExecStart=/usr/bin/node migrate.js
+Environment=DATABASE_PATH=/var/lib/fair-guess-indexer/history.db
+StateDirectory=fair-guess-indexer
+StateDirectoryMode=0700
+IPAddressDeny=any
+MemoryMax=512M

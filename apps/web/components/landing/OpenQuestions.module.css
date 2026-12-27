@@ -1,0 +1,239 @@
+.pile,
+.empty {
+  /** The free place below a held card is where the navigation lies. The cards behind it show above. */
+  --top: 78px;
+  --below: 78px;
+  --height-of-card: max(340px, 100svh - var(--top) - var(--below));
+  --step: calc(var(--height-of-card) + 16px);
+}
+
+.pile {
+  display: grid;
+  gap: 16px;
+  view-timeline: --pile;
+}
+
+.empty {
+  display: grid;
+  height: var(--height-of-card);
+  overflow: hidden;
+  border-radius: clamp(24px, 3vw, 48px);
+  background: var(--tint);
+}
+
+.pile > li {
+  height: var(--height-of-card);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pile > li {
+    position: sticky;
+    top: var(--top);
+  }
+}
+
+.card {
+  --column: rgb(255 255 255 / 20%);
+  --likely: var(--on-brand);
+  --paint: var(--brand);
+  --shade: #0b1f7a;
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  border-radius: clamp(24px, 3vw, 48px);
+  /** Light from above, and a shadow on the card behind. */
+  background: linear-gradient(
+    170deg,
+    color-mix(in srgb, #fff 9%, var(--paint)),
+    var(--paint) 40%,
+    color-mix(in srgb, var(--shade) 22%, var(--paint))
+  );
+  box-shadow: 0 -20px 50px -26px rgb(10 18 50 / 50%);
+  color: var(--on-brand);
+  text-decoration: none;
+}
+
+.pile > li:nth-child(3n + 2) > .card {
+  --column: color-mix(in srgb, var(--page) 20%, transparent);
+  --likely: var(--brand);
+  --paint: var(--text);
+  --shade: var(--brand);
+
+  color: var(--page);
+}
+
+.pile > li:nth-child(3n) > .card {
+  --column: color-mix(in srgb, var(--brand) 26%, transparent);
+  --likely: var(--brand);
+  --paint: var(--brand-soft);
+  --shade: var(--brand);
+
+  color: var(--text);
+}
+
+.isLoading {
+  --tint-strong: var(--column);
+}
+
+.words {
+  display: grid;
+  align-content: space-between;
+  gap: clamp(20px, 5svh, 48px);
+  padding: clamp(22px, 3.2vw, 56px);
+}
+
+.question {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 60px;
+  font: 700 clamp(18px, 1.1vw + 13px, 34px) / 1.2 var(--font);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.answer {
+  display: grid;
+  gap: 8px;
+  font: 600 var(--lead-size) / 1.4 var(--font);
+}
+
+.answer b {
+  font: 700 clamp(38px, min(5.4vw + 12px, 15svh), 128px) / 0.98 var(--font);
+  letter-spacing: -0.055em;
+}
+
+.forecast {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(2px, 0.35vw, 6px);
+  min-height: 0;
+  overflow: clip;
+  padding-inline: clamp(12px, 1.4vw, 28px);
+}
+
+.forecast > span {
+  flex: 1;
+  height: calc(max(0.02, var(--height)) * 100%);
+  border-radius: 8px 8px 0 0;
+  background: var(--column);
+  transform-origin: bottom;
+  scale: 1 calc(1 + var(--lift, 0) * 0.08);
+}
+
+.forecast > [data-chosen] {
+  background: var(--likely);
+}
+
+.arrow {
+  position: absolute;
+  top: clamp(16px, 2.6vw, 44px);
+  right: clamp(16px, 2.6vw, 44px);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--page);
+  color: var(--text);
+  transition: transform 420ms var(--ease);
+}
+
+.card:hover .arrow {
+  transform: scale(1.12) rotate(-45deg);
+}
+
+/** The columns of the second colour are the page, so its arrow takes the colour of the brand. */
+.pile > li:nth-child(3n + 2) .arrow {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/** Browsers without scroll timelines still pile the cards up. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /** A card steps back a little for each card that lands on it. */
+    .card {
+      --behind: calc(var(--count) - 1 - var(--place));
+
+      transform-origin: 50% 0;
+      animation: step-back linear both;
+      animation-timeline: --pile;
+      animation-range: contain calc(var(--place) * var(--step) - var(--top)) contain
+        calc((var(--count) - 1) * var(--step) - var(--top) + 1px);
+    }
+
+    .forecast > span {
+      animation: rise linear both;
+      animation-timeline: --pile;
+      animation-range: contain calc((var(--place) - 0.75 + var(--at) * 0.35) * var(--step) - var(--top))
+        contain calc((var(--place) - 0.3 + var(--at) * 0.35) * var(--step) - var(--top));
+    }
+
+    .pile > li:nth-child(3n + 2) .forecast > span {
+      animation-name: fall;
+    }
+
+    .pile > li:nth-child(3n) .forecast > span {
+      animation-name: grow;
+    }
+  }
+}
+
+@keyframes step-back {
+  to {
+    transform: translateY(calc(var(--behind) * -9px)) scale(calc(1 - var(--behind) * 0.035));
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(-100svh);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (width >= 900px), (height < 520px) and (width >= 640px) {
+  .card {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+
+  .question {
+    align-self: start;
+    align-items: flex-start;
+    padding-right: 0;
+  }
+
+  .forecast {
+    padding-left: 0;
+    padding-top: clamp(84px, 9vw, 150px);
+  }
+}
+
+@media (height < 520px) {
+  .pile,
+  .empty {
+    --top: 52px;
+    --below: 70px;
+    --height-of-card: max(240px, 100svh - var(--top) - var(--below));
+  }
+
+  .pile .card {
+    border-radius: 24px;
+  }
+}

@@ -1,0 +1,52 @@
+.scene {
+  /** The chosen part of the control, which would not show on the background of this scene. */
+  --tint: var(--page);
+
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2.6svh, 30px);
+  text-align: center;
+}
+
+.title {
+  font: 700 clamp(20px, 1.5vw + 14px, 44px) / 1.2 var(--font);
+  letter-spacing: -0.035em;
+}
+
+.title b {
+  display: block;
+  margin-top: 0.02em;
+  font: 700 min(21vw, 32svh) / 1.02 var(--font);
+  letter-spacing: -0.065em;
+  transition: color var(--medium) var(--ease);
+}
+
+.isLimited {
+  color: var(--link);
+}
+
+.note {
+  max-width: 36em;
+  color: var(--text-muted);
+  font: 500 var(--lead-size) / 1.5 var(--font);
+  text-wrap: balance;
+}
+
+/** A phone held sideways: the bill on the left, the choice on the right. */
+@media (height < 520px) and (width >= 640px) {
+  .scene {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    column-gap: 40px;
+    text-align: left;
+  }
+
+  .title {
+    grid-row: 1 / 4;
+  }
+
+  .title b {
+    font-size: min(13vw, 32svh);
+  }
+}

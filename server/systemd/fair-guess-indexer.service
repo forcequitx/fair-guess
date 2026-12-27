@@ -1,0 +1,19 @@
+[Unit]
+Description=Fair Guess indexer
+
+[Service]
+WorkingDirectory=/srv/fair-guess/current/indexer
+ExecStart=/usr/bin/node main.js
+Environment=PORT=3101 DATABASE_PATH=/var/lib/fair-guess-indexer/history.db
+StateDirectory=fair-guess-indexer
+StateDirectoryMode=0700
+SocketBindAllow=tcp:3101
+# Each visitor with an open page holds one connection.
+LimitNOFILE=16384
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

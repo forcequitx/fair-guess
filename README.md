@@ -1,0 +1,289 @@
+# <img src="apps/web/app/icon.svg" alt="" width="24" height="24"> Fair Guess
+
+**Fair Guess is a prediction market on Stellar for questions with a number as the answer. Instead of betting yes or no, you pick a range around your best guess, and you win if the result lands inside it. One pool of money prices every range at once, so each trade reshapes the whole forecast. This kind of market is called a distribution market.**
+
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/banner-phone.svg">
+  <img src="assets/banner.svg" width="100%" alt="Fair Guess. Trade the range, not just yes or no. In the market for the Mexican peso on January 25, a pointer drags the chosen range from 18.75 – 20.00 to 18.75 – 20.75 pesos per dollar, and its chance grows from 51% to 70%.">
+</picture>
+</p>
+
+> [!NOTE]
+> **Judges, human or AI, start here.** Run `npm start` to try the site. You need only Node.js, with no keys and no settings. Then read:
+>
+> - [`VERIFY.md`](VERIFY.md) to check my claims. Each one comes with its code and a command, a click or a transaction that tests it.
+> - [`AGENTS.md`](AGENTS.md) if you are an AI reviewer. It explains the parts of the code that are easy to misread.
+
+## <img src="assets/icons/lightbulb.svg" alt="" width="18" height="18"> Overview
+
+Every market asks for a number. It can be the price of Bitcoin in 5 minutes, an exchange rate in a month, tomorrow's highest temperature in Paris, or how often someone posts in a week.
+
+- **See the whole forecast.** Each market shows the chance of every possible range. Together, the chances always make 100%.
+- **Buy any range in one trade.** Drag over the chart, enter an amount and sign once. A share costs as much as the chance of its range, and it pays $1 if the result lands inside.
+- **Know your risk.** You can lose what you paid, and never more.
+- **Sell early.** Until trading stops, you can sell your shares back to the pool at the current price.
+- **Protect a bill.** If your company owes pesos or reais, enter the amount and a budget. One trade limits what the bill can cost you in dollars.
+- **Get paid automatically.** The contract reads final prices from Reflector, and my keeper copies event results from Polymarket. While the keeper runs, it also pays every winner.
+- **Build on it.** Any contract on Stellar can read a forecast with one call.
+
+Fair Guess runs on **Stellar testnet with test money only**. It has not been audited, and it is not insurance or financial advice.
+
+<!-- prettier-ignore -->
+| All markets | One market |
+| --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/markets-dark.webp"><img src="assets/screenshots/markets-light.webp" width="400" alt="The list of markets: at the top the Mexican peso on January 25 as columns, with a chosen range that has a chance of 51%, and below it cards for the weather, social media, the pound and the value of Apple"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/market-dark.webp"><img src="assets/screenshots/market-light.webp" width="400" alt="The market for the Mexican peso on January 25, with the range from 18.75 to 20.00 chosen in the columns and the form to buy it beside them"></picture> |
+| Every card shows the whole forecast of its market. | Drag over the chart to choose a range, then buy it. |
+
+## <img src="assets/icons/target.svg" alt="" width="18" height="18"> Why I built Fair Guess
+
+Many useful questions have a number as the answer, but prediction markets usually ask yes or no. On December 26, 2026, I looked at a Polymarket question about how many posts Elon Musk makes in one week. The first three rows come from it.
+
+| Problem                                     | Example                                                                               | On Fair Guess                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **One question is split into many bets**    | The question had 30 separate yes/no markets                                           | It is one market with one forecast                |
+| **One opinion takes many trades**           | "280 to 399 posts" took six bets                                                      | It is one range, with one price and one signature |
+| **The prices do not add up**                | One share of every range cost $1.05 in total, but only one of them can pay $1         | The chances always add up to exactly 100%         |
+| **Exchange rates change what a bill costs** | A bill of 400,000 pesos costs $20,000 at 20 pesos per dollar, but $22,222 at 18       | One trade limits what the bill can cost           |
+| **Contracts cannot read a forecast**        | A payroll app wants to know how many dollars to set aside for a bill due in one month | It gets the chance of every range with one call   |
+
+**Example: a forecast.** A market asks where the peso will be in one month. Today, one dollar buys 20 pesos. You expect 19 to 20, a range with a 41% chance, and you pay $50 for 115.4 shares. If you are right, you receive $115.40. If you are wrong, you lose the $50.
+
+**Example: a bill.** Ana's company must pay 400,000 pesos in one month. Today, that costs $20,000. Ana spends $500 on **Bill protection**. Now the bill costs at most $20,619, including the $500, as long as the rate ends at 17.75 or higher. If the peso does not get stronger, Ana has paid $500 for protection that was not needed.
+
+The tests in [`trade.test.ts`](packages/kit/src/trade.test.ts) check the numbers of both examples.
+
+**Who it is for:**
+
+- **Forecasters** who want one trade for their opinion instead of many yes/no bets.
+- **Companies with bills in pesos or reais** that want to know the most a bill can cost.
+- **Developers** who want a live forecast in a contract, in TypeScript or over HTTP.
+
+## <img src="assets/icons/seal-check.svg" alt="" width="18" height="18"> Hackathon fit
+
+I built Fair Guess alone for Stellar Hacks: Full Orbit. This is how it answers what the judges ask.
+
+| Question                                                             | My answer                                                                                                                                                                                                                                            | Where to check                                                                             |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Working product:** does it build, run and do what the README says? | Yes. Price markets run on testnet from opening to the last payment. The site starts from a fresh clone with one command and no keys.                                                                                                                 | [How to run](#-how-to-run) and [one whole market](VERIFY.md#-one-whole-market)             |
+| **Innovation:** is it new for Stellar?                               | I know of no other market like this on Stellar. One pool prices every range of a number, other contracts can read the forecast, and a trade can protect a bill.                                                                                      | [How it works](#-how-it-works) and [`pool.rs`](contracts/market/src/pool.rs)               |
+| **Market fit:** who is it for, and would they use it?                | Forecasters, and companies with bills in pesos or reais. This is my own reasoning. Fair Guess has no users yet.                                                                                                                                      | [Why I built Fair Guess](#-why-i-built-fair-guess)                                         |
+| **Code quality:** would another developer trust it and build on it?  | One contract holds the money and enforces the rules. The kit gives other developers the same prices and calls that the site uses. The tests play 240 random markets, and GitHub is set up to run this README's commands on Linux, Windows and macOS. | [Verify each claim](VERIFY.md#-verify-each-claim) and [`ci.yml`](.github/workflows/ci.yml) |
+| **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 25 transactions.                                                                                                                                                                              | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
+
+## <img src="assets/icons/trophy.svg" alt="" width="18" height="18"> How to run
+
+You need only [Node.js](https://nodejs.org) 24.12 or newer, on Windows, macOS or Linux. Clone this repository, open its folder in a terminal, and run one of the commands below. Each one installs the packages first.
+
+### In the browser
+
+```sh
+npm start
+```
+
+1. Open <http://localhost:3000/markets>. On the first start, the markets appear within a minute.
+2. Select **Connect**, then **Create a test wallet**. Your browser creates a throwaway wallet and fills it with free test money. This takes about half a minute.
+3. Open a market, drag over the chart to choose a range, enter an amount and buy.
+4. Sell part of it again on the same page, or find it under **Portfolio**.
+5. Open **Bill protection** and enter a bill in pesos to see the most it can cost.
+
+You can also connect a Stellar wallet that you already have, such as Albedo, xBull, LOBSTR or Varial. The product guide is at <http://localhost:3000/docs>.
+
+`npm start` runs the site and the indexer on your computer. Both use my contract on testnet, so you see the real markets. It does not run the keeper, the program that opens markets and pays everyone, because the keeper needs my two keys. While my keeper is off, no new short markets open, but the longer ones stay open for trading.
+
+### In the terminal
+
+```sh
+npm run demo
+```
+
+This plays a whole market on testnet with new throwaway accounts, from the opening to the last payment. It also tries five attacks, and the contract refuses all of them. The demo takes 11 to 16 minutes, mostly waiting for the market to close, and prints a link to each transaction.
+
+### Where to read the code
+
+```text
+contracts/market/           the market contract, in Rust with the Soroban SDK
+contracts/forecast-reader/  a small example contract that uses a forecast
+packages/kit/               prices, quotes, bill protection and contract calls in TypeScript
+packages/service-kit/       code that the services share
+apps/web/                   the site, in Next.js
+apps/keeper/                opens, settles and pays markets
+apps/indexer/               copies the contract's data and streams it to the site
+scripts/                    the commands above, the demo, and the deployment of the contracts
+server/                     the server setup: Caddy, systemd and deploy.sh
+.github/workflows/          the automatic checks
+```
+
+Start with these:
+
+1. [`contracts/market/src/lib.rs`](contracts/market/src/lib.rs) has every function of the contract and what it checks.
+2. [`contracts/market/src/pool.rs`](contracts/market/src/pool.rs) shows how one pool prices all ranges.
+3. [The code map in `VERIFY.md`](VERIFY.md#-where-to-find-each-feature) leads from each feature to its code.
+
+## <img src="assets/icons/gear.svg" alt="" width="18" height="18"> How it works
+
+```mermaid
+flowchart LR
+    U[Browser] -->|quotes and signed trades| C[Market contract]
+    I[Indexer] -->|every change, live| U
+    K[Keeper] -->|opens, settles, pays| C
+    P[Polymarket] -->|odds, and results live| K
+    C -->|reads the price| O[Reflector]
+    C -->|moves test money| T[Testnet USDC]
+    C -->|events of each new ledger| I
+    A[Another contract] -->|reads the forecast| C
+```
+
+1. **A market opens** with a pool of money. The possible results are split into 2 to 64 ranges, and each range starts with a chance.
+2. **You buy shares of a range.** They cost as much as the chance of the range, and each pays $1 if the result lands inside. Your purchase makes this range more expensive and all others cheaper.
+3. **You can sell early** to the same pool, at the current price.
+4. **Trading stops before the end,** so nobody can trade when the answer is almost known. It stops for the last quarter of the market, and at least 5 minutes before a price market closes.
+5. **The market settles.** For a price, the contract reads the result from Reflector. For an event, the keeper posts the range that won on Polymarket.
+6. **Everyone is paid.** The keeper sends the payments. If it is offline, anyone can send them.
+
+Sometimes there is no fair result, for example because the price feed stood still. Then everyone gets back what they paid, including fees.
+
+<!-- prettier-ignore -->
+| Bill protection | A question from Polymarket |
+| --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/protect-dark.webp"><img src="assets/screenshots/protect-light.webp" width="400" alt="Bill protection: a bill of 400,000 pesos costs at most $21,386 with a budget of $500, and could cost $22,535 without it"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/event-dark.webp"><img src="assets/screenshots/event-light.webp" width="400" alt="The market for the highest temperature in Paris on December 28, where 13 degrees has a chance of 52%"></picture> |
+| A company limits what a bill in pesos can cost. | Many yes/no markets become one market. |
+
+### One trade
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant W as Wallet
+    participant C as Contract
+    B->>C: What do these shares cost? (simulation)
+    C-->>B: Price and fee
+    B->>W: Please sign, with a limit on the price
+    W-->>B: Signature
+    B->>C: Trade
+    C->>C: Collect the limit, move all chances, send back the rest
+    C-->>B: Shares
+```
+
+### Points that cause confusion
+
+- **A trade takes slightly more than the price for a moment.** The price changes a little every second, but a signature covers one exact amount. The contract collects the limit you signed and returns the rest in the same transaction.
+- **The profit from an early sale arrives later.** When you sell, you get your own money back at once. Any profit is paid with the result, because the market must still be able to refund everyone.
+- **The same trade moves the price more near the end.** The pool gets smaller over time, which protects its money when the answer is almost known.
+- **Reflector quotes the peso the other way around.** It gives dollars per peso, and the contract turns this into pesos per dollar.
+- **A range includes its lower end.** Exactly 20.00 belongs to "20.00 – 20.25".
+- **The keeper can be faster than the demo.** Both try to settle and pay the demo's market. If the keeper is first, the demo says so and continues.
+- **Some transactions of the demo fail on purpose.** They are the five attacks. The site would stop before sending them. The demo sends them anyway, so that you can see each refusal on Stellar.
+
+## <img src="assets/icons/shield-check.svg" alt="" width="18" height="18"> How it uses Stellar
+
+| Contract on testnet                    | ID, with a link to Stellar Expert                                                                                                                                       |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Market contract                        | [`CDV4GWQLOOPJJN7Z6VN73PTCWCZUFWJ2EDN7LBXLV44M2BM6FZZ6VN33`](https://stellar.expert/explorer/testnet/contract/CDV4GWQLOOPJJN7Z6VN73PTCWCZUFWJ2EDN7LBXLV44M2BM6FZZ6VN33) |
+| Example contract that reads a forecast | [`CABHVKRHVNJQF2GZELEIMB7RWOYJYZSU2WLO2EYUXM7WQNMXDD4BOL7M`](https://stellar.expert/explorer/testnet/contract/CABHVKRHVNJQF2GZELEIMB7RWOYJYZSU2WLO2EYUXM7WQNMXDD4BOL7M) |
+
+- **Soroban:** the market contract holds the money and enforces every rule. The site and the services only read it or call it. Nobody can change it, not even me. [Claim 5](VERIFY.md#-verify-each-claim) shows how to check that it was built from this repository.
+- **USDC:** trades and payments use Circle's testnet USDC, which has no value.
+- **Reflector:** the contract asks Reflector for the price in the same call that settles a market.
+- **Other contracts:** my example contract reads the peso forecast and works out how many dollars to set aside for a bill. One trade can move a forecast for a moment, so a contract should never let a single reading decide about money.
+- **Wallets:** they connect through Stellar Wallets Kit. The site simulates every trade before it asks for a signature, and then checks that the right account signed.
+- **Test money:** Friendbot gives a new wallet test XLM, and the site swaps part of it for test USDC on Stellar's built-in exchange.
+- **Live updates:** the indexer reads each new ledger, about every five seconds, and sends the changes to the open pages.
+
+## <img src="assets/icons/coins.svg" alt="" width="18" height="18"> Where prices and results come from
+
+| Section    | Questions                                                                                                | Length                                      | Result                          |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------- |
+| Crypto     | The price of Bitcoin, Ethereum, Solana, XRP and Stellar                                                  | 5, 10 and 15 minutes, 1 hour, 1 day, 1 week | Reflector, read by the contract |
+| Currencies | The rate of the Mexican peso, the Brazilian real, the euro, the pound and the Canadian dollar            | 1 week; the peso and the real also 1 month  | Reflector, read by the contract |
+| Events     | Polymarket's questions on weather, economy, social media, films, AI chips, companies and rocket launches | 2 days to 11 weeks                          | Polymarket, copied by my keeper |
+
+- **One wrong price cannot decide a longer market.** Reflector publishes a price every 5 minutes. Markets under 30 minutes use the price at the close. Markets under a day use the median of 3 prices, which is the one in the middle, and longer markets use the median of 12.
+- **Price markets get their result about 40 seconds after the close,** because Reflector can need up to 30 seconds to publish the price.
+- **Trading in short crypto markets stops 5 minutes before the result,** because Reflector's price is roughly the average of the last 5 minutes.
+- **Event markets start with Polymarket's ranges and odds.** The keeper receives the result over a live connection. It also asks regularly, in case a message gets lost.
+- **Price markets follow each other.** While my keeper runs, the next one opens before trading stops in the current one.
+
+## <img src="assets/icons/flask.svg" alt="" width="18" height="18"> Run the tests
+
+```sh
+npm run verify
+```
+
+This checks the format, lint, types and unused code, and runs the tests. If you have [Rust](https://rustup.rs), it also runs the contract tests. [`VERIFY.md`](VERIFY.md#-verify-each-claim) names the most important tests. [`ci.yml`](.github/workflows/ci.yml) runs the same checks on every push to GitHub, and tries `npm run verify` and `npm start` on Linux, Windows and macOS.
+
+The `pnpm` commands need [pnpm](https://pnpm.io) 10, which you can install with `npm install -g pnpm@10`.
+
+| Command                                                                        | What it does                                                                                                                             |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm start`                                                                    | Installs the packages, then runs the site and the indexer                                                                                |
+| `npm run demo`                                                                 | Installs the packages, then plays a whole market on testnet                                                                              |
+| `npm run verify`                                                               | Installs the packages, then runs all checks                                                                                              |
+| `pnpm format:check`, `pnpm lint`, `pnpm check-types`, `pnpm knip`, `pnpm test` | Run one check at a time. `knip` finds unused code                                                                                        |
+| `pnpm test:contracts`                                                          | Runs the contract tests. Needs Rust                                                                                                      |
+| `pnpm build:contracts`                                                         | Builds the contracts. Needs Rust and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30                                 |
+| `RESOLVER_ADDRESS=G… pnpm deploy:contracts`                                    | Puts new contracts on testnet. Only the account you name can open event markets and post their results, and nobody can change this later |
+| `pnpm build`                                                                   | Builds the site and the services                                                                                                         |
+
+## <img src="assets/icons/sliders-horizontal.svg" alt="" width="18" height="18"> Configuration
+
+**You do not need any settings for `npm start` and `npm run demo`.** They read public addresses from [`apps/web/.env.development`](apps/web/.env.development) and [`apps/indexer/.env.development`](apps/indexer/.env.development). A server reads them from [`server/public.env`](server/public.env). No file in this repository contains a key.
+
+| Variable                     | Used by                  | Purpose                                                                                        |
+| ---------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `CONTRACT_ID`                | Indexer, keeper, demo    | The market contract                                                                            |
+| `RPC_URL`                    | Indexer, keeper, scripts | Optional. The Stellar RPC server. The default is the public one for testnet                    |
+| `DATABASE_PATH`              | Indexer                  | The SQLite file with the copy of all markets, positions and events                             |
+| `PORT`                       | Indexer                  | Optional. The default is 3001                                                                  |
+| `NEXT_PUBLIC_CONTRACT_ID`    | Site                     | The market contract                                                                            |
+| `NEXT_PUBLIC_KEEPER_ADDRESS` | Site                     | The public address of the keeper. Price markets opened by anyone else are labelled "Community" |
+| `NEXT_PUBLIC_SITE_URL`       | Site                     | The address of the site, for links and previews                                                |
+| `NEXT_PUBLIC_RPC_URL`        | Site                     | Optional. The Stellar RPC server that the browser uses                                         |
+| `INDEXER_URL`                | Site                     | Optional. The address of the indexer. The default is `http://127.0.0.1:3001`                   |
+| `KEEPER_SECRET`              | Keeper                   | Secret. The testnet key that opens price markets, settles them and pays                        |
+| `RESOLVER_SECRET`            | Keeper                   | Secret. The testnet key that opens event markets and posts their results                       |
+| `WARNING_URL`                | Keeper                   | Optional. A Discord webhook for warnings                                                       |
+| `RESOLVER_ADDRESS`           | Contract deployment      | The public address of the resolver, which the new contract keeps forever                       |
+
+## <img src="assets/icons/rocket.svg" alt="" width="18" height="18"> Deploying to a server
+
+The site, the indexer and the keeper can all run on one Linux server. Caddy handles HTTPS, and systemd keeps the programs running. The site does not have a public address yet.
+
+1. I push a commit to the server. `deploy.sh` builds it there as a user with no access to anything else.
+2. The script switches to the new version, updates the database and restarts the programs.
+3. It checks that the indexer follows the network, the site answers over HTTPS, and the keeper stays up.
+4. If a check fails, it goes back to the previous version.
+
+[`server/README.md`](server/README.md) explains the first setup step by step, and what to do when something goes wrong.
+
+## <img src="assets/icons/warning.svg" alt="" width="18" height="18"> Real or not
+
+| Part                          | Is it real?                                                               |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| Contract, trades and payments | Yes. They are transactions on Stellar testnet, with Circle's testnet USDC |
+| Prices                        | Yes. The contract reads them from Reflector's testnet feeds               |
+| Event questions and results   | Yes. My keeper copies them from Polymarket's public data                  |
+| Money                         | No. It is test money without value                                        |
+| Traders                       | Not yet. So far, only my own test accounts have traded                    |
+| Pools                         | I supply them, with test money                                            |
+
+**Limits you should know:**
+
+1. Bill protection works down to the rate shown on the page, 17.75 pesos per dollar in the example. Below that rate, the bill can cost more.
+2. The pool can lose all of its money to traders who guess better than the market, but never more than that.
+3. For event markets, you have to trust me. My keeper posts the result, and I also supply the pool. The contract accepts only one of the ranges saved at the opening, only once, and only after the close.
+4. All prices come from one source, Reflector.
+5. Nobody can change the contract, not even me. This also means that I cannot fix a mistake in it.
+6. Stellar resets its testnet from time to time. All markets and transactions are then gone.
+7. Some things have not happened on testnet yet. [`VERIFY.md`](VERIFY.md#-what-you-cannot-check-yet) lists them.
+
+## <img src="assets/icons/file-text.svg" alt="" width="18" height="18"> License and credits
+
+Fair Guess is open source under the [MIT license](LICENSE). It builds on the work of others:
+
+- [Paradigm: Distribution Markets](https://www.paradigm.xyz/writing/distribution-markets) gave me the idea of trading a whole forecast.
+- [Robin Hanson](https://mason.gmu.edu/~rhanson/mktscore.pdf) described the logarithmic market scoring rule, the formula behind the prices.
+- [sprd](https://github.com/ajeeshRS/sprd) (MIT) is the source of the fixed-point exponential that I adapted in `contracts/market/src/fixed.rs`.
+- [xigma](https://github.com/iJ03l/xigma) (MIT) gave me the idea of a pool that shrinks over time.
+- [Stellar Wallets Kit](https://github.com/Creit-Tech/Stellar-Wallets-Kit) (MIT) connects the wallets.
+- [Phosphor Icons](https://phosphoricons.com) (MIT) are the icons on the site and in these pages.

@@ -1,0 +1,95 @@
+/** The link in the title covers the whole card. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  min-width: 0;
+  min-height: 212px;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--fast) var(--ease),
+    box-shadow var(--medium) var(--ease);
+}
+
+.card:hover {
+  border-color: var(--edge);
+  box-shadow: 0 4px 14px rgb(14 15 17 / 7%);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  font: var(--label);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.title a {
+  text-decoration: none;
+}
+
+.title a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  content: "";
+}
+
+.title a:focus-visible {
+  outline: none;
+}
+
+.title a:focus-visible::after {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.range {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font: var(--label);
+}
+
+.range > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.range > b {
+  color: var(--link);
+}
+
+.range > .result {
+  color: var(--positive);
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  color: var(--text-muted);
+  font: var(--caption);
+  white-space: nowrap;
+}
+
+.time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}

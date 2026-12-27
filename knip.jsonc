@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  /** Written by the builds. */
+  "ignore": ["**/dist/**", "**/.next/**"],
+  /** The Stellar CLI, which each developer installs. */
+  "ignoreBinaries": ["stellar"],
+  /** Next.js brings this module itself, so no package.json names it. */
+  "ignoreDependencies": ["server-only"],
+}
