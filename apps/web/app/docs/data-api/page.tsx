@@ -60,7 +60,7 @@ const PARTS = [
             code("/results"),
             <>
               Markets that ended, the latest closing time first. <code>kind</code> can be crypto, currencies
-              or events. <code>timeframe</code> can be 5m, 10m, 15m, 1h, 1d, 1w or 1mo.
+              or events. Together with it, <code>timeframe</code> can be 5m, 10m, 15m, 1h, 1d, 1w, 2w or 1mo.
             </>,
           ],
           [code("/traders/{address}/positions"), "What one account has or had, each with its market"],

@@ -49,6 +49,7 @@ export const TIMEFRAME_TEXT: Record<Timeframe, string> = {
   "1h": "1 hour",
   "1d": "1 day",
   "1w": "1 week",
+  "2w": "2 weeks",
   "1mo": "1 month",
 };
 /** These close at a time of today, so their titles name the time instead of the day. */

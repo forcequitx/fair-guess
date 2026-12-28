@@ -95,7 +95,7 @@ npm start
 3. Open a market, drag over the chart to choose a range, enter an amount and buy.
 4. Sell part of it again on the same page, or find it under **Portfolio**.
 5. Open **Bill protection** and enter a bill in pesos to see the most it can cost.
-6. Open **Create a market** and choose a coin, **15 min** and a pool of **$100**. Select **Create market**, and **View market** opens it a few seconds later. Leave `npm start` running, and the market gets its result about 5 minutes after it closes. **Portfolio** lists it under **Markets**, with what came back from your pool.
+6. Open **Create a market** and choose a coin, **15 min** and a pool of **$100**. Select **Create market**, and **View market** opens it a few seconds later. The market closes after about 20 minutes. Leave `npm start` running, and it gets its result about 5 minutes later. **Portfolio** lists it under **Markets**, with what came back from your pool.
 
 You can also connect a Stellar wallet that you already have, such as Albedo, xBull, LOBSTR or Varial. The product guide is at <http://localhost:3000/docs>.
 
@@ -223,7 +223,7 @@ sequenceDiagram
 
 These are the markets that my keeper opens.
 
-- **You can create price markets too,** on the same ten coins and currencies. The result comes after 15 minutes, 1 hour or 1 day for a coin, and after 1 week, 2 weeks or 1 month for a currency. They get their result from Reflector like mine, and the site labels them "Community".
+- **You can create price markets too,** on the same ten coins and currencies. You choose 15 minutes, 1 hour or 1 day for a coin, and 1 week, 2 weeks or 1 month for a currency. They get their result from Reflector like mine, and the site labels them "Community".
 - **One wrong price cannot decide a longer market.** Reflector publishes a price every 5 minutes. Markets under 30 minutes use the price at the close. Markets under a day use the median of 3 prices, which is the one in the middle, and longer markets use the median of 12.
 - **Price markets get their result about 40 seconds after the close,** because Reflector needs 24 to 45 seconds to publish the price.
 - **Trading in short crypto markets stops 5 minutes before the result,** because Reflector's price is roughly the average of the last 5 minutes.
@@ -236,9 +236,9 @@ These are the markets that my keeper opens.
 npm run verify
 ```
 
-This checks the format, lint, types and unused code, and runs the tests. If you have [Rust](https://rustup.rs), it also runs the contract tests. [`VERIFY.md`](VERIFY.md#-verify-each-claim) names the most important tests. [`ci.yml`](.github/workflows/ci.yml) runs the same checks on every push to GitHub, and tries `npm run verify` and `npm start` on Linux, Windows and macOS.
+This checks the format, lint, types and unused code, and runs the tests. If you have [Rust](https://rustup.rs), it also runs the contract tests. [`VERIFY.md`](VERIFY.md#-verify-each-claim) names the most important tests. [`ci.yml`](.github/workflows/ci.yml) runs the same checks on every push to `main` and on every pull request, and tries `npm run verify` and `npm start` on Linux, Windows and macOS.
 
-The `pnpm` commands need [pnpm](https://pnpm.io) 10, which you can install with `npm install -g pnpm@10`.
+The `pnpm` commands need [pnpm](https://pnpm.io) 10, which you can install with `npm install -g pnpm@10`. In a new clone, run `pnpm install` first, unless you have already used one of the `npm` commands.
 
 | Command                                                                        | What it does                                                                                                                             |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -249,13 +249,13 @@ The `pnpm` commands need [pnpm](https://pnpm.io) 10, which you can install with 
 | `pnpm test:contracts`                                                          | Runs the contract tests. Needs Rust                                                                                                      |
 | `pnpm build:contracts`                                                         | Builds the contracts. Needs Rust and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30                                 |
 | `RESOLVER_ADDRESS=G… pnpm deploy:contracts`                                    | Puts new contracts on testnet. Only the account you name can open event markets and post their results, and nobody can change this later |
-| `pnpm build`                                                                   | Builds the site and the services                                                                                                         |
+| `pnpm build`                                                                   | Builds the site and the services. Needs `NEXT_PUBLIC_SITE_URL` and the settings in `server/public.env` as environment variables          |
 
 ## <img src="assets/icons/sliders-horizontal.svg" alt="" width="18" height="18"> Configuration
 
 **You do not need any settings for `npm start` and `npm run demo`.** They read public addresses from [`apps/web/.env.development`](apps/web/.env.development) and [`apps/indexer/.env.development`](apps/indexer/.env.development). A server reads them from [`server/public.env`](server/public.env). No file in this repository contains a key.
 
-**To run the full keeper on your computer,** write `KEEPER_SECRET` and `RESOLVER_SECRET` into a file named `apps/keeper/.env`. As soon as this file exists, `npm start` uses it, and the keeper also opens markets and posts the results of events. Never run two keepers with the same keys at the same time, because their transactions would get in each other's way. Keep the file out of Git.
+**To run the full keeper on your computer,** write `KEEPER_SECRET` and `RESOLVER_SECRET` into a file named `apps/keeper/.env`. As soon as this file exists, `npm start` uses it, and the keeper also opens markets and posts the results of events. Never run two keepers with the same keys at the same time, because their transactions would get in each other's way. Keep the file out of Git: this repository has no `.gitignore`, so first add a line with `.env` to `.git/info/exclude`.
 
 | Variable                     | Used by                  | Purpose                                                                                                  |
 | ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |

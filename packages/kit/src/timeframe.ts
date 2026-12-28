@@ -1,7 +1,7 @@
 import type { Market } from "./market.ts";
 
-/** How often the keeper opens a price market of a kind. */
-export const TIMEFRAMES = ["5m", "10m", "15m", "1h", "1d", "1w", "1mo"] as const;
+/** The lengths of price markets. The keeper opens all of them except `2w`, which only visitors choose. */
+export const TIMEFRAMES = ["5m", "10m", "15m", "1h", "1d", "1w", "2w", "1mo"] as const;
 export type Timeframe = (typeof TIMEFRAMES)[number];
 
 const MINUTE = 60;
@@ -15,7 +15,8 @@ const SHORTER_THAN: Record<Timeframe, number> = {
   "15m": 40 * MINUTE,
   "1h": 6 * 60 * MINUTE,
   "1d": 3 * DAY,
-  "1w": 14 * DAY,
+  "1w": 10 * DAY,
+  "2w": 20 * DAY,
   "1mo": Infinity,
 };
 

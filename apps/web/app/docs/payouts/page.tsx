@@ -94,8 +94,8 @@ const PARTS = [
     content: (
       <p>
         Payouts are sent to the wallet shortly after the result. If the payout service is offline, the
-        position in the <Link href="/positions">portfolio</Link> shows a Collect payout button instead. The
-        payout goes to the same wallet in both cases.
+        position in the <Link href="/positions">portfolio</Link> shows a Collect button instead. The payout
+        goes to the same wallet in both cases.
       </p>
     ),
   },

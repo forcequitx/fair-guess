@@ -27,7 +27,7 @@ Start with the [README](README.md). AI reviewers should also read [AGENTS.md](AG
 **1. The site starts from a fresh clone with one command, and no keys or settings**
 
 > **Code:** [`scripts/run.mjs`](scripts/run.mjs), [`scripts/src/start.ts`](scripts/src/start.ts), [`apps/web/.env.development`](apps/web/.env.development), [`apps/indexer/.env.development`](apps/indexer/.env.development)<br>
-> **Look for:** `run.mjs` needs nothing but Node.js. It installs the packages from the lockfile, then `start.ts` runs the site, the indexer and the keeper. The two settings files contain only public addresses.<br>
+> **Look for:** `run.mjs` needs nothing but Node.js. It installs the packages from the lockfile, then `start.ts` runs the site, the indexer and the keeper. The two settings files contain only public settings, such as addresses.<br>
 > **Check:** run the first command and leave it running. Run the second one in another terminal. It shows how many seconds the indexer is behind the network, which should be a small number, such as `{"secondsBehind":4}`.
 
 ```sh
@@ -91,7 +91,7 @@ I compared these hashes with a build on Windows. The [Testnet workflow](.github/
 
 > **Code:** `closing_rate` in [`price_feed.rs`](contracts/market/src/price_feed.rs), `settle` in [`lib.rs`](contracts/market/src/lib.rs)<br>
 > **Look for:** `settle` takes the number of a market and nothing else. The contract asks Reflector for each price by its exact time, not for the latest one, so waiting for a better moment changes nothing.<br>
-> **Check:** the command runs `the_result_is_the_middle_price_whenever_someone_settles`. In [this transaction](https://stellar.expert/explorer/testnet/tx/8aa59abcc7262492c52e4f92044d328ca68313c58ee9b7b3d0e2544f80269aa9), my keeper settled five markets at once, 46 seconds after they closed.
+> **Check:** the command runs `the_result_is_the_middle_price_whenever_someone_settles`. In [this transaction](https://stellar.expert/explorer/testnet/tx/8aa59abcc7262492c52e4f92044d328ca68313c58ee9b7b3d0e2544f80269aa9), my keeper settled five markets at once, 45 seconds after they closed.
 
 ```sh
 cargo test --locked --manifest-path contracts/Cargo.toml the_result_is_the_middle_price
@@ -177,7 +177,7 @@ stellar contract invoke --network testnet --send=no \
 
 > **Code:** [`apps/keeper/src/config.ts`](apps/keeper/src/config.ts), the only place that reads my two keys<br>
 > **Look for:** the keeper takes its keys from the settings of the server, or from a file that is not in Git. The keeper of `npm start` without that file, the demo and the test wallet make new keys while they run.<br>
-> **Check:** the first command lists the three settings files, which hold public addresses only. The second searches for the shape of a Stellar secret key, an `S` and 55 more characters, and finds nothing.
+> **Check:** the first command lists the three settings files, which hold only public settings, such as addresses. The second searches for the shape of a Stellar secret key, an `S` and 55 more characters, and finds nothing.
 
 ```sh
 git ls-files "*.env*"
@@ -248,7 +248,7 @@ These transactions show the same steps in daily use, through the site, my progra
 | The keeper opened 6 currency markets, two on the peso                                                                                               | [d4bebef4](https://stellar.expert/explorer/testnet/tx/d4bebef4709729d9721ffb9a859f90a391861f646ec3993e747d798cc121aeae) |
 | The keeper opened 8 short crypto markets                                                                                                            | [a456f457](https://stellar.expert/explorer/testnet/tx/a456f457edaeb6eeaaf39deede9d06aefdec25418ff91e9fed2589e195b1534d) |
 | The keeper opened a market from Polymarket's odds                                                                                                   | [89f64a89](https://stellar.expert/explorer/testnet/tx/89f64a892c5126307069a2583ecaf390ee842feec22991fb56ae5c6ccb05b6ca) |
-| The keeper settled five 5-minute markets from Reflector's prices, 46 seconds after they closed                                                      | [8aa59abc](https://stellar.expert/explorer/testnet/tx/8aa59abcc7262492c52e4f92044d328ca68313c58ee9b7b3d0e2544f80269aa9) |
+| The keeper settled five 5-minute markets from Reflector's prices, 45 seconds after they closed                                                      | [8aa59abc](https://stellar.expert/explorer/testnet/tx/8aa59abcc7262492c52e4f92044d328ca68313c58ee9b7b3d0e2544f80269aa9) |
 | The keeper of `npm start` settled five 1-day markets in one call, each from the median of 12 Reflector prices, with a throwaway account and no keys | [2c907faf](https://stellar.expert/explorer/testnet/tx/2c907fafbd52e4c3eedd0d399ca3c2062f63028afbfab5431912e613c012352f) |
 | A short market refunded because Reflector no longer had its prices, its $1,000 pool back to my keeper                                               | [1236b715](https://stellar.expert/explorer/testnet/tx/1236b7155d7aaaf7a7566775bd2d1ffd86a0e328adeef21f2829dc80e11f6b06) |
 | The keeper paid $16.50 for the $10 in the Bitcoin market above                                                                                      | [bdbef944](https://stellar.expert/explorer/testnet/tx/bdbef944a25c0307930e0cee16d5d64289c04c29b45f45171245eb8caa7d3d20) |
@@ -321,7 +321,7 @@ The indexer copies the contract and answers under `/api`, on the local site at <
 | `/api/markets`                     | Up to 500 markets without a result, mine first, and the latest prices of Reflector                        |
 | `/api/markets/{id}`                | One market                                                                                                |
 | `/api/markets/{id}/events`         | Everything that happened in one market                                                                    |
-| `/api/results`                     | Markets that ended, the latest first. `kind` and `timeframe` choose a part of them                        |
+| `/api/results`                     | Markets that ended, the latest first. `kind`, and with it `timeframe`, choose a part of them              |
 | `/api/traders/{address}/positions` | What one account has or had, each with its market                                                         |
 | `/api/traders/{address}/events`    | The trades and payouts of one account                                                                     |
 | `/api/creators/{address}/markets`  | The markets that one account created, each with what came back from its pool                              |
@@ -359,7 +359,7 @@ The indexer copies the contract and answers under `/api`, on the local site at <
 ## <img src="assets/icons/lock.svg" alt="" width="18" height="18"> Privacy
 
 - **No accounts, cookies, advertising or visitor statistics.** The site never asks for a name or an email address.
-- **What stays in the browser:** the light or dark theme, the name and address of the connected wallet, and the key of a test wallet. What someone types about a bill is neither saved nor sent.
+- **What stays in the browser:** the light or dark theme, the name and address of the connected wallet, which wallets were chosen before, and the key of a test wallet. What someone types about a bill is neither saved nor sent.
 - **What is public:** trades, payments and the creation of a market are transactions on Stellar. Anyone can see them with the address of the wallet. The size and shape of a trade that protects a bill can give an indication of the bill.
 - **What the Fair Guess server receives:** the IP address, and the address of a connected wallet, to look up its positions and the markets that it created. It counts requests in memory to prevent overload, and saves none of this.
 - **What others receive:** the browser connects to the Stellar RPC server, Horizon and Friendbot. The list of wallets loads its icons from stellar.creit.tech, uni.onekey-asset.com and scopuly.com. These receive the IP address, and the services of Stellar also the address of the wallet.

@@ -16,7 +16,7 @@ export const LIST_STATE_TEXT = { open: "Open", waiting: "Awaiting result", ended
 const PARTS = {
   all: ["all"],
   crypto: ["all", "5m", "10m", "15m", "1h", "1d", "1w", "1mo"],
-  currencies: ["all", "1d", "1w", "1mo"],
+  currencies: ["all", "1d", "1w", "2w", "1mo"],
   events: ["all", ...EVENT_TOPICS],
 } as const;
 export type Part = (typeof PARTS)[Section][number];

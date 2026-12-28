@@ -7,7 +7,7 @@ import { FEEDS, type Market, MARKET_STATUSES, type Position, POSITION_STATUSES }
 
 const CHANCE_DECIMALS = 8;
 
-const money = v.pipe(
+export const moneyJson = v.pipe(
   v.string(),
   v.regex(/^-?\d+$/),
   v.transform((text) => BigInt(text)),
@@ -40,13 +40,13 @@ export const marketJson: v.GenericSchema<unknown, ListedMarket> = v.object({
   source: v.variant("kind", [priceSource, eventSource]),
   creator: v.string(),
   chances: v.array(v.number()),
-  backing: money,
+  backing: moneyJson,
   opening_depth: v.number(),
   opened_at: v.number(),
   trading_ends_at: v.number(),
   closes_at: v.number(),
-  vault: money,
-  volume: money,
+  vault: moneyJson,
+  volume: moneyJson,
   trades: v.number(),
   traders: v.number(),
   unpaid_positions: v.number(),
@@ -57,8 +57,8 @@ export const marketJson: v.GenericSchema<unknown, ListedMarket> = v.object({
 
 export const positionJson: v.GenericSchema<unknown, Position> = v.object({
   shares: v.array(v.number()),
-  cost: money,
-  payout: money,
+  cost: moneyJson,
+  payout: moneyJson,
   status: v.picklist(POSITION_STATUSES),
 });
 

@@ -1,5 +1,5 @@
 import { SITE } from "@/lib/site";
-import { CONTRACT_ID } from "@/lib/stellar/config";
+import { CONTRACT_ID, KEEPER_ADDRESS } from "@/lib/stellar/config";
 
 /** The code of the documentation. The peso market stays open for a month, and readers put in their own number. */
 
@@ -21,7 +21,7 @@ console.log(market?.chances);`;
 export const READ_WITH_CLI = `# Every range has a chance with seven decimals: 10000000 is 100%
 stellar contract invoke \\
   --network testnet \\
-  --source YOUR_KEY \\
+  --source-account ${KEEPER_ADDRESS} \\
   --send=no \\
   --id ${CONTRACT_ID} \\
   -- forecast --market_id ${EXAMPLE_ID}`;
@@ -254,7 +254,7 @@ export const API_PROBLEM = `{
 export const QUOTE_WITH_CLI = `# 10 shares of each range from 4 to 8. Shares have seven decimals.
 stellar contract invoke \\
   --network testnet \\
-  --source YOUR_KEY \\
+  --source-account ${KEEPER_ADDRESS} \\
   --send=no \\
   --id ${CONTRACT_ID} \\
   -- quote --market_id ${EXAMPLE_ID} \\

@@ -24,7 +24,7 @@ export async function sendRefused(
   chain: Chain,
   key: Keypair,
   call: Call,
-  records: { readOnly: xdr.LedgerKey[]; readWrite: xdr.LedgerKey[] },
+  records: xdr.LedgerKey[],
 ): Promise<{ hash: string; wasRefused: boolean }> {
   const contract = Address.fromString(chain.contractId);
   const invocation = new xdr.InvokeContractArgs({
@@ -47,8 +47,7 @@ export async function sendRefused(
     ],
   });
   const resources = new SorobanDataBuilder()
-    .setReadOnly(records.readOnly)
-    .setReadWrite(records.readWrite)
+    .setReadOnly(records)
     .setResources(100_000_000, 200_000, 20_000)
     .setResourceFee(RESOURCE_FEE);
   const transaction = new TransactionBuilder(await chain.server.getAccount(key.publicKey()), {

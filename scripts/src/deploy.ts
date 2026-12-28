@@ -10,6 +10,8 @@ import { openWallet } from "@fair-guess/service-kit/wallet";
 
 /** Puts both contracts on testnet and prints their addresses. Run it again after a testnet reset. */
 
+const WASM_FOLDER = "../contracts/target/wasm32v1-none/release";
+
 const settings = readSettings(
   v.object({
     RPC_URL: rpcUrl,
@@ -18,7 +20,6 @@ const settings = readSettings(
       v.string(),
       v.check((text) => StrKey.isValidEd25519PublicKey(text), "must be an account address"),
     ),
-    WASM_FOLDER: v.optional(v.string(), "../contracts/target/wasm32v1-none/release"),
   }),
 );
 
@@ -26,7 +27,7 @@ const settings = readSettings(
 const deployer = openWallet(connect("", settings.RPC_URL), Keypair.random().secret());
 
 async function deploy(file: string, constructorArgs: string[]): Promise<string> {
-  const wasm = await readFile(`${settings.WASM_FOLDER}/${file}`);
+  const wasm = await readFile(`${WASM_FOLDER}/${file}`);
   const uploaded = await deployer.send(Operation.uploadContractWasm({ wasm }));
   if (!uploaded.ok) throw new Error(`${file} was not uploaded: ${JSON.stringify(uploaded.error)}`);
   const created = await deployer.send(

@@ -77,11 +77,15 @@ export function pairOf({ asset, inverted }: PriceAsset): string {
   return inverted ? `USD/${asset}` : `${asset}/USD`;
 }
 
+/** A market gets shorter while the wallet waits for a signature, for up to 2 minutes. Without this time,
+    one of 15 minutes could end up in the list of those with 10. */
+const SIGNING_TIME = 3.5 * MINUTE;
+
 /** When a market of this length closes. Coins have a price every five minutes. Currencies close at a fixed
     hour of a workday, so their market can be a few days shorter. */
 export function closeAfter(asset: PriceAsset, seconds: number, now: number): number {
   if (asset.feed === "currencies") return workdayClose(now + seconds, asset.closeHour);
-  return Math.ceil((now + seconds) / PRICE_INTERVAL) * PRICE_INTERVAL;
+  return Math.ceil((now + seconds + SIGNING_TIME) / PRICE_INTERVAL) * PRICE_INTERVAL;
 }
 
 /** The pool in dollars, or why it cannot be used. */

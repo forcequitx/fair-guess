@@ -118,7 +118,7 @@ bash /srv/fair-guess/deploy.sh
    RESOLVER_ADDRESS=G… pnpm deploy:contracts
    ```
 
-2. Write the new address into `server/public.env`, `apps/web/.env.development`, `apps/indexer/.env.development`, the README and `VERIFY.md`.
+2. Write the new address of the market contract into `server/public.env`, `apps/web/.env.development` and `apps/indexer/.env.development`, and the new addresses of both contracts into the README and `VERIFY.md`.
 3. On the server, stop the indexer and delete `history.db*` in `/var/lib/fair-guess-indexer`, because the old markets are gone.
 4. Deploy the new commit. The keeper opens the markets by itself.
 5. The examples in `apps/web/lib/code-samples.ts` and the commands in `VERIFY.md` use market 21, a peso market. Write the number of a new peso market there, replace the sample answers and the links to transactions, and deploy again. The example for the markets of a creator uses market 427 and the address that created it, so replace these too.

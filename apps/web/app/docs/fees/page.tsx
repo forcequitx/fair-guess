@@ -102,7 +102,7 @@ export default function FeesPage() {
   return (
     <DocsPage
       path={PATH}
-      lead="A trade has one fee, and the ticket shows it before signing. The contract applies all limits on this page."
+      lead="A trade has one fee, and the ticket shows it before signing. The contract applies all limits in the table."
       parts={PARTS}
     />
   );

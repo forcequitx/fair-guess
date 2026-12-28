@@ -11,9 +11,12 @@ import { RisingFooter } from "@/components/landing/RisingFooter";
 import { type Statement, Statements } from "@/components/landing/Statements";
 import { Footer } from "@/components/site/Footer";
 import { JsonLd } from "@/components/site/JsonLd";
+import { pageMetadata } from "@/lib/page-metadata";
 import { SITE } from "@/lib/site";
 
 import styles from "./page.module.css";
+
+export const metadata = pageMetadata({ path: "/", description: SITE.summary });
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-landing", display: "swap" });
 

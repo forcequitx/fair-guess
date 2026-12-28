@@ -24,6 +24,10 @@ function blocksOf(parent: Element): string[] {
       });
       return [items.join("\n")];
     }
+    if (tagName === "DL") {
+      const pairs = [...element.children].map((pair) => `- ${[...pair.children].map(lineOf).join(": ")}`);
+      return [pairs.join("\n")];
+    }
     if (tagName === "TABLE") return [tableOf(element)];
     return blocksOf(element);
   });

@@ -136,12 +136,7 @@ const owner = Address.fromString(first.address).toScVal();
 const readOnly = [...shared, recordOf("Market"), recordOf("Source"), recordOf("Position", owner)];
 
 async function attack(step: string, name: string, args: xdr.ScVal[], footprint = readOnly): Promise<void> {
-  const { hash, wasRefused } = await sendRefused(
-    chain,
-    traderKey,
-    { name, args },
-    { readOnly: footprint, readWrite: [] },
-  );
+  const { hash, wasRefused } = await sendRefused(chain, traderKey, { name, args }, footprint);
   if (!wasRefused) throw new Error(`${step} was NOT refused`);
   record(`Refused: ${step}`, hash);
 }

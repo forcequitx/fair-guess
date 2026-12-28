@@ -7,7 +7,6 @@
   "scripts": {
     "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node24 --outdir=dist",
     "check-types": "tsc --noEmit",
-    "start": "node --env-file-if-exists=.env src/main.ts",
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {

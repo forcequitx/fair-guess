@@ -1,7 +1,7 @@
 import * as v from "valibot";
 
 import type { MarketKind } from "@fair-guess/kit/market";
-import { marketJson, positionJson, rateJson } from "@fair-guess/kit/market-json";
+import { marketJson, moneyJson, positionJson, rateJson } from "@fair-guess/kit/market-json";
 import type { Timeframe } from "@fair-guess/kit/timeframe";
 
 /** The API of the indexer, which copies the contract ledger by ledger. Every read rejects when it cannot
@@ -12,12 +12,6 @@ const RESULTS_PER_PAGE = 24;
 /** The positions of a trader and the markets of a creator are read in pages, up to a thousand of each. */
 const OWN_PER_PAGE = 100;
 const MOST_OWN_PAGES = 10;
-
-const money = v.pipe(
-  v.string(),
-  v.regex(/^-?\d+$/),
-  v.transform((text) => BigInt(text)),
-);
 
 const eventJson = v.object({
   id: v.string(),
@@ -30,7 +24,7 @@ const eventJson = v.object({
   chances: v.nullable(v.array(v.number())),
   orders: v.nullable(v.array(v.object({ first: v.number(), last: v.number(), shares: v.number() }))),
   /** What a trade cost or a claim paid. */
-  amount: v.nullable(money),
+  amount: v.nullable(moneyJson),
 });
 
 const eventPage = v.object({ events: v.array(eventJson), next: v.nullable(v.string()) });
@@ -74,7 +68,7 @@ const createdAnswer = v.object({
     v.object({
       market: marketJson,
       /** What came back from the pool. `null` until then, and when the indexer missed that event. */
-      pool_return: v.nullable(v.object({ amount: money, hash: v.string() })),
+      pool_return: v.nullable(v.object({ amount: moneyJson, hash: v.string() })),
     }),
   ),
   next: v.nullable(v.string()),

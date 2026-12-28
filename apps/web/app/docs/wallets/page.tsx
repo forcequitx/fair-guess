@@ -27,8 +27,9 @@ const CONNECT = [
     title: "Add test money",
     text: (
       <>
-        Select Add funds in the header. An account that does not exist yet is created with free test XLM, and
-        a part of it is swapped for test USDC.
+        Select Add funds in the header, or in the portfolio on a phone, and then Swap {SWAP_XLM} test XLM for
+        test USDC. An account that does not exist yet is created with free test XLM, and a part of it is
+        swapped for test USDC.
       </>
     ),
   },

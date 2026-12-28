@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { SITE } from "@/lib/site";
 
-const SHARING_IMAGE = {
+export const SHARING_IMAGE = {
   url: "/sharing.png",
   width: 1200,
   height: 630,

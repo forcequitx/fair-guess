@@ -34,7 +34,7 @@ const PREPARE = [
 const TRADE = [
   {
     title: "Choose a range",
-    text: "Drag over the columns of the forecast, or move the two handles under them. The From and To buttons beside the amount and the Pick buttons in the list do the same.",
+    text: "Drag over the columns of the forecast, or move the two handles under them. The From and To buttons above the amount and the Pick buttons in the list do the same.",
   },
   {
     title: "Check the chance",

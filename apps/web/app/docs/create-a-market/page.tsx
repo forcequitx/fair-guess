@@ -104,7 +104,7 @@ const PARTS = [
             [
               "Result",
               "15 min, 1 hour or 1 day for a coin. 1 week, 2 weeks or 1 month for a currency",
-              "How long the market runs until the price that decides it. A currency always closes at the same hour of a workday, so its market can be a few days shorter.",
+              "How long the market runs until the price that decides it. A coin closes at a full five minutes and leaves time to sign, so its market can be a few minutes longer. A currency always closes at the same hour of a workday, so its market can be a few days shorter.",
             ],
             [
               "Forecast",

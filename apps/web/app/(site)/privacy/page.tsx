@@ -28,6 +28,7 @@ const PARTS = [
           <li>
             The name and the address of the connected wallet, so that the next visit can connect it again.
           </li>
+          <li>Which wallets were chosen before. This list stays after disconnecting.</li>
           <li>
             The key of a test wallet. It works only on testnet and never leaves the browser. The address of a
             test wallet must not receive real money.
