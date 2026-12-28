@@ -20,7 +20,7 @@ The keeper and the indexer open their connections from the inside, so nothing el
 | -------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `deploy.sh`                      | Builds a commit, puts it on the site, checks it, and goes back to the version before when it fails |
 | `public.env`                     | The addresses of the contract and of the keeper, for the build and for the services                |
-| `caddy/sites/fair-guess.caddy`   | The site: HTTPS, and which address goes to which program                                           |
+| `caddy/sites/fair-guess.caddy`   | The site: HTTPS, which address goes to which program, and the way from `www.` to the site          |
 | `caddy/Caddyfile`                | The main file of Caddy on a server that runs nothing else                                          |
 | `systemd/fair-guess-.service.d/` | What all services share: a user of their own, and a list of what they may not do                   |
 | `systemd/fair-guess-*.service`   | One file for each program, for the changes of the database, and for its daily copy                 |
@@ -56,7 +56,7 @@ The commands are for Debian or Ubuntu, and run as root. The server needs at leas
 
    Never use a key that holds money on the main network. The keeper needs both keys, so a hostile package inside it could read them. It could then spend the test money of the keeper and post wrong results for event markets. The results of price markets come from Reflector, and neither key can change them.
 
-5. Point the web address at the server.
+5. Point the web address at the server, and the same address with `www.` in front, which Caddy sends on to the site.
 6. If the server has no other site, put `server/caddy/Caddyfile` at `/etc/caddy/Caddyfile`. If it has one, add the line `import sites/*.caddy` to the end of its Caddyfile instead, and `admin off` to the options at its top. Otherwise every program on the server can change all sites through Caddy's control port 2019. `caddy reload` uses this port too, so from then on a change of the Caddyfile needs `systemctl restart caddy`.
 7. Deploy the first version, as below.
 
