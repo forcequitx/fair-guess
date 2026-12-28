@@ -31,16 +31,26 @@ const OPENED_TOGETHER = 8;
     knowing a new market, and must not lead to a second one. */
 const opened = new Map<string, number>();
 
-/** The work of the keeper's account: results first, then new markets, then payments. */
+/** Markets that were refused alone because a price is missing. Nothing changes until they can be refunded,
+    unless the price still comes, and then they are settled together with others. */
+const withoutPrice = new Set<number>();
+
+/** The work of the keeper's account: results first, then new markets, then payments. Within these, its own
+    markets and those on events come before the markets of strangers, who could open any number of them. */
 export async function nextKeeperJob(keeper: Wallet, isResting: IsResting): Promise<Next> {
   const markets = await readUnfinished();
   const now = Math.floor(Date.now() / 1000);
   const priced = markets.filter(({ source }) => source.kind === "price");
   const closed = closedFor(FIRST_PRICE_WAIT, priced, now);
+  const isOwn = ({ creator, source }: Market) => creator === keeper.address || source.kind === "event";
+  const isOther = (market: Market) => !isOwn(market);
+  /** Prices can be read for less than a day, so every result comes before any payment. */
   const job =
-    (await nextResult(keeper, closed, now, isResting)) ??
+    (await nextResult(keeper, closed.filter(isOwn), now, isResting)) ??
     (await nextOpenings(keeper, priced, now, isResting)) ??
-    (await nextPayment(keeper, markets, isResting));
+    (await nextResult(keeper, closed.filter(isOther), now, isResting)) ??
+    nextPayment(keeper, markets.filter(isOwn), isResting) ??
+    nextPayment(keeper, markets.filter(isOther), isResting);
   if (job) return job;
 
   const moments = [
@@ -61,7 +71,7 @@ export async function nextHelperJob(helper: Wallet, isResting: IsResting): Promi
   const left = markets.filter(({ closes_at }) => now >= closes_at + HELPER_WAIT);
   return (
     (await nextResult(helper, closedFor(HELPER_WAIT, priced, now), now, isResting)) ??
-    (await nextPayment(helper, left, isResting)) ?? {
+    nextPayment(helper, left, isResting) ?? {
       kind: "idle",
       milliseconds: LONGEST_IDLE * 1000,
       endsWithLedger: false,
@@ -94,7 +104,9 @@ async function nextResult(
       run: () => perform(wallet, `settled markets ${ready.join(", ")}`, settleMany(chain.contractId, ready)),
     };
   }
-  const late = markets.find((market) => now >= market.closes_at + LATE_PRICE_WAIT);
+  const late = markets.find(
+    ({ id, closes_at }) => now >= closes_at + (withoutPrice.has(id) ? MISSING_PRICE_WAIT : LATE_PRICE_WAIT),
+  );
   if (!late) return null;
   return { kind: "job", items: [`result ${late.id}`], run: () => decideLate(wallet, late, now) };
 }
@@ -104,6 +116,7 @@ async function decideLate(wallet: Wallet, market: Market, now: number): Promise<
   if (settled.ok || settled.error.kind !== "refused") return;
   const { reason } = settled.error;
   const isMissing = reason === "PriceMissing" && now >= market.closes_at + MISSING_PRICE_WAIT;
+  if (reason === "PriceMissing") withoutPrice.add(market.id);
   if (reason !== "PriceFrozen" && !isMissing) return;
   const cause = isMissing ? "a price is missing" : "the price stood still";
   const text = `refunded market ${market.id} because ${cause}`;

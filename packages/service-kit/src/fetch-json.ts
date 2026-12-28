@@ -5,6 +5,7 @@ import { retryDelay } from "./sleep.ts";
 
 const TIMEOUT_MS = 10_000;
 const MOST_ATTEMPTS = 3;
+/** A service that asks to wait longer than this is given up on, because every caller reads again later. */
 const LONGEST_WAIT_MS = 30_000;
 
 type Answer =
@@ -19,7 +20,7 @@ export async function fetchJson(url: URL): Promise<unknown> {
     const answer = await ask(url);
     if (answer.kind === "read") return answer.json;
     if (!answer.isTemporary || attempt === MOST_ATTEMPTS) throw new Error(`${url.host} ${answer.reason}`);
-    await wait(Math.min(LONGEST_WAIT_MS, Math.max(retryDelay(attempt), answer.waitMs)));
+    await wait(Math.max(retryDelay(attempt), answer.waitMs));
   }
 }
 
@@ -34,7 +35,7 @@ async function ask(url: URL): Promise<Answer> {
     return {
       kind: "failed",
       reason: `answered ${status}`,
-      isTemporary: status === 429 || status >= 500,
+      isTemporary: (status === 429 || status >= 500) && waitMs <= LONGEST_WAIT_MS,
       waitMs,
     };
   } catch (error) {

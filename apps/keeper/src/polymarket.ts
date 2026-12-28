@@ -86,14 +86,17 @@ function toQuestion(event: PolymarketEvent): Question | null {
   const ranges = readRanges(
     event.markets.map((market) => ({ label: market.groupItemTitle, chance: priceOfYes(market) })),
   );
-  if (!ranges) return null;
-  return {
-    page: event.slug,
-    title: event.title,
-    startsAt: event.startTime ? Date.parse(event.startTime) / 1000 : null,
-    endsAt: Date.parse(event.endDate) / 1000,
-    ranges,
-  };
+  const endsAt = toSeconds(event.endDate);
+  const startsAt = event.startTime ? toSeconds(event.startTime) : null;
+  if (!ranges || endsAt === null || (event.startTime && startsAt === null)) return null;
+  return { page: event.slug, title: event.title, startsAt, endsAt, ranges };
+}
+
+/** Unix seconds of a date string, or `null` when it is not a date, so a question without a real end or
+    start is left out instead of becoming `NaN`. */
+function toSeconds(text: string): number | null {
+  const ms = Date.parse(text);
+  return Number.isNaN(ms) ? null : ms / 1000;
 }
 
 /** No series has more open questions than one page holds. */
