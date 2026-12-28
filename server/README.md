@@ -52,7 +52,9 @@ The commands are for Debian or Ubuntu, and run as root. The server needs at leas
    |                              | `RESOLVER_SECRET` | Testnet key that opens event markets and posts their results |
    |                              | `WARNING_URL`     | Optional. A Discord webhook for warnings                     |
 
-   Make both keys only for this server, and never use a key that holds money on the main network. The keeper needs both of them, so a hostile package inside it could read them. It could then spend the test money of the keeper and post wrong results for event markets. The results of price markets come from Reflector, and neither key can change them.
+   `RESOLVER_SECRET` must be the key of the resolver that the contract was deployed with, because the contract accepts no other. `KEEPER_SECRET` must belong to the `KEEPER_ADDRESS` in `public.env`, or the site labels its price markets "Community". Stop every other keeper that uses these keys, because their transactions would get in each other's way.
+
+   Never use a key that holds money on the main network. The keeper needs both keys, so a hostile package inside it could read them. It could then spend the test money of the keeper and post wrong results for event markets. The results of price markets come from Reflector, and neither key can change them.
 
 5. Point the web address at the server.
 6. If the server has no other site, put `server/caddy/Caddyfile` at `/etc/caddy/Caddyfile`. If it has one, add the line `import sites/*.caddy` to the end of its Caddyfile instead, and `admin off` to the options at its top. Otherwise every program on the server can change all sites through Caddy's control port 2019. `caddy reload` uses this port too, so from then on a change of the Caddyfile needs `systemctl restart caddy`.
@@ -119,6 +121,7 @@ bash /srv/fair-guess/deploy.sh
 2. Write the new address into `server/public.env`, `apps/web/.env.development`, `apps/indexer/.env.development`, the README and `VERIFY.md`.
 3. On the server, stop the indexer and delete `history.db*` in `/var/lib/fair-guess-indexer`, because the old markets are gone.
 4. Deploy the new commit. The keeper opens the markets by itself.
+5. The examples in `apps/web/lib/code-samples.ts` and the commands in `VERIFY.md` use market 21, a peso market. Write the number of a new peso market there, replace the sample answers and the links to transactions, and deploy again.
 
 ## Copies and logs
 

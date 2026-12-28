@@ -125,7 +125,7 @@ This plays a whole market on testnet with new throwaway accounts, from the openi
 contracts/market/           the market contract, in Rust with the Soroban SDK
 contracts/forecast-reader/  a small example contract that uses a forecast
 packages/kit/               prices, quotes, bill protection and contract calls in TypeScript
-packages/service-kit/       code that the services share
+packages/service-kit/       code that the services, the scripts and the site share
 apps/web/                   the site, in Next.js
 apps/keeper/                opens, settles and pays markets
 apps/indexer/               copies the contract's data and streams it to the site

@@ -2,7 +2,7 @@ import { DOCS_PAGES } from "@/lib/docs-pages";
 import { SITE } from "@/lib/site";
 
 /** The day the text of the public pages last changed. */
-const CHANGED = "2026-12-26";
+const CHANGED = "2026-12-28";
 
 /** The pages that search engines may list. */
 export const PUBLIC_PAGES: readonly { path: string; title: string; changed: string }[] = [
