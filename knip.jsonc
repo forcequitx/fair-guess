@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
-  /** Written by the builds. */
+  /** Written by the builds. A fresh clone needs this, because its Git does not leave them out. */
   "ignore": ["**/dist/**", "**/.next/**"],
   /** Programs that `npm start` runs by their path, so no import or package script names them. */
   "workspaces": {

@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request stops the checks of the one before. On main, every commit is checked to the end.
+# A new push to a pull request stops the checks of the one before. On main, checks that have started run to the end.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -132,7 +132,7 @@ jobs:
           cat start.log
           exit 1
 
-  # The hooks of the repository check this too, but not for a change that was made on GitHub.
+  # The commits of a pull request, by the rules of commitlint.config.mjs.
   commits:
     name: commit messages
     if: github.event_name == 'pull_request'
