@@ -1,5 +1,5 @@
 import { ForecastChart } from "@/components/chart/ForecastChart";
-import { PreviewLayout } from "@/components/create/PreviewLayout";
+import { ForecastWithFacts } from "@/components/chart/ForecastWithFacts";
 import type { MarketDraft } from "@/lib/create-form";
 import { formatMoney } from "@/lib/format";
 import { formatRate, spanLabel, unitOf } from "@/lib/market-text";
@@ -18,7 +18,7 @@ export function CreatePreview({ draft: { source, chances }, pool }: Props) {
   const rate = source.opening_rate;
   const span = likelySpan(chances, LIKELY);
   return (
-    <PreviewLayout
+    <ForecastWithFacts
       facts={[
         {
           name: source.inverted ? `Rate now, ${unitOf(source)}` : "Price now",
@@ -29,6 +29,6 @@ export function CreatePreview({ draft: { source, chances }, pool }: Props) {
       ]}
     >
       <ForecastChart source={source} chances={chances} span={span} mark={{ name: "Now", rate }} fillsHeight />
-    </PreviewLayout>
+    </ForecastWithFacts>
   );
 }

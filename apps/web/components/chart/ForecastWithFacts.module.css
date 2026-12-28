@@ -1,13 +1,18 @@
-.parts {
+.layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-4);
 }
 
 .facts {
   display: grid;
-  align-content: start;
-  gap: var(--space-5);
+  gap: var(--space-3);
 }
 
 .facts :is(dt, .note) {
@@ -20,33 +25,50 @@
   letter-spacing: -0.02em;
 }
 
-.facts > :first-child > dd:not(.note) {
-  color: var(--link);
-  font-size: 32px;
-}
-
 .facts .note {
   letter-spacing: 0;
+}
+
+.facts > :first-child > dd:not(.note) {
+  color: var(--link);
 }
 
 .foot {
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: auto;
   color: var(--text-muted);
   font: var(--caption);
 }
 
 @media (width >= 768px) {
-  .parts {
-    grid-template-columns: 250px minmax(0, 1fr);
-    gap: var(--space-8);
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
-}
 
-@media (width >= 1080px) {
-  .parts {
-    --chart-height: 344px;
+  .facts {
+    display: flex;
+    gap: var(--space-6);
+  }
+
+  /** A card whose first number changes under the pointer sets a width, so that the next one stays in place. */
+  .facts > :first-child {
+    min-width: var(--first-fact-width, 0);
+  }
+
+  .facts :is(dt, dd):not(.note) {
+    white-space: nowrap;
+  }
+
+  .facts > div + div {
+    padding-left: var(--space-6);
+    border-left: 1px solid var(--line);
+  }
+
+  .action {
+    flex: none;
+    width: 180px;
   }
 }

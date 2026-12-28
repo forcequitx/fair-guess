@@ -17,7 +17,7 @@ type Props = {
   covered: Span | null;
 };
 
-/** The limit on the cost of a bill, beside the forecast with the results that pay for it. */
+/** The limit on the cost of a bill, over the forecast with the results that pay for it. */
 export function BillLimit({ market, most, mostWithout, lowest, covered }: Props) {
   const { source, chances, volume } = market;
   const rate = useRate(source);
@@ -44,6 +44,7 @@ export function BillLimit({ market, most, mostWithout, lowest, covered }: Props)
         chances={chances}
         span={covered}
         mark={rate === null ? null : { name: "Now", rate }}
+        fillsHeight
       />
     </ForecastWithFacts>
   );

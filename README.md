@@ -168,7 +168,7 @@ Sometimes there is no fair result, for example because the price feed stood stil
 <!-- prettier-ignore -->
 | Bill protection | A question from Polymarket |
 | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/protect-dark.webp"><img src="assets/screenshots/protect-light.webp" width="400" alt="Bill protection: a bill of 400,000 pesos costs at most $21,395 with a budget of $500, and could cost $22,535 without it"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/event-dark.webp"><img src="assets/screenshots/event-light.webp" width="400" alt="The market for the unemployment rate of the United States in December, where 4.0% to 4.1% has a chance of 70%"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/protect-dark.webp"><img src="assets/screenshots/protect-light.webp" width="400" alt="Bill protection: a bill of 400,000 pesos costs at most $21,396 with a budget of $500, and could cost $22,535 without it"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/event-dark.webp"><img src="assets/screenshots/event-light.webp" width="400" alt="The market for the unemployment rate of the United States in December, where 4.0% to 4.1% has a chance of 70%"></picture> |
 | A company limits what a bill in pesos can cost. The limit is higher than in Ana's example, because this is a live market with a different forecast. | Many yes/no markets become one market. |
 
 ### One trade

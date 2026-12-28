@@ -1,9 +1,11 @@
 .card {
+  --chart-height: 222px;
+  --first-fact-width: 200px;
+
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   min-width: 0;
-  min-height: 392px;
   padding: var(--space-5);
   border: 1px solid var(--line);
   border-radius: var(--radius-ticket);
@@ -28,62 +30,4 @@
 
 .title a:hover {
   text-decoration: underline;
-}
-
-.parts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-}
-
-.side {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.choice {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.choice :is(dt, .unit) {
-  color: var(--text-muted);
-  font: var(--caption);
-}
-
-.choice dd {
-  font: 600 26px/1.2 var(--font);
-  letter-spacing: -0.02em;
-}
-
-/** Room for a name of two lines, so that it does not move what is below. */
-.what {
-  min-height: 90px;
-}
-
-.choice .range {
-  color: var(--link);
-  font-size: 22px;
-}
-
-.choice .unit {
-  letter-spacing: 0;
-}
-
-.foot {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: auto;
-  color: var(--text-muted);
-  font: var(--caption);
-}
-
-@media (width >= 768px) {
-  .parts {
-    grid-template-columns: 250px minmax(0, 1fr);
-    gap: var(--space-8);
-  }
 }

@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { Market } from "@fair-guess/kit/market";
 
 import { ForecastChart } from "@/components/chart/ForecastChart";
+import { ForecastWithFacts } from "@/components/chart/ForecastWithFacts";
 import { AssetIcon } from "@/components/market/AssetIcon";
 import { ClosingTime } from "@/components/market/ClosingTime";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -35,37 +36,27 @@ export function FeaturedMarket({ market }: { market: Market }) {
           </h2>
         </div>
       </div>
-      <div className={styles.parts}>
-        <div className={styles.side}>
-          <dl className={styles.choice}>
-            <div className={styles.what}>
-              <dt>Range</dt>
-              <dd className={styles.range}>{spanLabel(source, chances.length, span)}</dd>
-              <dd className={styles.unit}>{unitOf(source)}</dd>
-            </div>
-            <div>
-              <dt>Chance</dt>
-              <dd>{formatChance(chance)}</dd>
-            </div>
-          </dl>
+      <ForecastWithFacts
+        facts={[
+          { name: `Range, ${unitOf(source)}`, value: spanLabel(source, chances.length, span) },
+          { name: "Chance", value: formatChance(chance) },
+        ]}
+        action={
           <ButtonLink href={`/markets/${id}?from=${span.first}&to=${span.last}` as Route} isWide>
             {`Buy at ${formatCents(chance)}`}
           </ButtonLink>
-        </div>
+        }
+        foot={[`${formatShortMoney(volume)} Vol.`, <ClosingTime key="closing" market={market} />]}
+      >
         <ForecastChart
           source={source}
           chances={chances}
           span={span}
           onChange={setPicked}
           mark={rate === null ? null : { name: "Now", rate }}
+          fillsHeight
         />
-      </div>
-      <p className={styles.foot}>
-        <span>{formatShortMoney(volume)} Vol.</span>
-        <span>
-          <ClosingTime market={market} />
-        </span>
-      </p>
+      </ForecastWithFacts>
     </article>
   );
 }

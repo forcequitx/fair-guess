@@ -4,7 +4,7 @@ import { BillForm } from "@/components/bill/BillForm";
 import { BillFrame } from "@/components/bill/BillFrame";
 import { PayoutNotice } from "@/components/bill/PayoutNotice";
 import { ForecastChartSkeleton } from "@/components/chart/ForecastChartSkeleton";
-import factsStyles from "@/components/chart/ForecastWithFacts.module.css";
+import { ForecastWithFacts } from "@/components/chart/ForecastWithFacts";
 import { MarketCardSkeleton } from "@/components/market/MarketCardSkeleton";
 import { Bone } from "@/components/ui/Bone";
 import { Facts } from "@/components/ui/Facts";
@@ -32,39 +32,24 @@ export function BillSkeleton() {
   return (
     <Loading what="the markets">
       <BillFrame currency={EXAMPLE_BILL.currency} title={billQuestion(EXAMPLE_BILL, null)} ticket={ticket}>
-        <div className={factsStyles.parts}>
-          <dl className={factsStyles.facts}>
-            <div>
-              <dt>The bill costs at most</dt>
-              <dd>
-                <Bone width="6ch" />
-              </dd>
-              <dd className={factsStyles.note}>
-                <Bone width="26ch" /> <Bone width="14ch" />
-              </dd>
-            </div>
-            <div>
-              <dt>Without protection</dt>
-              <dd>
-                <Bone width="6ch" />
-              </dd>
-            </div>
-            <div>
-              <dt>Protection pays</dt>
-              <dd>
-                <Bone width="9ch" />
-              </dd>
-              <dd className={factsStyles.note}>
-                <Bone width="12ch" />
-              </dd>
-            </div>
-          </dl>
-          <ForecastChartSkeleton />
-        </div>
-        <p className={factsStyles.foot}>
-          <Bone width="8ch" />
-          <Bone width="8ch" />
-        </p>
+        <ForecastWithFacts
+          facts={[
+            {
+              name: "The bill costs at most",
+              value: <Bone width="6ch" />,
+              note: (
+                <>
+                  <Bone width="25ch" /> <Bone width="11ch" />
+                </>
+              ),
+            },
+            { name: "Without protection", value: <Bone width="6ch" /> },
+            { name: "Protection pays", value: <Bone width="9ch" />, note: <Bone width="12ch" /> },
+          ]}
+          foot={[<Bone key="volume" width="8ch" />, <Bone key="closing" width="8ch" />]}
+        >
+          <ForecastChartSkeleton fillsHeight />
+        </ForecastWithFacts>
       </BillFrame>
       <div className={styles.notices}>
         <PayoutNotice />

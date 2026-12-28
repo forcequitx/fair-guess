@@ -2,22 +2,24 @@ import type { ReactNode } from "react";
 
 import styles from "./ForecastWithFacts.module.css";
 
-type Fact = { name: string; value: string; note?: string | undefined };
+type Fact = { name: string; value: ReactNode; note?: ReactNode };
 
 type Props = {
-  /** The first one is the largest. */
-  facts: readonly [Fact, ...Fact[]];
+  /** The first one stands out. */
+  facts: readonly Fact[];
+  /** A button at the end of the row of numbers. */
+  action?: ReactNode;
   /** The two ends of the line at the bottom of the card. */
-  foot: readonly [ReactNode, ReactNode];
-  /** The chart. */
+  foot?: readonly [ReactNode, ReactNode];
+  /** A chart that takes the height the card has left. */
   children: ReactNode;
 };
 
-/** A few numbers beside a forecast, as the content of a large card. */
-export function ForecastWithFacts({ facts, foot, children }: Props) {
+/** A row of numbers over a forecast, as the content of a large card. */
+export function ForecastWithFacts({ facts, action, foot, children }: Props) {
   return (
-    <>
-      <div className={styles.parts}>
+    <div className={styles.layout}>
+      <div className={styles.row}>
         <dl className={styles.facts}>
           {facts.map(({ name, value, note }) => (
             <div key={name}>
@@ -27,12 +29,15 @@ export function ForecastWithFacts({ facts, foot, children }: Props) {
             </div>
           ))}
         </dl>
-        {children}
+        {action && <div className={styles.action}>{action}</div>}
       </div>
-      <p className={styles.foot}>
-        <span>{foot[0]}</span>
-        <span>{foot[1]}</span>
-      </p>
-    </>
+      {children}
+      {foot && (
+        <p className={styles.foot}>
+          <span>{foot[0]}</span>
+          <span>{foot[1]}</span>
+        </p>
+      )}
+    </div>
   );
 }

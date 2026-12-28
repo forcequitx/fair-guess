@@ -1,4 +1,5 @@
 import { ForecastChartSkeleton } from "@/components/chart/ForecastChartSkeleton";
+import { ForecastWithFacts } from "@/components/chart/ForecastWithFacts";
 import { Bone } from "@/components/ui/Bone";
 import { Loading } from "@/components/ui/Loading";
 
@@ -20,33 +21,16 @@ export function FeaturedSkeleton() {
             </h2>
           </div>
         </div>
-        <div className={styles.parts}>
-          <div className={styles.side}>
-            <dl className={styles.choice}>
-              <div className={styles.what}>
-                <dt>Range</dt>
-                <dd className={styles.range}>
-                  <Bone width="11ch" />
-                </dd>
-                <dd className={styles.unit}>
-                  <Bone width="8ch" />
-                </dd>
-              </div>
-              <div>
-                <dt>Chance</dt>
-                <dd>
-                  <Bone width="3ch" />
-                </dd>
-              </div>
-            </dl>
-            <Bone width="100%" height="var(--control-height)" />
-          </div>
-          <ForecastChartSkeleton />
-        </div>
-        <p className={styles.foot}>
-          <Bone width="8ch" />
-          <Bone width="8ch" />
-        </p>
+        <ForecastWithFacts
+          facts={[
+            { name: "Range", value: <Bone width="11ch" /> },
+            { name: "Chance", value: <Bone width="3ch" /> },
+          ]}
+          action={<Bone width="100%" height="var(--control-height)" />}
+          foot={[<Bone key="volume" width="8ch" />, <Bone key="closing" width="8ch" />]}
+        >
+          <ForecastChartSkeleton fillsHeight />
+        </ForecastWithFacts>
       </div>
     </Loading>
   );

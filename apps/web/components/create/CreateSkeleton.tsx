@@ -1,10 +1,10 @@
 "use client";
 
 import { ForecastChartSkeleton } from "@/components/chart/ForecastChartSkeleton";
+import { ForecastWithFacts } from "@/components/chart/ForecastWithFacts";
 import { CreateForm } from "@/components/create/CreateForm";
 import { CreateFrame } from "@/components/create/CreateFrame";
 import { PoolNotice } from "@/components/create/PoolNotice";
-import { PreviewLayout } from "@/components/create/PreviewLayout";
 import { Bone } from "@/components/ui/Bone";
 import { Facts } from "@/components/ui/Facts";
 import { Loading } from "@/components/ui/Loading";
@@ -38,7 +38,7 @@ export function CreateSkeleton() {
   return (
     <Loading what="the price">
       <CreateFrame asset={asset} title={null} ticket={ticket}>
-        <PreviewLayout
+        <ForecastWithFacts
           facts={[
             { name: "Price now", value: <Bone width="6ch" /> },
             { name: "Likely range, 80%", value: <Bone width="14ch" /> },
@@ -46,7 +46,7 @@ export function CreateSkeleton() {
           ]}
         >
           <ForecastChartSkeleton fillsHeight />
-        </PreviewLayout>
+        </ForecastWithFacts>
       </CreateFrame>
       <PoolNotice feed={asset.feed} />
     </Loading>

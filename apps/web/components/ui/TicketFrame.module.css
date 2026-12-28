@@ -20,7 +20,7 @@
     arrives. A page with other content around this frame sets `--card-height`. */
 .card {
   gap: var(--space-5);
-  min-height: var(--card-height, 706px);
+  min-height: var(--card-height, 723px);
   padding: var(--space-5);
 }
 
@@ -51,7 +51,7 @@
 
 @media (width >= 768px) {
   .card {
-    min-height: var(--card-height, 447px);
+    min-height: var(--card-height, 531px);
   }
 }
 
