@@ -292,7 +292,7 @@ The indexer copies the contract and answers under `/api`, on the local site at <
 
 | Address                            | Answer                                                                                                    |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `/api/markets`                     | The newest 500 markets without a result, and the latest prices of Reflector                               |
+| `/api/markets`                     | Up to 500 markets without a result, mine first, and the latest prices of Reflector                        |
 | `/api/markets/{id}`                | One market                                                                                                |
 | `/api/markets/{id}/events`         | Everything that happened in one market                                                                    |
 | `/api/results`                     | Markets that ended, the latest first. `kind` and `timeframe` choose a part of them                        |
@@ -305,7 +305,7 @@ The indexer copies the contract and answers under `/api`, on the local site at <
 
 - **Lists** come in pages of 20 unless `limit` says otherwise: up to 1,000 for events and trades, and up to 100 for results and positions. `next` in an answer goes into `before` for the next page.
 - **Errors** follow RFC 9457, with a title in plain words and a request ID. They are 400 for settings that are not valid, 404, 405, 429 for too many requests, 500, and 503 for too many streams. 429 and 503 say in `Retry-After` how many seconds to wait.
-- **Limits** are kept in memory: 120 requests a minute and 50 open streams for each network address, and 5,000 streams in all. An IPv6 visitor counts as one /64 network. They are in [`server.ts`](apps/indexer/src/server.ts) and [`stream.ts`](apps/indexer/src/stream.ts).
+- **Limits** are kept in memory: 600 requests a minute and 200 open streams for each network address, and 5,000 streams in all. An IPv6 visitor counts as one /64 network, and the /48 around it may use ten times as much. They are in [`server.ts`](apps/indexer/src/server.ts) and [`stream.ts`](apps/indexer/src/stream.ts). The pages of the site have their own limit of 300 a minute in [`proxy.ts`](apps/web/proxy.ts).
 
 ## <img src="assets/icons/house.svg" alt="" width="18" height="18"> Where to find each feature
 

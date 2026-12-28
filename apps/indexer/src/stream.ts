@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { PUBLIC_HEADERS } from "@fair-guess/service-kit/reply";
-import { visitorOf } from "@fair-guess/service-kit/request-limit";
+import { type Networks, networksOf, WIDE_FACTOR } from "@fair-guess/service-kit/request-limit";
 
 import { changesSince } from "./changes.ts";
 import { onUpdate, type Update } from "./live.ts";
@@ -10,20 +10,25 @@ import { latestRates } from "./records.ts";
 /** Pushes every change to the visitors with an open connection, as server-sent events. */
 
 const MOST_CONNECTIONS = 5_000;
-/** Many people can share one network, such as an office or a phone company. */
-const MOST_FROM_ONE_NETWORK = 50;
+/** Many people can share one network, such as an office, an event, or a phone company behind one address. */
+const MOST_FROM_ONE_NETWORK = 200;
 /** Proxies end a connection that stays silent for about a minute, and the site takes it for dead. */
 const HEARTBEAT_MS = 20_000;
-/** A visitor who takes nothing in for so long is cut off, and comes back when they can. */
-const MOST_UNSENT_BYTES = 1_000_000;
+/** A visitor with more than this unsent is cut off, and comes back when they can. The largest first message
+    has about 243,000 bytes, and each connection keeps its own copy of it until it is sent. */
+const MOST_UNSENT_BYTES = 256_000;
 
-const connections = new Map<ServerResponse, string | null>();
+const connections = new Map<ServerResponse, Networks | null>();
+/** How many connections each network has open. */
+const narrowCounts = new Map<string, number>();
+const wideCounts = new Map<string, number>();
 
 export function hasRoomFor(request: IncomingMessage): boolean {
   if (connections.size >= MOST_CONNECTIONS) return false;
-  const visitor = visitorOf(request);
-  if (visitor === null) return true;
-  return [...connections.values()].filter((other) => other === visitor).length < MOST_FROM_ONE_NETWORK;
+  const networks = networksOf(request);
+  if (networks === null) return true;
+  if ((narrowCounts.get(networks.narrow) ?? 0) >= MOST_FROM_ONE_NETWORK) return false;
+  return networks.wide === null || (wideCounts.get(networks.wide) ?? 0) < MOST_FROM_ONE_NETWORK * WIDE_FACTOR;
 }
 
 /** `since` is the last change that the visitor knows. The first message has everything after it. */
@@ -35,11 +40,28 @@ export function openStream(request: IncomingMessage, response: ServerResponse, s
     "Cache-Control": "no-cache, no-transform",
     "X-Accel-Buffering": "no",
   });
-  connections.set(response, visitorOf(request));
-  response.once("close", () => connections.delete(response));
+  const networks = networksOf(request);
+  connections.set(response, networks);
+  countStream(networks, 1);
+  response.once("close", () => {
+    connections.delete(response);
+    countStream(networks, -1);
+  });
 
   const missed = changesSince(since);
   response.write(missed ? message(missed.change, missed.markets, [], missed.rates) : RESET);
+}
+
+function countStream(networks: Networks | null, by: 1 | -1): void {
+  if (networks === null) return;
+  addTo(narrowCounts, networks.narrow, by);
+  if (networks.wide !== null) addTo(wideCounts, networks.wide, by);
+}
+
+function addTo(counts: Map<string, number>, key: string, by: number): void {
+  const left = (counts.get(key) ?? 0) + by;
+  if (left > 0) counts.set(key, left);
+  else counts.delete(key);
 }
 
 export function closeStreams(): void {

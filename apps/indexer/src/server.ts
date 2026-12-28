@@ -9,7 +9,7 @@ import { limitRequests } from "@fair-guess/service-kit/request-limit";
 import { answerFor } from "./routes.ts";
 import { hasRoomFor, openStream } from "./stream.ts";
 
-const REQUESTS_PER_MINUTE = 120;
+const REQUESTS_PER_MINUTE = 600;
 const RETRY_STREAM_AFTER_SECONDS = "30";
 
 const change = v.pipe(v.string(), v.regex(/^\d{1,15}$/), v.transform(Number));

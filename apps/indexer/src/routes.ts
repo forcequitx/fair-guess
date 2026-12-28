@@ -11,8 +11,8 @@ import { findMarket, finishedMarkets, latestRates, traderPositions, unfinishedMa
 
 /** What each address of the API answers. */
 
-/** Anyone can open markets, so the limit is far above the hundred of the keeper. Otherwise strangers'
-    markets could push those out of the list. */
+/** Far above the hundred or so markets of the keeper, so its markets and the event markets, which lead
+    the list, always fit before the newest markets of others. */
 const MOST_UNFINISHED = 500;
 const MOST_RECORDS = 100;
 /** The chart of one market needs many events at once. */
@@ -98,7 +98,7 @@ const ROUTES: readonly { path: RegExp; answer: (part: string, parameters: Parame
   {
     path: /^\/api\/markets\/(\d{1,9})\/events$/,
     answer: (id, parameters) =>
-      answerPage(eventPage, parameters, (page) => json(marketHistory(Number(id), page))),
+      answerPage(eventPage, parameters, (page) => ({ json: marketHistory(Number(id), page) })),
   },
   {
     path: /^\/api\/results$/,
@@ -122,12 +122,12 @@ const ROUTES: readonly { path: RegExp; answer: (part: string, parameters: Parame
     path: /^\/api\/traders\/([A-Z2-7]{56})\/events$/,
     answer: (trader, parameters) =>
       answerPage(eventPage, parameters, (page) =>
-        isTrader(trader) ? json(traderHistory(trader, page)) : NO_ACCOUNT,
+        isTrader(trader) ? { json: traderHistory(trader, page) } : NO_ACCOUNT,
       ),
   },
   {
     path: /^\/api\/trades$/,
-    answer: (_, parameters) => answerPage(eventPage, parameters, (page) => json(allTrades(page))),
+    answer: (_, parameters) => answerPage(eventPage, parameters, (page) => ({ json: allTrades(page) })),
   },
 ];
 

@@ -3,6 +3,7 @@ import { writeMarket, writePosition } from "@fair-guess/kit/market-json";
 import type { PositionKey } from "@fair-guess/kit/read";
 import { type Timeframe, timeframeOf } from "@fair-guess/kit/timeframe";
 
+import { config } from "./config.ts";
 import { database } from "./database.ts";
 
 /** The present state of every market and position. A record is the JSON that the API sends, so an answer
@@ -45,8 +46,10 @@ export function saveRates(rates: readonly FeedRate[]): boolean {
 }
 
 const oneMarket = database.prepare("SELECT record FROM market WHERE id = ?");
+/** Anyone can open price markets, and without this order they could push those of the keeper out of the list. */
 const unfinished = database.prepare(
-  "SELECT record FROM market WHERE is_finished = 0 ORDER BY id DESC LIMIT ?",
+  `SELECT record FROM market WHERE is_finished = 0
+   ORDER BY (kind = 'events' OR json_extract(record, '$.creator') = ?) DESC, id DESC LIMIT ?`,
 );
 const changed = database.prepare("SELECT record FROM market WHERE change > ? ORDER BY change LIMIT ?");
 const results = (filter: string) =>
@@ -71,9 +74,9 @@ export function findMarket(id: number): string | null {
   return row ? recordOf(row) : null;
 }
 
-/** The newest markets that have no result yet. */
+/** The markets that have no result yet, those of Fair Guess first and then the newest others. */
 export function unfinishedMarkets(limit: number): string[] {
-  return unfinished.all(limit).map(recordOf);
+  return unfinished.all(config.KEEPER_ADDRESS, limit).map(recordOf);
 }
 
 /** The markets that changed after a change, the oldest change first. */
@@ -127,6 +130,7 @@ export function latestRates(): string {
 
 const idsWithoutResult = database.prepare("SELECT id FROM market WHERE is_finished = 0");
 const allIds = database.prepare("SELECT id FROM market");
+const allPositions = database.prepare("SELECT trader, market_id FROM position");
 const incomplete = database.prepare(
   `SELECT id, json_extract(record, '$.traders') AS traders FROM market
    LEFT JOIN (SELECT market_id, COUNT(*) AS saved FROM position GROUP BY market_id) ON market_id = id
@@ -140,6 +144,13 @@ export function marketsWithoutResult(): number[] {
 /** The numbers of all of them. */
 export function savedMarkets(): Set<number> {
   return new Set(allIds.all().map((row) => Number(row["id"])));
+}
+
+/** The key of every saved position. */
+export function savedPositions(): PositionKey[] {
+  return allPositions
+    .all()
+    .map((row) => ({ marketId: Number(row["market_id"]), trader: String(row["trader"]) }));
 }
 
 /** Markets that have more traders than positions are saved for. */

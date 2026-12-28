@@ -59,7 +59,7 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "next-server": ["../../node_modules/**/@img/**", "../../node_modules/**/sharp/**"],
   },
-  transpilePackages: ["@fair-guess/kit"],
+  transpilePackages: ["@fair-guess/kit", "@fair-guess/service-kit"],
   headers: () =>
     Promise.resolve([
       {

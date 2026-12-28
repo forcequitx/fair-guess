@@ -255,6 +255,7 @@ The `pnpm` commands need [pnpm](https://pnpm.io) 10, which you can install with 
 | ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |
 | `CONTRACT_ID`                | Indexer, keeper, demo    | The market contract                                                                                      |
 | `RPC_URL`                    | Indexer, keeper, scripts | Optional. The Stellar RPC server. The default is the public one for testnet                              |
+| `KEEPER_ADDRESS`             | Indexer                  | The public address of the keeper, whose markets come first in the list                                   |
 | `DATABASE_PATH`              | Indexer                  | The SQLite file with the copy of all markets, positions and events                                       |
 | `PORT`                       | Site, indexer            | Optional. For `npm start`, the port of the site, 3000 by default. On a server, each program gets its own |
 | `INDEXER_PORT`               | `npm start`              | Optional. The port of the indexer, 3001 by default                                                       |

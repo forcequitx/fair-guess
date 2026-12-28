@@ -48,7 +48,8 @@ const PARTS = [
           [
             code("/markets"),
             <>
-              The newest 500 markets without a result. <code>isComplete</code> says whether these are all.
+              Up to 500 markets without a result: first those that Fair Guess opened, then the newest others.{" "}
+              <code>isComplete</code> says whether these are all.
             </>,
           ],
           [code("/markets/{id}"), "One market, with or without a result"],
@@ -170,9 +171,9 @@ const PARTS = [
     content: (
       <>
         <p>
-          One IP address can send 120 requests per minute and keep 50 streams open. After that, the answer has
-          the status 429, or 503 for a stream, and the header <code>Retry-After</code> says how many seconds
-          to wait. Errors follow the standard RFC 9457.
+          One IP address can send 600 requests per minute and keep 200 streams open. After that, the answer
+          has the status 429, or 503 for a stream, and the header <code>Retry-After</code> says how many
+          seconds to wait. Errors follow the standard RFC 9457.
         </p>
         <CodeBlock samples={[{ name: "Error", language: "json", code: API_PROBLEM }]} />
         <Callout>

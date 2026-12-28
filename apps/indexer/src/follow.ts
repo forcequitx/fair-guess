@@ -16,6 +16,7 @@ import {
   marketsWithoutAllPositions,
   marketsWithoutResult,
   savedMarkets,
+  savedPositions,
   saveMarket,
   savePosition,
   saveRates,
@@ -90,6 +91,9 @@ async function readNextPage(hasFailed: boolean) {
     saveProgress({ cursor, readUntil });
     for (const event of events) saveEvent(event);
     markOutdated({ markets, positions });
+    /** Any position could have changed in the events that were missed. Saved together with the new place, the
+        list also survives a stop before the positions are read again. */
+    if (isLost) markOutdated({ markets: [], positions: savedPositions() });
     return saveRates(rates);
   });
   if (hasNewRates) announce({ change: latestChange(), markets: [], traders: [], hasNewRates });

@@ -128,6 +128,9 @@ importers:
       '@fair-guess/kit':
         specifier: workspace:*
         version: link:../../packages/kit
+      '@fair-guess/service-kit':
+        specifier: workspace:*
+        version: link:../../packages/service-kit
       '@phosphor-icons/react':
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
