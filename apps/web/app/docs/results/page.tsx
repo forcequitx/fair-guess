@@ -48,7 +48,11 @@ const PARTS = [
             </tr>
           </tbody>
         </table>
-        <p>Anyone can start the settlement, and the result is always the same.</p>
+        <p>
+          Anyone can start the settlement, and the result is always the same. This applies to every price
+          market, whoever created it. Reflector keeps its prices for less than a day, so a market that nobody
+          settles in that time is refunded.
+        </p>
         <ul>
           <li>
             <ExternalLink href={contractUrl(CURRENCY_FEED)}>Reflector contract for currencies</ExternalLink>
@@ -91,6 +95,10 @@ const PARTS = [
         <p>
           Anyone can start the refund of a price market. For an event, the Fair Guess server can start it
           after the close, and anyone can once seven days have passed without a result.
+        </p>
+        <p>
+          The pool goes back in full to the creator of the market. It earns no fees in a market that is
+          refunded.
         </p>
       </>
     ),

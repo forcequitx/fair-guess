@@ -31,6 +31,7 @@ export type SendProblem =
   /** The transaction may still land. It must not be sent again. */
   | { kind: "unconfirmed"; hash: string };
 
+/** `value` is what the contract returned, or `null` without a call. */
 export type Sent = { hash: string; value: unknown };
 
 export type SendOptions = {

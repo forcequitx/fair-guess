@@ -13,7 +13,7 @@ const DAY = 24 * 60 * 60;
 const LENGTHS = { all: Infinity, "1m": 30 * DAY, "1w": 7 * DAY, "1d": DAY };
 
 type Props = {
-  /** Over all positions, open and finished. `null` while they load. */
+  /** Over all positions, open and finished, and the pools that came back. `null` while they load. */
   profit: number | null;
   points: readonly ProfitPoint[];
   now: number;

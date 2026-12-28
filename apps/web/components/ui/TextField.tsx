@@ -8,9 +8,10 @@ type Props = Omit<ComponentProps<"input">, "className" | "id" | "onChange" | "va
   label: string;
   value: string;
   onChange: (value: string) => void;
+  problem?: string | null;
 };
 
-export function TextField({ label, value, onChange, ...rest }: Props) {
+export function TextField({ label, value, onChange, problem, ...rest }: Props) {
   const id = useId();
   return (
     <div className={styles.field}>
@@ -24,8 +25,15 @@ export function TextField({ label, value, onChange, ...rest }: Props) {
           className={styles.input}
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          aria-invalid={Boolean(problem)}
+          aria-describedby={problem ? `${id}-problem` : undefined}
         />
       </div>
+      {problem && (
+        <p id={`${id}-problem`} className={styles.problem} role="status">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }

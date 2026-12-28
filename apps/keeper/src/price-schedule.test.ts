@@ -5,20 +5,12 @@ import type { Market } from "@fair-guess/kit/market";
 import { timeframeOf } from "@fair-guess/kit/timeframe";
 import { toNumber } from "@fair-guess/kit/units";
 
-import { dueKinds, priceMarketTerms, roundClose, workdayClose } from "./price-schedule.ts";
+import { dueKinds, priceMarketTerms, roundClose } from "./price-schedule.ts";
 
 const MINUTE = 60;
 const KEEPER = "keeper";
 const at = (time: string) => Date.parse(time) / 1000;
 const written = (time: number | null) => (time === null ? null : new Date(time * 1000).toISOString());
-
-test("currency markets close on a workday", () => {
-  const close = (day: string) => written(workdayClose(at(day), 17.5));
-  assert.equal(close("2027-01-25T03:00:00Z"), "2027-01-25T17:30:00.000Z");
-  assert.equal(close("2027-01-24T03:00:00Z"), "2027-01-22T17:30:00.000Z");
-  assert.equal(close("2027-01-01T03:00:00Z"), "2026-12-31T17:30:00.000Z");
-  assert.equal(close("2027-12-26T03:00:00Z"), "2027-12-24T17:30:00.000Z");
-});
 
 test("a round opens a minute before its trading time and not much later", () => {
   const close = (time: string, minutes: number) =>

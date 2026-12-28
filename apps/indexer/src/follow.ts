@@ -13,11 +13,12 @@ import { announce } from "./live.ts";
 import { markOutdated, readOutdated, unmarkOutdated } from "./outdated.ts";
 import { latestChange, nextChange, readProgress, saveProgress } from "./progress.ts";
 import {
+  marketsThatCanChange,
   marketsWithoutAllPositions,
-  marketsWithoutResult,
   savedMarkets,
   savedPositions,
   saveMarket,
+  savePoolReturn,
   savePosition,
   saveRates,
 } from "./records.ts";
@@ -80,16 +81,14 @@ async function readNextPage(hasFailed: boolean) {
     progress && !isLost
       ? { cursor: progress.cursor }
       : { startLedger: (await oldestLedger()) + SKIP_OLDEST_LEDGERS };
-  const { events, markets, positions, rates, cursor, latestLedger, isFull } = await readChanges(
-    chain,
-    from,
-    EVENTS_PER_REQUEST,
-  );
+  const changes = await readChanges(chain, from, EVENTS_PER_REQUEST);
+  const { events, poolReturns, markets, positions, rates, cursor, latestLedger, isFull } = changes;
   const isCaughtUp = !isFull && (cursor === progress?.cursor || ledgerOf(cursor) >= latestLedger);
   const readUntil = isCaughtUp ? Math.floor(Date.now() / 1000) : (progress?.readUntil ?? 0);
   const hasNewRates = inTransaction(() => {
     saveProgress({ cursor, readUntil });
     for (const event of events) saveEvent(event);
+    for (const poolReturn of poolReturns) savePoolReturn(poolReturn);
     markOutdated({ markets, positions });
     /** Any position could have changed in the events that were missed. Saved together with the new place, the
         list also survives a stop before the positions are read again. */
@@ -130,7 +129,7 @@ async function findGaps(stop: AbortSignal): Promise<void> {
   const count = await readMarketCount(chain);
   const saved = savedMarkets();
   const unknown = Array.from({ length: count }, (_, i) => i + 1).filter((id) => !saved.has(id));
-  markOutdated({ markets: [...unknown, ...marketsWithoutResult()], positions: [] });
+  markOutdated({ markets: [...unknown, ...marketsThatCanChange()], positions: [] });
   await readRecords(0, stop);
   for (const { id, traders } of marketsWithoutAllPositions()) {
     for (let start = 0; start < traders && !stop.aborted;) {

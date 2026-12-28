@@ -23,10 +23,18 @@ const PARTS = [
     id: "pools",
     title: "For liquidity pools",
     content: (
-      <p>
-        A liquidity pool sells every share and pays the winners. It can lose all of its money when an unlikely
-        range wins, but never more. Fair Guess supplies the pools of its own markets.
-      </p>
+      <>
+        <p>
+          A liquidity pool sells every share and pays the winners. It can lose all of its money when an
+          unlikely range wins, but never more. Whoever creates a market supplies its pool and carries this
+          risk: Fair Guess for its own markets, and the creator for a Community market.
+        </p>
+        <p>
+          A market cannot be changed or cancelled, and its pool cannot be taken out before the result.{" "}
+          <Link href="/docs/create-a-market#example">Create a market</Link> shows what a pool can win and
+          lose.
+        </p>
+      </>
     ),
   },
   {
@@ -45,8 +53,9 @@ const PARTS = [
     content: (
       <p>
         Price markets rely on Reflector. Event markets rely on Polymarket and on the Fair Guess server copying
-        the result correctly. Fair Guess also supplies the pools of these markets, so it could gain from a
-        wrong result. Every event market links to the original question for comparison.{" "}
+        the result correctly. Fair Guess also supplies the pools of event markets, so it could gain from a
+        wrong result. Every event market links to the original question for comparison. The creator of a
+        Community market cannot influence its result, which the contract reads from Reflector.{" "}
         <Link href="/docs/results">Results and refunds</Link> describes both sources and when a market is
         refunded.
       </p>

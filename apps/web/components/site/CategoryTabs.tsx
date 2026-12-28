@@ -11,6 +11,7 @@ const TABS: HeaderTab[] = [
   { href: "/markets?kind=crypto", text: "Crypto" },
   { href: "/markets?kind=events", text: "Events" },
   { href: "/protect", text: "Bill protection" },
+  { href: "/create", text: "Create a market" },
 ];
 const LABEL = "Categories";
 

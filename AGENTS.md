@@ -16,7 +16,7 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 
 - **`settle`, `settle_many`, `claim` and `withdraw_pool` ask nobody for permission** (`contracts/market/src/lib.rs`). Whoever calls them cannot choose the result or who gets the money: the result comes from Reflector, and payments go to the saved trader or creator. This way everyone can be paid while my keeper is offline (claims 6 and 8).
 - **`void` asks for the resolver's permission only in event markets, and only for 7 days** (`lib.rs`). After that, anyone can refund an event market without a result. In a price market, `void` works out the result itself and refuses if there is one (claim 7).
-- **Anyone can open a price market** (`create_price_markets` in `lib.rs`). They supply its pool themselves, at least $100. The site lists the markets of my keeper first, and labels all others "Community" (`apps/web/lib/our-markets.ts`).
+- **Anyone can create a price market,** on the page `/create` or with a call of their own (`create_price_markets` in `lib.rs`, claim 17). They supply its pool themselves, at least $100, and get back what is left with the fees. They have no say in the result, which the contract reads from Reflector. A call of their own can set any ranges and first chances, so the first forecast of such a market may be far from the price. The site labels all price markets that my keeper did not open "Community" (`apps/web/lib/our-markets.ts`).
 - **`trade` collects more than the price** (`lib.rs`). The price changes every second, but a signature covers one exact amount. The contract collects the limit that the trader signed, and sends the rest back in the same call.
 - **`claim` saves the position after it has sent the money** (`lib.rs`). Soroban does not let a contract be called again while it is still running, and the token is Circle's testnet USDC, fixed when the contract was deployed. The payout is taken off the vault before the transfer. If the transfer fails, the position is saved as `Waiting` and can be claimed again.
 - **`settings` calls `unwrap()`** (`storage.rs`). The constructor always writes the settings, so they are never missing.
@@ -37,10 +37,11 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 
 ## <img src="assets/icons/question.svg" alt="" width="18" height="18"> Looks fake or made up
 
-- **Almost all markets have few trades or none.** My keeper opens them, and so far only my own test accounts have traded. The README and VERIFY.md say so.
+- **Almost all markets have few trades or none.** My keeper opens most of them, and so far only my own test accounts have traded. The README and VERIFY.md say so.
 - **`apps/web/lib/yes-no-question.ts` holds fixed prices.** They are Polymarket's prices of December 26, 2026, for the comparison on the landing page. They lie between the buying and the selling price, so they add up to about $0.99, while buying one share of every range cost $1.05. The trade in that drawing is an example.
 - **`apps/web/lib/example-market.ts` is not a real market.** It is the example of the guide, at 20 pesos per dollar. The kit works out its prices, payouts and limits with the same code as for real markets.
 - **Bill protection opens with 400,000 pesos and $500** (`apps/web/lib/bill-form.ts`). These two are an example that visitors replace. The cost beside them comes from the live peso market.
+- **The page `/create` starts with Bitcoin, one day and $500** (`FIRST_INPUT` in `apps/web/lib/create-form.ts`). These are first choices that visitors change. The price beside them is live, and the forecast is worked out from it.
 - **On the landing page, choosing a range and an amount sends nothing** (`PriceScene.tsx`). The page works out what the amount would buy in a live market. "Trade this range" opens that market, where the trade is real.
 - **The answers in `apps/web/lib/code-samples.ts` are examples.** Their chances are shortened, and the page that shows them says so.
 - **An event market opens with Polymarket's odds** (`apps/keeper/src/event-schedule.ts`). They are only its first chances. After that, only trades in this market move them.
@@ -61,6 +62,15 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 - **Trading stops long before the close** (`closed_time` in `trading.rs`). Nobody can trade in the last quarter of a market. In a price market, trading also stops before the prices that decide the result are formed.
 - **`apps/indexer/src/migrate.ts` deletes tables.** The database is a copy of the contract. Each step runs once, in order, and the indexer then reads the markets and positions again.
 - **The site asks for changes although it has a live stream** (`apps/web/lib/live-connection.ts`). It does so only while the stream says nothing, for example behind a proxy that holds it back. The keeper also asks Polymarket at fixed times, in case a live message is lost.
+- **`/create` refuses to create a market while the last price is older than 15 minutes** (`openingRate` in `apps/web/lib/create-form.ts`). The contract would refuse it too (`MAX_OPENING_PRICE_AGE` in `price_feed.rs`), because the first forecast stands around that price.
+- **`/create` asks for 10 minutes until the result, and the contract for 8** (`SHORTEST_CHOICE` in `create-form.ts`). The market gets shorter while the wallet waits for a signature, for up to 2 minutes.
+- **For currencies, the form has a day but no time** (`closeAfter` and `closeOnDay` in `create-form.ts`). Their feeds can repeat one price for hours, and a market whose last prices are all the same is refunded. Each currency therefore closes at an hour, in UTC, at which its feed usually moves (`closeHour` in `packages/kit/src/price-asset.ts`). The field shows the day in the visitor's own time zone.
+- **The price and the time stand still on `/create` after the click** (`sent` in `MarketCreator.tsx`). The page shows the market that the wallet was asked to sign, not a newer one.
+- **"View market" is busy for a few seconds after a market was created** (`CreatedPanel.tsx`). The page of the market reads the indexer, which knows the new market a few seconds after the network.
+- **Every change of a creator's markets reads the whole list again** (`apps/web/lib/stellar/use-created-markets.ts`). The live stream sends the market, but not how much came back from its pool. The header and the portfolio share this one read, because a pool is part of what the wallet is worth.
+- **An open pool counts with what was put in, and has no gain or loss yet** (`apps/web/lib/created-market.ts`). What will be left of it is known only after the traders are paid.
+- **`pool_return` can be `null` although the pool came back** (`apps/indexer/src/records.ts`). The amount is only in an event, which the RPC server keeps for some days. If the indexer missed it, the vault of 0 still shows that the pool was returned, and the portfolio says "Returned" without an amount.
+- **"Pay traders" pays one trader for each click** (`apps/web/lib/stellar/use-pay-next.ts`). `claim` takes one position, and a Soroban transaction holds one call. The button is only for the time when no keeper runs. The hook remembers whom it has just paid, because an RPC computer that is a little behind still shows that position as open.
 - **The terminal can say "Failed to restore Stellar MetaMask session".** The MetaMask package of Stellar Wallets Kit writes this when the list of wallets opens in a browser without MetaMask. It has no setting to turn it off. All other wallets work.
 - **A lint rule is switched off in `OutcomeList.tsx`.** The list scrolls to the likeliest range once, when it appears. With the rule, every trade would move the list under the pointer.
 
@@ -69,6 +79,7 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 - **The price formula exists in Rust and in TypeScript** (`contracts/market/src/pool.rs`, `packages/kit/src/pool.ts`). The contract decides the price. The site needs its own estimate to answer at once while someone drags a range. Tests in both languages read the same file of trades (claim 12).
 - **`Forecast` is defined again in `contracts/forecast-reader`.** That contract is an example of what another developer would write, who knows only the interface of the market contract.
 - **The errors of the contract are listed again in `packages/kit/src/contract-error.ts`.** The network returns only their numbers, and this file gives them names.
+- **The limits of a price market are listed again in `packages/kit/src/price-market.ts`.** The form needs them to explain a problem before anything is signed. The contract checks each of them again.
 - **The keeper repeats some waiting times of the contract** (`price-markets.ts`, `event-markets.ts`). It needs them to know when a call will be accepted. The contract checks the time again and refuses a call that comes too early.
 - **The same contract address is in three settings files.** On a developer's computer, the site reads one file, the indexer and the keeper read another, and `server/public.env` is for the server.
 - **`/api/changes` gives the same markets as `/api/stream`.** It is the second way for visitors whose stream does not work.
@@ -80,5 +91,5 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 - **That I post the true result of an event.** The code of the keeper shows how it reads Polymarket, but not which program I really run. You can compare a settled market with its question on Polymarket.
 - **That Fair Guess is the first of its kind on Stellar.** I know of no other, but code cannot prove it.
 - **That people want it.** I built it alone, and nobody else has used it yet.
-- **Why I chose the spreads, pool sizes and closing hours in `apps/keeper/src/price-schedule.ts`.** I took the spreads and hours from past prices, which are not in this repository. The 1% fee and the last quarter without trading are my choices too.
+- **Why I chose the spreads, pool sizes and closing hours in `apps/keeper/src/price-schedule.ts` and `packages/kit/src/price-asset.ts`.** I took the spreads and hours from past prices, which are not in this repository. The 1% fee and the last quarter without trading are my choices too.
 - **Services of others.** Reflector's testnet feeds, Polymarket's public API, Friendbot and Stellar's public RPC server can change or stop. Stellar also resets its testnet from time to time, and the contract, the markets and the transactions behind the links are then gone.

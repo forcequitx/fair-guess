@@ -1,5 +1,13 @@
 import type { Market } from "@fair-guess/kit/market";
 import type { PriceMarketTerms } from "@fair-guess/kit/operation";
+import {
+  closeOf,
+  type Coin,
+  COINS,
+  CURRENCIES,
+  type Currency,
+  workdayClose,
+} from "@fair-guess/kit/price-asset";
 import { openingAround } from "@fair-guess/kit/ranges";
 import { type Timeframe, timeframeOf } from "@fair-guess/kit/timeframe";
 import { toUnits } from "@fair-guess/kit/units";
@@ -33,33 +41,17 @@ const ROUNDS: readonly { timeframe: Timeframe; period: number; closed: number; s
 /** A round is left out when more than this part of its trading time has passed. */
 const LATEST_PART = 0.2;
 
-const COINS = [
-  { asset: "BTC", daySpread: 3.1, weekSpread: 7 },
-  { asset: "ETH", daySpread: 3.5, weekSpread: 8.8 },
-  { asset: "SOL", daySpread: 3.7, weekSpread: 9.5 },
-  { asset: "XRP", daySpread: 3.9, weekSpread: 10 },
-  { asset: "XLM", daySpread: 4, weekSpread: 9.7 },
-] as const;
+const DAY_SPREADS: Record<Coin["asset"], number> = { BTC: 3.1, ETH: 3.5, SOL: 3.7, XRP: 3.9, XLM: 4 };
 /** In hours of the day, UTC. */
 const COIN_CLOSE = 17;
 /** A daily market lasts from 20 to 44 hours. */
 const LEAST_DAY = 20 * HOUR;
 
-/** `close` is the hour, UTC, at which the feed of the currency moved on every workday of a measured week.
-    At other times it can stand still, and then the market is refunded. */
-const CURRENCIES = [
-  { asset: "EUR", inverted: false, close: 16, weekSpread: 0.9, monthSpread: null },
-  { asset: "GBP", inverted: false, close: 11.5, weekSpread: 0.9, monthSpread: null },
-  { asset: "CAD", inverted: true, close: 13, weekSpread: 0.9, monthSpread: null },
-  { asset: "MXN", inverted: true, close: 12.5, weekSpread: 1.7, monthSpread: 3.5 },
-  { asset: "BRL", inverted: true, close: 17.5, weekSpread: 2.2, monthSpread: 4.5 },
-] as const;
-/** Currencies do not trade on these days, given as month and day. */
-const HOLIDAYS = ["12-25", "01-01"];
+/** The currencies with a market of a month as well. */
+const MONTH_SPREADS: Partial<Record<Currency["asset"], number>> = { MXN: 3.5, BRL: 4.5 };
 
 const KINDS: readonly Kind[] = [
-  ...COINS.flatMap(({ asset, daySpread, weekSpread }): Kind[] => {
-    const coin = { feed: "crypto", asset, inverted: false } as const;
+  ...COINS.flatMap(({ weekSpread, ...coin }): Kind[] => {
     return [
       ...ROUNDS.map(({ timeframe, spread, period, closed }) => ({
         ...coin,
@@ -71,7 +63,7 @@ const KINDS: readonly Kind[] = [
       {
         ...coin,
         timeframe: "1d",
-        spread: daySpread,
+        spread: DAY_SPREADS[coin.asset],
         backing: 2_000,
         closesAt: (now) => closeOf(now + LEAST_DAY + DAY - COIN_CLOSE * HOUR, COIN_CLOSE),
       },
@@ -84,17 +76,17 @@ const KINDS: readonly Kind[] = [
       },
     ];
   }),
-  ...CURRENCIES.flatMap(({ asset, inverted, close, weekSpread, monthSpread }): Kind[] => {
-    const currency = { feed: "currencies", asset, inverted } as const;
+  ...CURRENCIES.flatMap(({ weekSpread, closeHour, ...currency }): Kind[] => {
     const week: Kind = {
       ...currency,
       timeframe: "1w",
       spread: weekSpread,
       backing: 2_000,
-      closesAt: (now) => workdayClose(now + 7 * DAY, close),
+      closesAt: (now) => workdayClose(now + 7 * DAY, closeHour),
     };
-    if (monthSpread === null) return [week];
-    const closesAt = (now: number) => workdayClose(now + 30 * DAY, close);
+    const monthSpread = MONTH_SPREADS[currency.asset];
+    if (monthSpread === undefined) return [week];
+    const closesAt = (now: number) => workdayClose(now + 30 * DAY, closeHour);
     return [week, { ...currency, timeframe: "1mo", spread: monthSpread, backing: 5_000, closesAt }];
   }),
 ];
@@ -143,18 +135,4 @@ export function priceMarketTerms({ kind, closesAt }: DueKind, rate: number): Pri
 export function roundClose(now: number, period: number, closed: number): number | null {
   const close = (Math.floor((now + OVERLAP + closed) / period) + 1) * period;
   return close - closed - now >= period * (1 - LATEST_PART) ? close : null;
-}
-
-/** The given hour, UTC, on the day of `time`. */
-function closeOf(time: number, hour: number): number {
-  return Math.floor(time / DAY) * DAY + hour * HOUR;
-}
-
-/** A weekend or a holiday moves back to the workday before. */
-export function workdayClose(time: number, hour: number): number {
-  const close = closeOf(time, hour);
-  const date = new Date(close * 1000);
-  const isWeekend = date.getUTCDay() === 0 || date.getUTCDay() === 6;
-  const isHoliday = HOLIDAYS.includes(date.toISOString().slice(5, 10));
-  return isWeekend || isHoliday ? workdayClose(close - DAY, hour) : close;
 }

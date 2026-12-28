@@ -15,7 +15,11 @@ const FEES = [
   },
   { name: "Payout", amount: "None", text: "The contract pays the full amount." },
   { name: "Refund", amount: "None", text: "Everyone gets back what they paid, trading fees included." },
-  { name: "Network", amount: "Small", text: "Stellar charges a fee in test XLM for every transaction." },
+  {
+    name: "Network",
+    amount: "Small",
+    text: "Stellar charges a fee in test XLM for every transaction. It is higher for a new market with a result more than a month away.",
+  },
 ];
 
 const LIMITS = [
@@ -51,8 +55,10 @@ const PARTS = [
           </tbody>
         </table>
         <p>
-          The trading fee goes to the account that supplied the liquidity pool of the market. The app takes
-          purchases from $1.
+          The trading fee stays in the liquidity pool and goes to the creator of the market with the rest of
+          the pool, once every trader is paid. For the markets of Fair Guess, that is Fair Guess itself.{" "}
+          <Link href="/docs/create-a-market#limits">Create a market</Link> gives the network fee of a new
+          market.
         </p>
       </>
     ),
@@ -78,6 +84,10 @@ const PARTS = [
             ))}
           </tbody>
         </table>
+        <p>
+          The site is a little stricter in two places. It takes purchases from $1, and it creates markets with
+          a result at least 10 minutes away, because a signature takes time.
+        </p>
         <p>
           Trading in a price market also ends at least 5 minutes before the close. A purchase cannot push any
           other range below a chance of one in a million, so a small pool may refuse a very large trade.{" "}

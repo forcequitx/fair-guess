@@ -92,6 +92,46 @@ const sent = await send(chain, {
 if (sent.ok) console.log(sent.value.hash);
 else console.error(sent.error.kind);`;
 
+export const KIT_CREATE = `import { readLatestRate } from "@fair-guess/kit/feed";
+import { createPriceMarkets } from "@fair-guess/kit/operation";
+import { COINS, usualSpread } from "@fair-guess/kit/price-asset";
+import { PRICE_INTERVAL } from "@fair-guess/kit/price-market";
+import { openingAround } from "@fair-guess/kit/ranges";
+import { send } from "@fair-guess/kit/send";
+import { toUnits } from "@fair-guess/kit/units";
+import { chain, CONTRACT_ID } from "./chain.ts";
+
+const day = 24 * 60 * 60;
+const now = Math.floor(Date.now() / 1000);
+const [bitcoin] = COINS;
+const latest = await readLatestRate(chain, bitcoin);
+if (!latest) throw new Error("Reflector has no price");
+
+const { feed, asset, inverted } = bitcoin;
+const spread = (latest.rate * usualSpread(bitcoin, day)) / 100;
+
+// The app supplies the connected wallet and its address
+
+const sent = await send(chain, {
+  source: address,
+  operations: [
+    createPriceMarkets(CONTRACT_ID, address, [
+      {
+        feed,
+        asset,
+        inverted,
+        ...openingAround(latest.rate, spread),
+        backing: toUnits(500),
+        closesAt: Math.ceil((now + day) / PRICE_INTERVAL) * PRICE_INTERVAL,
+      },
+    ]),
+  ],
+  sign: (transaction) => wallet.sign(transaction),
+});
+
+if (sent.ok) console.log(sent.value.value); // the numbers of the new markets, here one
+else console.error(sent.error.kind);`;
+
 export const KIT_BILL = `import { planBill } from "@fair-guess/kit/bill";
 import { readMarkets } from "@fair-guess/kit/read";
 import { situationOf } from "@fair-guess/kit/trade";
@@ -141,6 +181,33 @@ export const API_ANSWER = `{
     "closing_rate": 0
   },
   "rates": [{ "feed": "currencies", "asset": "MXN", "price": 0.0502200734808, "time": 1798440300 }]
+}`;
+
+const EXAMPLE_CREATOR = "GB63GJN53B3BBSE6YQWFGSPHROIRF5MZSUQPF3HXDOMXKRJZTGUJI4GL";
+
+export const API_CREATED_REQUEST = `curl "${API_URL}/creators/${EXAMPLE_CREATOR}/markets?limit=1"`;
+
+export const API_CREATED = `{
+  "change": 1284,
+  "next": null,
+  "markets": [
+    {
+      "market": {
+        "id": 427,
+        "creator": "${EXAMPLE_CREATOR}",
+        "backing": "2000000000",
+        "vault": "0",
+        "traders": 2,
+        "unpaid_positions": 0,
+        "status": "settled",
+        "...": "..."
+      },
+      "pool_return": {
+        "amount": "2274708636",
+        "hash": "86d8b73d68b5bd81abbace8c43caa3c45dbd8255103b44a14764ecd88faa6c3b"
+      }
+    }
+  ]
 }`;
 
 export const API_STREAM = `const { change, markets } = await fetch("${API_URL}/markets").then((answer) => answer.json());

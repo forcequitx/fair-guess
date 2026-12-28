@@ -21,7 +21,7 @@ const PARTS = [
         <DocsTable
           head={["Event", "Published when", "Contents"]}
           rows={[
-            [code("market_opened"), "A market opens", "The whole market and its source"],
+            [code("market_opened"), "A market is created", "The whole market and its source"],
             [
               code("traded"),
               "Shares are bought or sold",
@@ -37,8 +37,8 @@ const PARTS = [
             ],
             [
               code("pool_withdrawn"),
-              "The pool is returned",
-              "The account that opened the market, and the amount",
+              "The pool is returned. In a market without traders, this is part of the settlement or the refund.",
+              "The account that created the market, and the amount",
             ],
           ]}
         />
@@ -65,7 +65,7 @@ const PARTS = [
       },
       {
         id: "opening-errors",
-        title: "Opening a market",
+        title: "Creating a market",
         content: (
           <DocsTable
             head={["Number", "Name", "Reason"]}
@@ -77,9 +77,9 @@ const PARTS = [
                 code("DurationOutOfRange"),
                 "The market is shorter than 8 minutes or longer than 90 days",
               ],
-              ["13", code("CloseNotOnPriceTime"), "The feed has no price at the closing time"],
+              ["13", code("CloseNotOnPriceTime"), "The closing time is not a full five minutes"],
               ["14", code("QuestionInvalid"), "The question of an event is not valid"],
-              ["15", code("OpeningPriceUnavailable"), "The feed has no current price"],
+              ["15", code("OpeningPriceUnavailable"), "The feed has no price from the last 15 minutes"],
               ["16", code("EdgesInvalid"), "The first edge or the width of the ranges is not above 0"],
             ]}
           />

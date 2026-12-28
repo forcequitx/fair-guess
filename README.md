@@ -31,16 +31,17 @@ The idea comes from Paradigm's article [Distribution Markets](https://www.paradi
 - **Sell before the end.** Until trading stops, the pool buys your shares back at the current price.
 - **Know your risk.** You can never lose more than you paid.
 - **Limit the cost of a bill.** If your company owes pesos or reais, enter the bill and a budget. One trade limits what the bill can cost you in dollars.
+- **Create your own market.** Choose a coin or a currency, when the result comes, and a pool from $100. You receive the 1% fee of every trade. Your pool pays the winners, so you can also lose it.
 - **Use the forecast in your own contract.** Any contract on Stellar can read the chance of every range with one call.
 
-There are markets on crypto prices, on exchange rates, and on events such as the weather, economic data and social media. For prices, the contract itself reads the result from Reflector. For events, my keeper copies the result from Polymarket. The keeper is a program that also opens the markets and pays the winners.
+There are markets on crypto prices, on exchange rates, and on events such as the weather, economic data and social media. For prices, the contract itself reads the result from Reflector. For events, my keeper copies the result from Polymarket. The keeper is a program that also opens most of the markets, settles them and pays the winners.
 
 Fair Guess runs on **Stellar testnet with test money only**. It has not been audited, and it is not insurance or financial advice.
 
 <!-- prettier-ignore -->
 | All markets | One market |
 | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/markets-dark.webp"><img src="assets/screenshots/markets-light.webp" width="400" alt="The list of markets: at the top the Mexican peso on January 25 as columns, with a chosen range that has a chance of 51%, and below it cards for the weather, social media, the pound and the value of Apple"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/market-dark.webp"><img src="assets/screenshots/market-light.webp" width="400" alt="The market for the Mexican peso on January 25, with the range from 18.75 to 20.00 chosen in the columns and the form to buy it beside them"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/markets-dark.webp"><img src="assets/screenshots/markets-light.webp" width="400" alt="The list of markets: at the top the Mexican peso on January 25 as columns, with a chosen range that has a chance of 51%, and below it cards for the pound, the value of Apple, the price of renting AI chips and social media"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/market-dark.webp"><img src="assets/screenshots/market-light.webp" width="400" alt="The market for the Mexican peso on January 25, with the range from 18.75 to 20.00 chosen in the columns and the form to buy it beside them"></picture> |
 | Every card shows the whole forecast of its market. | Drag over the chart to choose a range, then buy it. |
 
 ## <img src="assets/icons/target.svg" alt="" width="18" height="18"> Why I built Fair Guess
@@ -77,7 +78,7 @@ I built Fair Guess alone for Stellar Hacks: Full Orbit. This is how it answers w
 | **Innovation:** is it new for Stellar?                               | It is a distribution market, and I know of no other on Stellar. One pool prices the whole forecast, other contracts can read it, and one trade can protect a bill.                                                                                   | [How it works](#-how-it-works) and [`pool.rs`](contracts/market/src/pool.rs)               |
 | **Market fit:** who is it for, and would they use it?                | Forecasters, and companies with bills in pesos or reais. This is my own reasoning. Fair Guess has no users yet.                                                                                                                                      | [Why I built Fair Guess](#-why-i-built-fair-guess)                                         |
 | **Code quality:** would another developer trust it and build on it?  | One contract holds the money and enforces the rules. The kit gives other developers the same prices and calls that the site uses. The tests play 240 random markets, and GitHub is set up to run this README's commands on Linux, Windows and macOS. | [Verify each claim](VERIFY.md#-verify-each-claim) and [`ci.yml`](.github/workflows/ci.yml) |
-| **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 29 transactions.                                                                                                                                                                              | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
+| **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 34 transactions.                                                                                                                                                                              | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
 
 ## <img src="assets/icons/trophy.svg" alt="" width="18" height="18"> How to run
 
@@ -94,12 +95,13 @@ npm start
 3. Open a market, drag over the chart to choose a range, enter an amount and buy.
 4. Sell part of it again on the same page, or find it under **Portfolio**.
 5. Open **Bill protection** and enter a bill in pesos to see the most it can cost.
+6. Open **Create a market** and choose a coin, **15 min** and a pool of **$100**. Select **Create market**, and **View market** opens it a few seconds later. Leave `npm start` running, and the market gets its result about 5 minutes after it closes. **Portfolio** lists it under **Markets**, with what came back from your pool.
 
 You can also connect a Stellar wallet that you already have, such as Albedo, xBull, LOBSTR or Varial. The product guide is at <http://localhost:3000/docs>.
 
 `npm start` runs three programs on your computer: the site, the indexer and the keeper. All of them use my contract on testnet, so you see the real markets.
 
-Without my two keys, the keeper works with a throwaway account. It settles price markets and pays everyone 5 minutes after a market closes, which the contract lets any account do. It does not open markets. While my own keeper is off, no new short markets open, but the longer ones stay open for trading.
+Without my two keys, the keeper works with a throwaway account. It settles price markets and pays everyone 5 minutes after a market closes, which the contract lets any account do. It does not open markets. While my own keeper is off, the only new markets are the ones that you or others create, but my longer ones stay open for trading.
 
 **If port 3000 or 3001 is taken,** choose other ones for the site and the indexer:
 
@@ -144,7 +146,7 @@ Start with these:
 
 ```mermaid
 flowchart LR
-    U[Browser] -->|quotes and signed trades| C[Market contract]
+    U[Browser] -->|quotes, signed trades, new markets| C[Market contract]
     I[Indexer] -->|every change, live| U
     K[Keeper] -->|opens, settles, pays| C
     P[Polymarket] -->|odds, and results live| K
@@ -154,19 +156,19 @@ flowchart LR
     A[Another contract] -->|reads the forecast| C
 ```
 
-1. **A market opens** with a pool of money. The possible results are split into 2 to 64 ranges, and each range starts with a chance.
+1. **A market opens** with a pool of money. My keeper creates markets by itself, and anyone can create one on a price. The creator supplies the pool. The possible results are split into 2 to 64 ranges, and each range starts with a chance.
 2. **You buy shares of a range.** A share costs about as much as the chance of its range, and pays $1 if the result lands inside. Your purchase makes this range more expensive and all others cheaper.
 3. **You can sell early** to the same pool, at the current price.
 4. **Trading stops before the end,** so nobody can trade when the answer is almost known. It stops for the last quarter of the market, and at least 5 minutes before a price market closes.
 5. **The market settles.** For a price, the contract reads the result from Reflector. For an event, the keeper posts the range that won on Polymarket.
-6. **Everyone is paid.** The keeper sends the payments. If it is offline, anyone can send them.
+6. **Everyone is paid.** The traders come first. Then the rest of the pool goes back to the creator of the market, with the fees. The keeper sends the payments. If it is offline, anyone can send them.
 
-Sometimes there is no fair result, for example because the price feed stood still. Then everyone gets back what they paid, including fees.
+Sometimes there is no fair result, for example because the price feed stood still. Then every trader gets back what they paid, including fees, and the creator gets back the whole pool.
 
 <!-- prettier-ignore -->
 | Bill protection | A question from Polymarket |
 | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/protect-dark.webp"><img src="assets/screenshots/protect-light.webp" width="400" alt="Bill protection: a bill of 400,000 pesos costs at most $21,386 with a budget of $500, and could cost $22,535 without it"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/event-dark.webp"><img src="assets/screenshots/event-light.webp" width="400" alt="The market for the highest temperature in Paris on December 28, where 13 degrees has a chance of 52%"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/protect-dark.webp"><img src="assets/screenshots/protect-light.webp" width="400" alt="Bill protection: a bill of 400,000 pesos costs at most $21,395 with a budget of $500, and could cost $22,535 without it"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/event-dark.webp"><img src="assets/screenshots/event-light.webp" width="400" alt="The market for the unemployment rate of the United States in December, where 4.0% to 4.1% has a chance of 70%"></picture> |
 | A company limits what a bill in pesos can cost. The limit is higher than in Ana's example, because this is a live market with a different forecast. | Many yes/no markets become one market. |
 
 ### One trade
@@ -190,6 +192,7 @@ sequenceDiagram
 - **A trade takes slightly more than the price for a moment.** The price changes a little every second, but a signature covers one exact amount. The contract collects the limit you signed and returns the rest in the same transaction.
 - **The profit from an early sale arrives later.** When you sell, you get your own money back at once. Any profit is paid with the result, because the market must still be able to refund everyone.
 - **The same trade moves the price more near the end.** The pool gets smaller over time, which protects its money when the answer is almost known.
+- **The pool of your own market comes back last.** The contract returns it after every trader is paid. Until then, the portfolio shows a dash instead of a gain or loss, because nobody knows it yet.
 - **Reflector quotes the peso the other way around.** It gives dollars per peso, and the contract turns this into pesos per dollar.
 - **A range includes its lower end.** Exactly 20.00 belongs to "20.00 – 20.25".
 - **The keeper can be faster than the demo.** Both try to settle and pay the demo's market. If the keeper is first, the demo says so and continues.
@@ -218,8 +221,11 @@ sequenceDiagram
 | Currencies | The rate of the Mexican peso, the Brazilian real, the euro, the pound and the Canadian dollar            | 1 week; the peso and the real also 1 month  | Reflector, read by the contract |
 | Events     | Polymarket's questions on weather, economy, social media, films, AI chips, companies and rocket launches | 2 days to 11 weeks                          | Polymarket, copied by my keeper |
 
+These are the markets that my keeper opens.
+
+- **You can create price markets too,** on the same ten coins and currencies, with a result between 10 minutes and 90 days away. They get their result from Reflector like mine, and the site labels them "Community".
 - **One wrong price cannot decide a longer market.** Reflector publishes a price every 5 minutes. Markets under 30 minutes use the price at the close. Markets under a day use the median of 3 prices, which is the one in the middle, and longer markets use the median of 12.
-- **Price markets get their result about 40 seconds after the close,** because Reflector can need up to 30 seconds to publish the price.
+- **Price markets get their result about 40 seconds after the close,** because Reflector needs 24 to 45 seconds to publish the price.
 - **Trading in short crypto markets stops 5 minutes before the result,** because Reflector's price is roughly the average of the last 5 minutes.
 - **Event markets start with Polymarket's ranges and odds.** The keeper receives the result over a live connection. It also asks regularly, in case a message gets lost.
 - **Price markets follow each other.** While my keeper runs, the next one opens before trading stops in the current one.
@@ -289,12 +295,12 @@ The site, the indexer and the keeper can all run on one Linux server. Caddy hand
 | Event questions and results   | Yes. My keeper copies them from Polymarket's public data                  |
 | Money                         | No. It is test money without value                                        |
 | Traders                       | Not yet. So far, only my own test accounts have traded                    |
-| Pools                         | I supply them, with test money                                            |
+| Pools                         | Yes, in test money. I supply the pools of the markets that I open         |
 
 **Limits you should know:**
 
 1. Bill protection works down to the rate shown on the page, 17.75 pesos per dollar in the example. Below that rate, the bill can cost more.
-2. The pool can lose all of its money to traders who guess better than the market, but never more than that.
+2. The pool can lose all of its money to traders who guess better than the market, but never more than that. If you create a market, this is your money.
 3. For event markets, you have to trust me. My keeper posts the result, and I also supply the pool. The contract accepts only one of the ranges saved at the opening, only once, and only after the close.
 4. All prices come from one source, Reflector.
 5. Nobody can change the contract, not even me. This also means that I cannot fix a mistake in it.

@@ -25,8 +25,26 @@ const PARTS = [
     content: (
       <p>
         A trade costs 1% of the price of the shares, when buying and when selling, in test USDC. The fee goes
-        to the account that supplied the liquidity pool of the market. No real money is charged.
+        to the account that created the market. No real money is charged.
       </p>
+    ),
+  },
+  {
+    id: "creating",
+    title: "Creating a market",
+    content: (
+      <>
+        <p>
+          Anyone can create a market on a price. The account that creates it puts in the liquidity pool, which
+          pays the traders who win. The creator can lose the whole pool, but never more. What is left comes
+          back with the fees once every trader is paid. If the market is refunded, the whole pool comes back
+          without fees.
+        </p>
+        <p>
+          A market cannot be changed or cancelled after it was created. The site labels it “Community”,
+          because Fair Guess did not create it and does not supply its pool.
+        </p>
+      </>
     ),
   },
   {
@@ -36,8 +54,8 @@ const PARTS = [
       <>
         <p>
           In a price market, the contract reads the result from Reflector. In an event market, the Fair Guess
-          server copies the result from Polymarket. Fair Guess also supplies the liquidity pools of these
-          markets, so event markets rely on Fair Guess copying the result correctly.
+          server copies the result from Polymarket. Fair Guess also supplies the liquidity pools of event
+          markets, so these rely on Fair Guess copying the result correctly.
         </p>
         <p>
           A result cannot be changed once it is in the contract. Without a valid result, everyone gets back
@@ -81,5 +99,5 @@ const PARTS = [
 ];
 
 export default function TermsPage() {
-  return <Article title="Terms" lead="Last updated on December 26, 2026." parts={PARTS} />;
+  return <Article title="Terms" lead="Last updated on December 28, 2026." parts={PARTS} />;
 }

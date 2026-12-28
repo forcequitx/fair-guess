@@ -88,9 +88,9 @@ const PARTS = [
     title: "The payment date",
     content: (
       <p>
-        The page uses the last market that closes on or before the payment date. If it closes earlier, changes
-        of the rate after that are not covered. Protection is available for bills in Mexican pesos and
-        Brazilian reais.
+        Among the markets that Fair Guess created itself, the page uses the last one that closes on or before
+        the payment date. If it closes earlier, changes of the rate after that are not covered. Protection is
+        available for bills in Mexican pesos and Brazilian reais.
       </p>
     ),
   },

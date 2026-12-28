@@ -1,12 +1,12 @@
 import type { Operation } from "@fair-guess/kit/operation";
-import { send, type SendProblem, type SendStage } from "@fair-guess/kit/send";
+import { send, type SendProblem, type SendStage, type Sent } from "@fair-guess/kit/send";
 
 import { announceChange } from "@/lib/stellar/changes";
 import { chain } from "@/lib/stellar/chain";
 import { currentAddress, readySigner, type Signer, type SignerProblem } from "@/lib/stellar/wallet";
 
 export type SendOutcome =
-  { kind: "done"; hash: string } | { kind: "problem"; problem: SendProblem | { kind: SignerProblem } };
+  ({ kind: "done" } & Sent) | { kind: "problem"; problem: SendProblem | { kind: SignerProblem } };
 
 /** The last transaction of each account in this tab. */
 const lastSent = new Map<string, Promise<unknown>>();
@@ -44,7 +44,7 @@ async function sendWith(
   const sent = await send(chain, { source: address, operations, sign, onStage });
   /** After a failed transaction the numbers on the page may be old as well. */
   announceChange();
-  if (sent.ok) return { kind: "done", hash: sent.value.hash };
+  if (sent.ok) return { kind: "done", ...sent.value };
   const cause = problem();
   return { kind: "problem", problem: cause ? { kind: cause } : sent.error };
 }

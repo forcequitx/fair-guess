@@ -1,0 +1,16 @@
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  /** Keeps the buttons above the fixed bar at the bottom of a phone. */
+  scroll-margin-bottom: 80px;
+}
+
+/** It only takes the focus from the form. Nothing happens on a key press here. */
+.panel:focus-visible {
+  outline: none;
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+}

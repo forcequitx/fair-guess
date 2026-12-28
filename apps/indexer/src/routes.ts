@@ -7,7 +7,14 @@ import { TIMEFRAMES } from "@fair-guess/kit/timeframe";
 import { changesSince } from "./changes.ts";
 import { allTrades, marketHistory, traderHistory } from "./history.ts";
 import { latestChange, readProgress } from "./progress.ts";
-import { findMarket, finishedMarkets, latestRates, traderPositions, unfinishedMarkets } from "./records.ts";
+import {
+  creatorMarkets,
+  findMarket,
+  finishedMarkets,
+  latestRates,
+  traderPositions,
+  unfinishedMarkets,
+} from "./records.ts";
 
 /** What each address of the API answers. */
 
@@ -30,7 +37,8 @@ const eventPage = v.object({
   before: v.optional(v.pipe(v.string(), v.regex(/^\d{1,20}-\d{1,10}$/))),
   limit: limitUpTo(MOST_EVENTS),
 });
-const positionPage = v.object({ before: v.optional(wholeNumber), limit: limitUpTo(MOST_RECORDS) });
+/** `before` is the number of the last market of the page before. */
+const marketPage = v.object({ before: v.optional(wholeNumber), limit: limitUpTo(MOST_RECORDS) });
 const resultPage = v.object({
   kind: v.optional(v.picklist(MARKET_KINDS)),
   timeframe: v.optional(v.picklist(TIMEFRAMES)),
@@ -48,7 +56,8 @@ const resultPage = v.object({
   limit: limitUpTo(MOST_RECORDS),
 });
 
-const isTrader = (text: string) => StrKey.isValidEd25519PublicKey(text) || StrKey.isValidContract(text);
+/** Contracts can trade and create markets too. */
+const isAccount = (text: string) => StrKey.isValidEd25519PublicKey(text) || StrKey.isValidContract(text);
 const nowInSeconds = () => Math.floor(Date.now() / 1000);
 const json = (value: unknown): Answer => ({ json: JSON.stringify(value) });
 const listOf = (records: readonly string[]) => `[${records.join(",")}]`;
@@ -111,8 +120,8 @@ const ROUTES: readonly { path: RegExp; answer: (part: string, parameters: Parame
   {
     path: /^\/api\/traders\/([A-Z2-7]{56})\/positions$/,
     answer: (trader, parameters) =>
-      answerPage(positionPage, parameters, (page) => {
-        if (!isTrader(trader)) return NO_ACCOUNT;
+      answerPage(marketPage, parameters, (page) => {
+        if (!isAccount(trader)) return NO_ACCOUNT;
         const { positions, next } = traderPositions(trader, page);
         const facts = `"change":${latestChange()},"next":${JSON.stringify(next)}`;
         return { json: `{${facts},"positions":${listOf(positions)}}` };
@@ -122,8 +131,18 @@ const ROUTES: readonly { path: RegExp; answer: (part: string, parameters: Parame
     path: /^\/api\/traders\/([A-Z2-7]{56})\/events$/,
     answer: (trader, parameters) =>
       answerPage(eventPage, parameters, (page) =>
-        isTrader(trader) ? { json: traderHistory(trader, page) } : NO_ACCOUNT,
+        isAccount(trader) ? { json: traderHistory(trader, page) } : NO_ACCOUNT,
       ),
+  },
+  {
+    path: /^\/api\/creators\/([A-Z2-7]{56})\/markets$/,
+    answer: (creator, parameters) =>
+      answerPage(marketPage, parameters, (page) => {
+        if (!isAccount(creator)) return NO_ACCOUNT;
+        const { markets, next } = creatorMarkets(creator, page);
+        const facts = `"change":${latestChange()},"next":${JSON.stringify(next)}`;
+        return { json: `{${facts},"markets":${listOf(markets)}}` };
+      }),
   },
   {
     path: /^\/api\/trades$/,

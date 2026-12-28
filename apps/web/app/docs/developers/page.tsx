@@ -45,7 +45,11 @@ const PARTS = [
       <DocsTable
         head={["Tool", "Good for", "Data"]}
         rows={[
-          ["TypeScript kit", "Apps, bots and scripts that read or trade", "Live, from the contract"],
+          [
+            "TypeScript kit",
+            "Apps, bots and scripts that read, trade or create markets",
+            "Live, from the contract",
+          ],
           ["Data API", "Websites, charts and lists, in any language", "A few seconds behind"],
           ["Contract calls", "Other contracts, and any other language", "Live"],
         ]}
@@ -124,7 +128,7 @@ export default function DevelopersPage() {
   return (
     <DocsPage
       path={PATH}
-      lead="All market data of Fair Guess is public. Reading it needs no key, and anyone can trade through the contract."
+      lead="All market data of Fair Guess is public. Reading it needs no key, and anyone can trade and create price markets through the contract."
       parts={PARTS}
     />
   );

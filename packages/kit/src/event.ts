@@ -29,6 +29,7 @@ const tradedValue = v.object({
   cost: v.bigint(),
 });
 const claimedValue = v.object({ amount: v.bigint(), delivered: v.boolean() });
+const poolWithdrawnValue = v.object({ amount: v.bigint() });
 const openedValue = v.object({
   market: v.object({
     chances: v.array(v.pipe(v.bigint(), v.transform(Number))),
@@ -55,8 +56,12 @@ export type MarketEvent = {
   amount: bigint | null;
 };
 
+/** What the creator of a market got back from its pool. This happens once for each market. */
+export type PoolReturn = Pick<MarketEvent, "marketId" | "time" | "hash"> & { amount: bigint };
+
 export type Changes = {
   events: MarketEvent[];
+  poolReturns: PoolReturn[];
   /** The markets and positions whose records are no longer what they were. */
   markets: Set<number>;
   positions: { marketId: number; trader: string }[];
@@ -84,6 +89,7 @@ export async function readChanges(
   const { cursor, latestLedger } = page;
   const changes: Changes = {
     events: [],
+    poolReturns: [],
     markets: new Set(),
     positions: [],
     rates: [],
@@ -111,21 +117,19 @@ function addMarketEvent(event: Api.EventResponse, changes: Changes): void {
   const trader = typeof third === "string" ? third : null;
   changes.markets.add(marketId);
   if (trader) changes.positions.push({ marketId, trader });
-  const line = describe(name, scValToNative(event.value));
-  if (!line) return;
-  changes.events.push({
-    id: event.id,
-    marketId,
-    time: Date.parse(event.ledgerClosedAt) / 1000,
-    hash: event.txHash,
-    trader,
-    ...line,
-  });
+  const value: unknown = scValToNative(event.value);
+  const place = { marketId, time: Date.parse(event.ledgerClosedAt) / 1000, hash: event.txHash };
+  if (name === "pool_withdrawn") {
+    changes.poolReturns.push({ ...place, amount: v.parse(poolWithdrawnValue, value).amount });
+    return;
+  }
+  const line = describe(name, value);
+  if (line) changes.events.push({ id: event.id, ...place, trader, ...line });
 }
 
 type Line = Pick<MarketEvent, "type" | "chances" | "orders" | "amount">;
 
-/** Events that belong in no history, such as a collected pool, give `null`. */
+/** Events that belong in no history give `null`. */
 function describe(name: string, value: unknown): Line | null {
   const nothing = { chances: null, orders: null, amount: null };
   switch (name) {

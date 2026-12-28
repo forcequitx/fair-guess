@@ -98,6 +98,16 @@ const STEPS = [
      trader TEXT NOT NULL,
      PRIMARY KEY (market_id, trader)
    ) STRICT, WITHOUT ROWID;`,
+  /** The network refuses a place this old, so reading starts again at the oldest event it still has. That
+      fills the new table with the returns of the last week. */
+  `CREATE INDEX market_by_creator ON market (json_extract(record, '$.creator'), id);
+   CREATE TABLE pool_return (
+     market_id INTEGER PRIMARY KEY,
+     amount INTEGER NOT NULL,
+     time INTEGER NOT NULL,
+     hash TEXT NOT NULL
+   ) STRICT;
+   UPDATE progress SET cursor = '0-0';`,
 ];
 
 const row = database.prepare("PRAGMA user_version").get();

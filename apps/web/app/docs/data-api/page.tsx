@@ -4,6 +4,8 @@ import { DocsPage } from "@/components/docs/DocsPage";
 import { DocsTable } from "@/components/docs/DocsTable";
 import {
   API_ANSWER,
+  API_CREATED,
+  API_CREATED_REQUEST,
   API_EVENTS,
   API_NEXT_PAGE,
   API_PROBLEM,
@@ -48,7 +50,7 @@ const PARTS = [
           [
             code("/markets"),
             <>
-              Up to 500 markets without a result: first those that Fair Guess opened, then the newest others.{" "}
+              Up to 500 markets without a result: first those that Fair Guess created, then the newest others.{" "}
               <code>isComplete</code> says whether these are all.
             </>,
           ],
@@ -63,6 +65,10 @@ const PARTS = [
           ],
           [code("/traders/{address}/positions"), "What one account has or had, each with its market"],
           [code("/traders/{address}/events"), "The trades and payouts of one account"],
+          [
+            code("/creators/{address}/markets"),
+            "The markets that one account created, each with what came back from its pool",
+          ],
           [code("/trades"), "The trades of all markets"],
           [code("/stream"), "Every change at the moment it happens"],
           [
@@ -90,6 +96,26 @@ const PARTS = [
           <code>rates</code> has the latest price of every asset at Reflector, with its Unix time.{" "}
           <code>change</code> grows with every change of any market. Of two answers with the same market, the
           one with the higher number is newer.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "created-markets",
+    title: "Markets of a creator",
+    content: (
+      <>
+        <CodeBlock
+          samples={[
+            { name: "Request", language: "shell", code: API_CREATED_REQUEST },
+            { name: "Answer", language: "json", code: API_CREATED },
+          ]}
+        />
+        <p>
+          <code>backing</code> is the money that the creator put into the pool. <code>pool_return</code> has
+          the amount that came back, with the fees, and its transaction. It is <code>null</code> until then.
+          If the API missed that payment, it stays <code>null</code>, and only <code>vault</code> shows{" "}
+          <code>&quot;0&quot;</code> after the end of the market.
         </p>
       </>
     ),
@@ -157,9 +183,9 @@ const PARTS = [
       <>
         <p>
           Lists start with the newest entry. <code>limit</code> sets how many come at once, and is 20 without
-          it. Events allow up to 1000, results and positions up to 100. The answer names the start of the next
-          page in <code>next</code>, which goes into <code>before</code>. At the end of the list,{" "}
-          <code>next</code> is <code>null</code>.
+          it. Events allow up to 1000. Results, positions and the markets of a creator allow up to 100. The
+          answer names the start of the next page in <code>next</code>, which goes into <code>before</code>.
+          At the end of the list, <code>next</code> is <code>null</code>.
         </p>
         <CodeBlock samples={[{ name: "Next page", language: "shell", code: API_NEXT_PAGE }]} />
       </>

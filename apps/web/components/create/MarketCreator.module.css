@@ -1,0 +1,18 @@
+/** Only switches the fields off while a market is on its way. The card lays them out. */
+.fields {
+  display: contents;
+}
+
+.order {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.terms {
+  color: var(--text-muted);
+  font: var(--caption);
+  text-align: center;
+}

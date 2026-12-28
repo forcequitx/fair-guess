@@ -6,19 +6,13 @@ import type { Market, Order } from "@fair-guess/kit/market";
 import { costLimit } from "@fair-guess/kit/trade";
 import { toNumber, toUnits } from "@fair-guess/kit/units";
 
-import { SendNotice } from "@/components/trade/SendNotice";
-import { Button } from "@/components/ui/Button";
+import { SendButton } from "@/components/trade/SendButton";
 import { Notice } from "@/components/ui/Notice";
-import { formatWholeMoney } from "@/lib/format";
 import { CONTRACT_ID } from "@/lib/stellar/config";
 import { useOwnBalances } from "@/lib/stellar/own-account";
-import { refusalText, SEND_STAGE_TEXT } from "@/lib/stellar/send-text";
+import { refusalText } from "@/lib/stellar/send-text";
 import type { useQuote } from "@/lib/stellar/use-quote";
 import { useSend } from "@/lib/stellar/use-send";
-import { useWallet } from "@/lib/stellar/wallet";
-import { openWalletDialog } from "@/lib/wallet-dialog";
-
-import styles from "./TradeButton.module.css";
 
 type Props = {
   market: Market;
@@ -32,22 +26,19 @@ type Props = {
 
 const VALID_SECONDS = 180;
 
-/** Places a trade, or leads to the wallet or the test money that is still missing. */
+/** Places a trade at the price that the contract quoted. */
 export function TradeButton({ market, orders, quote, label, doneText, onDone }: Props) {
-  const wallet = useWallet();
-  const address = wallet.status === "connected" ? wallet.address : null;
   const { value: balances } = useOwnBalances();
   const { state, run } = useSend();
   /** Says what the last trade did, also after the ticket has changed. */
   const [placedText, setPlacedText] = useState(doneText);
 
-  const price = quote?.ok ? quote.value : null;
-  const held = balances?.usdc ?? 0n;
-  const missing = balances && price ? toNumber(price.cost - held) : 0;
+  const price = orders && quote?.ok ? quote.value : null;
 
   async function place(): Promise<void> {
     if (!orders || !price) return;
     setPlacedText(doneText);
+    const held = balances?.usdc ?? 0n;
     const limit = toUnits(costLimit(toNumber(price.cost)));
     /** The contract collects the whole limit before it returns the rest, so the wallet must hold it. */
     const payable = held > price.cost ? held : price.cost;
@@ -63,43 +54,15 @@ export function TradeButton({ market, orders, quote, label, doneText, onDone }: 
     if (outcome?.kind === "done") onDone?.(outcome.hash);
   }
 
-  function renderButton() {
-    if (wallet.status === "reconnecting") {
-      return (
-        <Button isWide isLarge isBusy>
-          Reconnecting the wallet…
-        </Button>
-      );
-    }
-    if (!address) {
-      return (
-        <Button isWide isLarge onClick={openWalletDialog}>
-          Connect a wallet
-        </Button>
-      );
-    }
-    if (missing > 0 && state.kind !== "working") {
-      return (
-        <Button isWide isLarge onClick={openWalletDialog}>
-          Add test money
-        </Button>
-      );
-    }
-    return (
-      <Button
-        isWide
-        isLarge
-        isBusy={state.kind === "working"}
-        disabled={!orders || !price}
-        onClick={() => void place()}
-      >
-        {state.kind === "working" ? SEND_STAGE_TEXT[state.stage] : label}
-      </Button>
-    );
-  }
-
   return (
-    <div className={styles.action}>
+    <SendButton
+      label={label}
+      purpose="order"
+      cost={price?.cost ?? null}
+      state={state}
+      doneText={placedText}
+      onSend={place}
+    >
       {orders && quote && !quote.ok && (
         <Notice tone="bad" isLive>
           <p>
@@ -109,13 +72,6 @@ export function TradeButton({ market, orders, quote, label, doneText, onDone }: 
           </p>
         </Notice>
       )}
-      {address && missing > 0 && (
-        <Notice tone="warning" isLive>
-          <p>This order needs about {formatWholeMoney(Math.ceil(missing))} more test USDC.</p>
-        </Notice>
-      )}
-      {renderButton()}
-      <SendNotice state={state} doneText={placedText} />
-    </div>
+    </SendButton>
   );
 }

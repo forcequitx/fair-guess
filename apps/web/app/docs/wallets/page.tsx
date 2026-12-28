@@ -79,7 +79,8 @@ const PARTS = [
         has no value. Friendbot, a free service of Stellar, gives a new account 10,000 test XLM. Fair Guess
         swaps {SWAP_XLM} XLM at a time for test USDC on the exchange that is built into Stellar. The rate
         there changes, so the amount of USDC is not always the same. The rest of the XLM pays the network
-        fees.
+        fees. The USDC pays for trades and for the pool of a{" "}
+        <Link href="/docs/create-a-market">market that the wallet creates</Link>.
       </p>
     ),
   },
@@ -89,7 +90,7 @@ export default function WalletsPage() {
   return (
     <DocsPage
       path={PATH}
-      lead="Every trade is signed by a wallet. A test wallet needs no installation, and most Stellar wallets can be connected."
+      lead="A wallet signs every trade and every new market. A test wallet needs no installation, and most Stellar wallets can be connected."
       parts={PARTS}
     />
   );

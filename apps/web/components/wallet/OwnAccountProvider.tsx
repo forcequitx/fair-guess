@@ -6,7 +6,13 @@ import { readBalances } from "@fair-guess/kit/balances";
 
 import { readTraderEvents, readTraderPositions } from "@/lib/api";
 import { knownMarkets, learn } from "@/lib/known-markets";
-import { OwnBalancesContext, type OwnTrades, OwnTradesContext } from "@/lib/stellar/own-account";
+import {
+  OwnBalancesContext,
+  OwnMarketsContext,
+  type OwnTrades,
+  OwnTradesContext,
+} from "@/lib/stellar/own-account";
+import { useCreatedMarkets } from "@/lib/stellar/use-created-markets";
 import { useAddress } from "@/lib/stellar/wallet";
 import { useLatestRead } from "@/lib/use-latest-read";
 import { useStore } from "@/lib/use-store";
@@ -33,6 +39,7 @@ export function OwnAccountProvider({ children }: { children: ReactNode }) {
   const readOwn = useCallback(() => readTrades(address ?? ""), [address]);
   const balances = useLatestRead(address ? readMoney : null, EVERY_MS);
   const trades = useLatestRead(address ? readOwn : null, EVERY_MS);
+  const markets = useCreatedMarkets(address);
   /** A market can change without a trade of this wallet, for example when it gets its result. */
   const value = trades.value && {
     ...trades.value,
@@ -43,7 +50,9 @@ export function OwnAccountProvider({ children }: { children: ReactNode }) {
   };
   return (
     <OwnBalancesContext value={balances}>
-      <OwnTradesContext value={{ ...trades, value }}>{children}</OwnTradesContext>
+      <OwnTradesContext value={{ ...trades, value }}>
+        <OwnMarketsContext value={markets}>{children}</OwnMarketsContext>
+      </OwnTradesContext>
     </OwnBalancesContext>
   );
 }

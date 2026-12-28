@@ -1,9 +1,12 @@
 import {
   ChartBarIcon,
   CodeIcon,
+  CoinsIcon,
   CubeIcon,
   DatabaseIcon,
   LightbulbIcon,
+  PlusCircleIcon,
+  ReceiptIcon,
   RocketLaunchIcon,
   ShieldCheckIcon,
   TargetIcon,
@@ -68,8 +71,11 @@ export default function DocsOverviewPage() {
         <h2>Go deeper</h2>
         <PageCards
           pages={[
+            { path: "/docs/payouts", icon: CoinsIcon },
             { path: "/docs/results", icon: TargetIcon },
+            { path: "/docs/fees", icon: ReceiptIcon },
             { path: "/docs/bill-protection", icon: ShieldCheckIcon },
+            { path: "/docs/create-a-market", icon: PlusCircleIcon },
             { path: "/docs/risks", icon: WarningIcon },
             { path: "/docs/kit", icon: CodeIcon },
             { path: "/docs/data-api", icon: DatabaseIcon },

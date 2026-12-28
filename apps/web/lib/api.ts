@@ -9,9 +9,9 @@ import type { Timeframe } from "@fair-guess/kit/timeframe";
 
 const TIMEOUT_MS = 8_000;
 const RESULTS_PER_PAGE = 24;
-const POSITIONS_PER_PAGE = 100;
-/** Enough for a thousand positions. */
-const MOST_POSITION_PAGES = 10;
+/** The positions of a trader and the markets of a creator are read in pages, up to a thousand of each. */
+const OWN_PER_PAGE = 100;
+const MOST_OWN_PAGES = 10;
 
 const money = v.pipe(
   v.string(),
@@ -67,6 +67,19 @@ const positionsAnswer = v.object({
   next: v.nullable(v.string()),
 });
 export type OwnPosition = v.InferOutput<typeof positionsAnswer>["positions"][number];
+
+const createdAnswer = v.object({
+  change: v.number(),
+  markets: v.array(
+    v.object({
+      market: marketJson,
+      /** What came back from the pool. `null` until then, and when the indexer missed that event. */
+      pool_return: v.nullable(v.object({ amount: money, hash: v.string() })),
+    }),
+  ),
+  next: v.nullable(v.string()),
+});
+export type CreatedMarket = v.InferOutput<typeof createdAnswer>["markets"][number];
 
 export const liveMessage = v.pipe(
   v.string(),
@@ -133,18 +146,30 @@ export async function readResults(filter: ResultFilter, before: string | null): 
   return known(await request(`results?${query}`, resultsAnswer));
 }
 
+/** Reads page after page, and gives the change of the first one, because later ones can only be newer. */
+async function readPages<Page extends { change: number; next: string | null }>(
+  path: string,
+  schema: v.GenericSchema<unknown, Page>,
+): Promise<{ pages: Page[]; change: number }> {
+  const pages: Page[] = [];
+  let before = "";
+  while (pages.length < MOST_OWN_PAGES) {
+    const page = known(await request(`${path}?limit=${OWN_PER_PAGE}${before}`, schema));
+    pages.push(page);
+    if (page.next === null) break;
+    before = `&before=${page.next}`;
+  }
+  return { pages, change: pages[0]?.change ?? 0 };
+}
+
 /** What a trader has or had, the newest market on top. */
 export async function readTraderPositions(trader: string) {
-  const positions: OwnPosition[] = [];
-  let change: number | null = null;
-  let before = "";
-  for (let page = 0; page < MOST_POSITION_PAGES; page++) {
-    const query = `limit=${POSITIONS_PER_PAGE}${before && `&before=${before}`}`;
-    const answer = known(await request(`traders/${trader}/positions?${query}`, positionsAnswer));
-    positions.push(...answer.positions);
-    change ??= answer.change;
-    if (answer.next === null) break;
-    before = answer.next;
-  }
-  return { positions, change: change ?? 0 };
+  const { pages, change } = await readPages(`traders/${trader}/positions`, positionsAnswer);
+  return { positions: pages.flatMap(({ positions }) => positions), change };
+}
+
+/** The markets that an account created, the newest on top. */
+export async function readCreatorMarkets(creator: string): Promise<CreatedMarket[]> {
+  const { pages } = await readPages(`creators/${creator}/markets`, createdAnswer);
+  return pages.flatMap(({ markets }) => markets);
 }

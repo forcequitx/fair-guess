@@ -43,9 +43,9 @@ const PARTS = [
     title: "Data that is public",
     content: (
       <p>
-        Trades and payments are transactions on Stellar. Anyone can see them together with the wallet address,
-        and nobody can delete them. The size and shape of a trade that protects a bill can give an indication
-        of the bill.
+        Trades, payments and the creation of a market are transactions on Stellar. Anyone can see them
+        together with the wallet address, and nobody can delete them. The size and shape of a trade that
+        protects a bill can give an indication of the bill.
       </p>
     ),
   },
@@ -57,8 +57,8 @@ const PARTS = [
         <li>
           The Fair Guess server delivers the site, the markets and their trades, and keeps a connection open
           for live prices. It receives the IP address and, once a wallet is connected, its address to look up
-          the positions. To prevent overload, it counts the requests of each IP address for one minute and its
-          open connections. These counts stay in memory and are never saved.
+          its positions and the markets that it created. To prevent overload, it counts the requests of each
+          IP address for one minute and its open connections. These counts stay in memory and are never saved.
         </li>
         <li>
           The browser connects directly to services of the Stellar network: an RPC server to check and send
@@ -80,5 +80,5 @@ const PARTS = [
 ];
 
 export default function PrivacyPage() {
-  return <Article title="Privacy" lead="Last updated on December 26, 2026." parts={PARTS} />;
+  return <Article title="Privacy" lead="Last updated on December 28, 2026." parts={PARTS} />;
 }

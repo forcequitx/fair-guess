@@ -2,8 +2,8 @@
 
 import { ArrowsClockwiseIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 
-import { toNumber } from "@fair-guess/kit/units";
-
+import { CreatedMarketList } from "@/components/position/CreatedMarketList";
+import { CreatedMarketListSkeleton } from "@/components/position/CreatedMarketListSkeleton";
 import { HistoryList } from "@/components/position/HistoryList";
 import { PortfolioSkeleton } from "@/components/position/PortfolioSkeleton";
 import { PortfolioWithoutWallet } from "@/components/position/PortfolioWithoutWallet";
@@ -14,35 +14,47 @@ import { WorthCard } from "@/components/position/WorthCard";
 import { Button } from "@/components/ui/Button";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { Segments } from "@/components/ui/Segments";
-import { profitOf, worthOf } from "@/lib/position";
+import { poolProfitOf } from "@/lib/created-market";
+import { profitOf } from "@/lib/position";
 import { profitPoints } from "@/lib/profit";
-import { useOwnBalances, useOwnTrades } from "@/lib/stellar/own-account";
+import { useOwnMarkets, useOwnTrades } from "@/lib/stellar/own-account";
+import { useOwnWorth } from "@/lib/stellar/use-own-worth";
 import { useWallet } from "@/lib/stellar/wallet";
 import { useMarketTime } from "@/lib/use-known-markets";
 import { useUrlChoice } from "@/lib/use-url-choice";
 
 import styles from "./PortfolioView.module.css";
 
-const LISTS = ["positions", "history"] as const;
+const LISTS = ["positions", "markets", "history"] as const;
 const LIST_OPTIONS = [
   { value: "positions", text: "Positions" },
+  { value: "markets", text: "Markets" },
   { value: "history", text: "History" },
 ] as const;
 
-/** What the connected wallet is worth, what it gained or lost, and every position and trade. */
+/** What the connected wallet is worth, what it gained or lost, and every position, created market and trade. */
 export function PortfolioView() {
   const wallet = useWallet();
   const now = useMarketTime();
-  const { value: balances } = useOwnBalances();
-  const { value: own, hasFailed, readAgain } = useOwnTrades();
+  const worth = useOwnWorth();
+  const { value: own, ...ownRead } = useOwnTrades();
+  const { value: created, ...createdRead } = useOwnMarkets();
   const [list, chooseList] = useUrlChoice("list", LISTS);
 
   if (wallet.status === "reconnecting") return <PortfolioSkeleton />;
   if (wallet.status === "disconnected") return <PortfolioWithoutWallet />;
-  const cash = balances ? toNumber(balances.usdc ?? 0n) : null;
-  const invested = own ? own.positions.reduce((sum, each) => sum + worthOf(each, now), 0) : null;
+  const profits = own &&
+    created && [
+      ...own.positions.map((each) => profitOf(each, now)),
+      ...created.map((each) => poolProfitOf(each) ?? 0),
+    ];
 
   function renderList() {
+    if (list === "markets") {
+      if (created) return <CreatedMarketList created={created} now={now} />;
+      if (!createdRead.hasFailed) return <CreatedMarketListSkeleton />;
+      return renderFailure("The markets could not be loaded", createdRead.readAgain);
+    }
     if (own) {
       return list === "positions" ? (
         <PositionList positions={own.positions} now={now} />
@@ -50,12 +62,16 @@ export function PortfolioView() {
         <HistoryList positions={own.positions} events={own.events} now={now} />
       );
     }
-    if (!hasFailed) return <PositionListSkeleton />;
+    if (!ownRead.hasFailed) return <PositionListSkeleton />;
+    return renderFailure("The positions could not be loaded", ownRead.readAgain);
+  }
+
+  function renderFailure(text: string, readAgain: () => void) {
     return (
       <div className={styles.frame}>
         <Placeholder
           icon={<WarningCircleIcon size={28} aria-hidden />}
-          text="The positions could not be loaded"
+          text={text}
           action={
             <Button
               variant="secondary"
@@ -73,10 +89,10 @@ export function PortfolioView() {
   return (
     <div className={styles.page}>
       <div className={styles.cards}>
-        <WorthCard cash={cash} invested={invested} />
+        <WorthCard {...worth} />
         <ProfitCard
-          profit={own ? own.positions.reduce((sum, each) => sum + profitOf(each, now), 0) : null}
-          points={own ? profitPoints(own.positions, own.events, now) : []}
+          profit={profits ? profits.reduce((sum, part) => sum + part, 0) : null}
+          points={own && created ? profitPoints(own, created, now) : []}
           now={now}
         />
       </div>

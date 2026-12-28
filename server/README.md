@@ -100,7 +100,7 @@ bash /srv/fair-guess/deploy.sh
 
 | Problem                             | What happens                                                                                                                                    | What to do                                                                         |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Keeper stops                        | systemd starts it again. Until then users can settle price markets and claim, event results wait, and no new markets open                       | Read its log if it happens again                                                   |
+| Keeper stops                        | systemd starts it again. Until then users can settle price markets and claim, event results wait, and only users create new markets             | Read its log if it happens again                                                   |
 | Indexer stops                       | systemd starts it again. Until then the site says that the markets could not be loaded                                                          | Read its log if it happens again                                                   |
 | A live connection breaks            | The programs and the open pages connect again by themselves. Meanwhile they ask at fixed times: pages every 10 seconds, the keeper every minute | Nothing                                                                            |
 | Polymarket's API is down or changed | Event results wait. After 7 days anyone can refund                                                                                              | Compare with Polymarket's page. If it does not come back, refund the market        |
@@ -121,10 +121,10 @@ bash /srv/fair-guess/deploy.sh
 2. Write the new address into `server/public.env`, `apps/web/.env.development`, `apps/indexer/.env.development`, the README and `VERIFY.md`.
 3. On the server, stop the indexer and delete `history.db*` in `/var/lib/fair-guess-indexer`, because the old markets are gone.
 4. Deploy the new commit. The keeper opens the markets by itself.
-5. The examples in `apps/web/lib/code-samples.ts` and the commands in `VERIFY.md` use market 21, a peso market. Write the number of a new peso market there, replace the sample answers and the links to transactions, and deploy again.
+5. The examples in `apps/web/lib/code-samples.ts` and the commands in `VERIFY.md` use market 21, a peso market. Write the number of a new peso market there, replace the sample answers and the links to transactions, and deploy again. The example for the markets of a creator uses market 427 and the address that created it, so replace these too.
 
 ## Copies and logs
 
-- The blockchain holds everything important. From it the indexer can read all markets and positions again, but the events behind the charts only for the last 7 days or so.
+- The blockchain holds everything important. From it the indexer can read all markets and positions again, but the events behind the charts, and the amounts that came back from the pools, only for the last 7 days or so.
 - `fair-guess-backup.timer` therefore copies the database every day while the indexer keeps running. Seven copies stay in `/var/lib/fair-guess-indexer`, one for each day of the week. To use one, stop the indexer, delete `history.db-wal` and `history.db-shm`, put the copy in the place of `history.db`, and start the indexer.
 - Logs hold no keys and no data of visitors. Limit them with `MaxRetentionSec=14day` and `SystemMaxUse=200M` in `/etc/systemd/journald.conf`.

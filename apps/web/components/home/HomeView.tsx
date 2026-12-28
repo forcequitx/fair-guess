@@ -104,6 +104,7 @@ export function HomeView() {
             hasFailed={!known.hasList}
             onRetry={() => router.refresh()}
             isSearch={query !== ""}
+            canCreate={state === "open" && (section === "crypto" || section === "currencies")}
           />
         )}
       </section>

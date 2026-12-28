@@ -6,7 +6,7 @@ import { PortfolioView } from "@/components/position/PortfolioView";
 
 export const metadata: Metadata = {
   title: "Portfolio",
-  description: "The positions and payouts of the connected wallet.",
+  description: "The positions, created markets and payouts of the connected wallet.",
   robots: { index: false },
 };
 

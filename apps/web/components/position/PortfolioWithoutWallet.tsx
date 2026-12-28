@@ -14,7 +14,7 @@ export function PortfolioWithoutWallet() {
       <div className={styles.frame}>
         <Placeholder
           icon={<WalletIcon size={28} aria-hidden />}
-          text="Connect a wallet to view its positions"
+          text="Connect a wallet to view its portfolio"
           action={<Button onClick={openWalletDialog}>Connect a wallet</Button>}
         />
       </div>

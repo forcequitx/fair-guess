@@ -22,8 +22,8 @@ const PARTS = [
     content: (
       <>
         <p>
-          Every action in the app goes through one public contract on Stellar testnet. Anyone can read it and
-          trade with it directly.
+          Every action in the app goes through one public contract on Stellar testnet. Anyone can read it,
+          trade with it and create price markets in it directly.
         </p>
         <p>
           <code>{CONTRACT_ID}</code>
@@ -50,12 +50,12 @@ const PARTS = [
                 [
                   named("create_price_markets"),
                   "Anyone",
-                  "Opens one or several markets on Reflector prices and supplies their pools.",
+                  "Creates one or several markets on Reflector prices, supplies their pools and returns their numbers. The page Create a market uses it.",
                 ],
                 [
                   named("create_event_market"),
                   "Resolver",
-                  "Opens a market on a Polymarket question, with its ranges and odds.",
+                  "Creates a market on a Polymarket question, with its ranges and odds.",
                 ],
                 [named("trade"), "Anyone", "Buys or sells shares of any ranges, all in one transaction."],
                 [named("settle"), "Anyone", "Settles a closed price market from the price feed."],
@@ -74,7 +74,7 @@ const PARTS = [
                 [
                   named("withdraw_pool"),
                   "Anyone",
-                  "Returns the rest of the pool and the fees to the account that opened the market, once every position is paid. In a market without traders, the settlement already does it.",
+                  "Returns the rest of the pool and the fees to the account that created the market, once every position is paid. In a market without traders, the settlement or the refund already does it.",
                 ],
               ]}
             />
@@ -134,10 +134,10 @@ const PARTS = [
     content: (
       <>
         <p>
-          The account that opens a market pays in the largest loss the pool can have. Together with the money
-          of the traders, this covers the payout of every range, whichever one wins. The profit of an early
-          sale stays in the contract until the result, so that a refund can always return to everyone what
-          they paid.
+          The account that creates a market pays in the largest loss the pool can have. Together with the
+          money of the traders, this covers the payout of every range, whichever one wins. The profit of an
+          early sale stays in the contract until the result, so that a refund can always return to everyone
+          what they paid.
         </p>
         <Callout isWarning>
           The contract cannot be changed after it was put on the network, and it has not been audited.

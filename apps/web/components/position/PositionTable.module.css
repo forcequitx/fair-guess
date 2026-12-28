@@ -1,4 +1,4 @@
-/** The rows of the positions and of the history on the portfolio page. */
+/** The rows of the positions, the created markets and the history on the portfolio page. */
 .frame {
   display: grid;
   min-height: 340px;
@@ -141,6 +141,10 @@
 
   .history {
     grid-template-columns: 108px minmax(0, 1fr) 110px 110px 40px;
+  }
+
+  .created {
+    grid-template-columns: minmax(0, 1fr) 84px 92px 118px 136px;
   }
 
   .names {

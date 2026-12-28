@@ -18,7 +18,7 @@ function PortfolioBones() {
   return (
     <div className={styles.page} inert>
       <div className={styles.cards}>
-        <WorthCard cash={null} invested={null} />
+        <WorthCard cash={null} invested={null} pooled={null} total={null} />
         <section className={cardStyles.card}>
           <div className={cardStyles.head}>
             <div>
@@ -33,6 +33,7 @@ function PortfolioBones() {
       </div>
       <div className={segmentStyles.segments}>
         <button type="button">Positions</button>
+        <button type="button">Markets</button>
         <button type="button">History</button>
       </div>
       <PositionListSkeleton />

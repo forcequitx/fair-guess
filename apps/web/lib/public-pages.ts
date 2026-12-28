@@ -9,6 +9,7 @@ export const PUBLIC_PAGES: readonly { path: string; title: string; changed: stri
   { path: "/", title: SITE.name, changed: CHANGED },
   { path: "/markets", title: "Markets", changed: CHANGED },
   { path: "/protect", title: "Bill protection", changed: CHANGED },
+  { path: "/create", title: "Create a market", changed: CHANGED },
   ...DOCS_PAGES.map(({ path, title }) => ({ path, title, changed: CHANGED })),
   { path: "/terms", title: "Terms", changed: CHANGED },
   { path: "/privacy", title: "Privacy", changed: CHANGED },

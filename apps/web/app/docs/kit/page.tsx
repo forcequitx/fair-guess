@@ -2,7 +2,7 @@ import { Callout } from "@/components/docs/Callout";
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { DocsPage } from "@/components/docs/DocsPage";
 import { DocsTable } from "@/components/docs/DocsTable";
-import { KIT_BILL, KIT_ESTIMATE, KIT_READ, KIT_SEND, KIT_SETUP } from "@/lib/code-samples";
+import { KIT_BILL, KIT_CREATE, KIT_ESTIMATE, KIT_READ, KIT_SEND, KIT_SETUP } from "@/lib/code-samples";
 import { docsMetadata } from "@/lib/docs-pages";
 
 const PATH = "/docs/kit";
@@ -76,6 +76,25 @@ const PARTS = [
     ],
   },
   {
+    id: "create",
+    title: "Create a market",
+    content: (
+      <>
+        <p>
+          <code>openingAround</code> cuts round ranges around the latest rate and gives each one a first
+          chance. <code>usualSpread</code> says how far the price normally moves until the close, in percent.
+          The account that signs pays the pool.
+        </p>
+        <CodeBlock samples={[{ name: "create.ts", language: "typescript", code: KIT_CREATE }]} />
+        <p>
+          The close must be a multiple of <code>PRICE_INTERVAL</code>, because Reflector publishes a price
+          every five minutes. For a currency, <code>workdayClose</code> gives a time at which its price
+          usually moves.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "bill",
     title: "Plan the protection of a bill",
     content: (
@@ -103,6 +122,11 @@ const PARTS = [
           [code("trade"), "Estimates of purchases and sales"],
           [code("pool"), "The price formula by itself"],
           [code("bill"), "Bill protection"],
+          [
+            code("price-asset"),
+            "The coins and currencies, how far each usually moves, and when currencies close",
+          ],
+          [code("price-market"), "The limits of a price market, and when its trading stops"],
           [code("ranges"), "The ranges and opening chances of a new market"],
           [code("operation"), "One call for each function of the contract that changes something"],
           [code("send"), "Signing, sending and waiting for the result"],
@@ -120,7 +144,7 @@ export default function KitPage() {
   return (
     <DocsPage
       path={PATH}
-      lead="The kit reads the contract, works out prices and sends trades. It needs no React and runs in Node.js and in the browser."
+      lead="The kit reads the contract, works out prices, sends trades and creates markets. It needs no React and runs in Node.js and in the browser."
       parts={PARTS}
     />
   );

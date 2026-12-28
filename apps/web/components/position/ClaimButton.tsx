@@ -5,7 +5,7 @@ import { HandCoinsIcon } from "@phosphor-icons/react/ssr";
 import { SendNotice } from "@/components/trade/SendNotice";
 import { Button } from "@/components/ui/Button";
 import { CONTRACT_ID } from "@/lib/stellar/config";
-import { SEND_STAGE_TEXT } from "@/lib/stellar/send-text";
+import { SEND_STAGE_TEXT, SHORT_STAGE_TEXT } from "@/lib/stellar/send-text";
 import { useSend } from "@/lib/stellar/use-send";
 
 import styles from "./ClaimButton.module.css";
@@ -23,6 +23,7 @@ export function ClaimButton({ marketId, isInRow = false, isPaid = false }: Props
   const { state, run } = useSend();
   const isBusy = state.kind === "working";
   const text = isInRow ? "Collect" : "Collect payout";
+  const stageText = isInRow ? SHORT_STAGE_TEXT : SEND_STAGE_TEXT;
   return (
     <div className={isInRow ? styles.inRow : styles.actions}>
       <div className={styles.button}>
@@ -33,7 +34,7 @@ export function ClaimButton({ marketId, isInRow = false, isPaid = false }: Props
             isBusy={isBusy}
             onClick={() => void run(({ claim }, trader) => [claim(CONTRACT_ID, marketId, trader)])}
           >
-            {isBusy ? SEND_STAGE_TEXT[state.stage] : text}
+            {isBusy ? stageText[state.stage] : text}
           </Button>
         )}
       </div>

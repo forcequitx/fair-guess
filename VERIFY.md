@@ -203,6 +203,16 @@ curl -X POST http://localhost:3000/api/markets
 git log --reverse --format="%ad" --date=short | head -1
 ```
 
+**17. Anyone can create a price market on the site, and gets back what is left of the pool with the fees**
+
+> **Code:** [`MarketCreator.tsx`](apps/web/components/create/MarketCreator.tsx) and [`create-form.ts`](apps/web/lib/create-form.ts) of the page, `createPriceMarkets` in [`operation.ts`](packages/kit/src/operation.ts), `create_price_markets` and `withdraw_pool` in [`lib.rs`](contracts/market/src/lib.rs), [`CreatedMarketActions.tsx`](apps/web/components/position/CreatedMarketActions.tsx) in the portfolio<br>
+> **Look for:** `draftMarket` makes the market that the page shows, and `termsOf` turns the same object into what the wallet signs. The contract checks the pool, the times and the ranges again, reads the opening price itself, and takes the pool from the creator. `withdraw_pool` pays the creator that was saved with the market, whoever calls it.<br>
+> **Check:** the command runs two tests: one that the pool is taken, and one that unsafe terms are refused. To see it on the site, follow step 6 of [How to run](README.md#in-the-browser). The transactions of a market that was created this way are [below](#a-market-created-on-the-site).
+
+```sh
+cargo test --locked --manifest-path contracts/Cargo.toml price_markets::opening
+```
+
 ## <img src="assets/icons/list-numbers.svg" alt="" width="18" height="18"> One whole market
 
 `npm run demo` played this market on December 27, 2026. Three throwaway accounts opened it, traded, attacked it and were paid. Each link opens the transaction on Stellar Expert.
@@ -245,6 +255,18 @@ These transactions show the same steps in daily use, through the site, my progra
 | The keeper paid $46.00 for the $25.00 in the Ethereum market above                                                                                  | [f3248438](https://stellar.expert/explorer/testnet/tx/f3248438085a804ecea3460dd6390325e4a45fe0318526dcce356dea57bdafff) |
 | The keeper took back the pool for the next market                                                                                                   | [cbbbb0cc](https://stellar.expert/explorer/testnet/tx/cbbbb0cc2d65477f97eed78a55688a7c169274457c06a799c03346014c3711ac) |
 | The example contract read the peso forecast and planned a bill                                                                                      | [f13c5c1c](https://stellar.expert/explorer/testnet/tx/f13c5c1cc71c968f7e630df875b8c44b974eb0c78e7a02e7048b900dd3f9688a) |
+
+### A market created on the site
+
+I created this market on the page `/create` with a new test wallet, as in claim 17. A second test wallet bought a range for $20.04, and that range won. The trader received $29.33, and $240.71 of the $250 pool came back to its creator.
+
+| Step                           | Transaction                                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Create                         | [15126406](https://stellar.expert/explorer/testnet/tx/15126406bf87a009d43806230ff300923fbf471c8f36c10c0b403252f5aefb98) |
+| Trade                          | [730e771c](https://stellar.expert/explorer/testnet/tx/730e771cc0cb4ab1e1676a370a4d12d474485a8c77397649bd5053754fbe8d43) |
+| Settle                         | [04af124d](https://stellar.expert/explorer/testnet/tx/04af124dd23d5ed59cc2e76fe79e1ddd5f303ee45f76835d482280b14212e474) |
+| Pay the trader                 | [1588f113](https://stellar.expert/explorer/testnet/tx/1588f11307ccf5fb3519aa59c11e8ab46916100bd3ca6848fc99af852f8f6bec) |
+| Return the pool to its creator | [7bbae028](https://stellar.expert/explorer/testnet/tx/7bbae028d4fbd396b566bd5a394b7027ae0fac677e66afea2ef9dc4fbb293353) |
 
 ## <img src="assets/icons/warning.svg" alt="" width="18" height="18"> What you cannot check yet
 
@@ -302,12 +324,13 @@ The indexer copies the contract and answers under `/api`, on the local site at <
 | `/api/results`                     | Markets that ended, the latest first. `kind` and `timeframe` choose a part of them                        |
 | `/api/traders/{address}/positions` | What one account has or had, each with its market                                                         |
 | `/api/traders/{address}/events`    | The trades and payouts of one account                                                                     |
+| `/api/creators/{address}/markets`  | The markets that one account created, each with what came back from its pool                              |
 | `/api/trades`                      | The trades of all markets                                                                                 |
 | `/api/stream?since={change}`       | Every change at the moment it is copied, as server-sent events: one connection that the server keeps open |
 | `/api/changes?since={change}`      | The same changes for programs that cannot use the stream                                                  |
 | `/api/health`                      | How many seconds the copy is behind the network                                                           |
 
-- **Lists** come in pages of 20 unless `limit` says otherwise: up to 1,000 for events and trades, and up to 100 for results and positions. `next` in an answer goes into `before` for the next page.
+- **Lists** come in pages of 20 unless `limit` says otherwise: up to 1,000 for events and trades, and up to 100 for results, positions and the markets of a creator. `next` in an answer goes into `before` for the next page.
 - **Errors** follow RFC 9457, with a title in plain words and a request ID. They are 400 for settings that are not valid, 404, 405, 429 for too many requests, 500, and 503 for too many streams. 429 and 503 say in `Retry-After` how many seconds to wait.
 - **Limits** are kept in memory: 600 requests a minute and 200 open streams for each network address, and 5,000 streams in all. An IPv6 visitor counts as one /64 network, and the /48 around it may use ten times as much. They are in [`server.ts`](apps/indexer/src/server.ts) and [`stream.ts`](apps/indexer/src/stream.ts). The pages of the site have their own limit of 300 a minute in [`proxy.ts`](apps/web/proxy.ts).
 
@@ -321,12 +344,14 @@ The indexer copies the contract and answers under `/api`, on the local site at <
 | Choosing a range by dragging                             | [`ForecastChart.tsx`](apps/web/components/chart/ForecastChart.tsx)                                                                                                          |
 | Buying and selling                                       | [`TradeTicket.tsx`](apps/web/components/trade/TradeTicket.tsx), [`trade.ts`](packages/kit/src/trade.ts), [`send.ts`](packages/kit/src/send.ts)                              |
 | Bill protection                                          | [`BillPlanner.tsx`](apps/web/components/bill/BillPlanner.tsx), [`bill.ts`](packages/kit/src/bill.ts)                                                                        |
+| Creating a market                                        | [`MarketCreator.tsx`](apps/web/components/create/MarketCreator.tsx), [`create-form.ts`](apps/web/lib/create-form.ts), [`price-asset.ts`](packages/kit/src/price-asset.ts)   |
 | Portfolio                                                | [`PortfolioView.tsx`](apps/web/components/position/PortfolioView.tsx)                                                                                                       |
+| The pool of a created market, and paying its traders     | [`use-created-markets.ts`](apps/web/lib/stellar/use-created-markets.ts), [`use-pay-next.ts`](apps/web/lib/stellar/use-pay-next.ts)                                          |
 | Test wallet and its test money                           | [`test-wallet.ts`](apps/web/lib/stellar/test-wallet.ts), [`fill-account.ts`](apps/web/lib/stellar/fill-account.ts)                                                          |
 | Other wallets, and the check of each signature           | [`wallet-kit.ts`](apps/web/lib/stellar/wallet-kit.ts), [`wallet.ts`](apps/web/lib/stellar/wallet.ts)                                                                        |
 | Settling or refunding a market by hand                   | [`ResultPanel.tsx`](apps/web/components/market/ResultPanel.tsx)                                                                                                             |
 | Live updates                                             | [`follow.ts`](apps/indexer/src/follow.ts) and [`stream.ts`](apps/indexer/src/stream.ts) of the indexer, [`live-connection.ts`](apps/web/lib/live-connection.ts) of the site |
-| Which markets are open, and with which ranges            | [`price-schedule.ts`](apps/keeper/src/price-schedule.ts), [`event-schedule.ts`](apps/keeper/src/event-schedule.ts)                                                          |
+| Which markets the keeper opens, and with which ranges    | [`price-schedule.ts`](apps/keeper/src/price-schedule.ts), [`event-schedule.ts`](apps/keeper/src/event-schedule.ts)                                                          |
 | Results of prices, results of events, and payments       | [`price-markets.ts`](apps/keeper/src/price-markets.ts), [`event-results.ts`](apps/keeper/src/event-results.ts), [`payments.ts`](apps/keeper/src/payments.ts)                |
 | The demo and its attacks                                 | [`play-market.ts`](scripts/src/play-market.ts)                                                                                                                              |
 | The server                                               | [`server/`](server/README.md)                                                                                                                                               |
@@ -335,8 +360,8 @@ The indexer copies the contract and answers under `/api`, on the local site at <
 
 - **No accounts, cookies, advertising or visitor statistics.** The site never asks for a name or an email address.
 - **What stays in the browser:** the light or dark theme, the name and address of the connected wallet, and the key of a test wallet. What someone types about a bill is neither saved nor sent.
-- **What is public:** trades and payments are transactions on Stellar. Anyone can see them with the address of the wallet. The size and shape of a trade that protects a bill can give an indication of the bill.
-- **What the Fair Guess server receives:** the IP address, and the address of a connected wallet, to look up its positions. It counts requests in memory to prevent overload, and saves none of this.
+- **What is public:** trades, payments and the creation of a market are transactions on Stellar. Anyone can see them with the address of the wallet. The size and shape of a trade that protects a bill can give an indication of the bill.
+- **What the Fair Guess server receives:** the IP address, and the address of a connected wallet, to look up its positions and the markets that it created. It counts requests in memory to prevent overload, and saves none of this.
 - **What others receive:** the browser connects to the Stellar RPC server, Horizon and Friendbot. The list of wallets loads its icons from stellar.creit.tech, uni.onekey-asset.com and scopuly.com. These receive the IP address, and the services of Stellar also the address of the wallet.
 
 The privacy page of the site, <http://localhost:3000/privacy>, says the same.
@@ -354,6 +379,7 @@ The privacy page of the site, <http://localhost:3000/privacy>, says the same.
 | LMSR                | Logarithmic market scoring rule, the formula behind the prices. Robin Hanson described it                              |
 | Vault               | All money in one market: the pool and what the traders paid                                                            |
 | Settle              | Save the result of a market, so that everyone can be paid                                                              |
+| Community           | The label of a price market that somebody other than my keeper created                                                 |
 | Keeper              | My program that opens and settles markets and pays everyone                                                            |
 | Resolver            | The one address that may open event markets and post their results                                                     |
 | Indexer             | My program that copies the contract's data into a database and serves it to the site                                   |

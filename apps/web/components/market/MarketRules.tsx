@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { CRYPTO_FEED, CURRENCY_FEED } from "@fair-guess/kit/addresses";
 import type { Market } from "@fair-guess/kit/market";
+import { pricesUsed } from "@fair-guess/kit/price-market";
 
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { Facts } from "@/components/ui/Facts";
@@ -12,14 +13,10 @@ import { CONTRACT_ID } from "@/lib/stellar/config";
 
 import styles from "./MarketRules.module.css";
 
-const HALF_HOUR = 30 * 60;
-const DAY = 24 * 60 * 60;
-
-/** Follows `prices_used` in the contract. */
 function describePrice({ opened_at: opened, closes_at: closes }: Market): string {
-  const duration = closes - opened;
-  if (duration < HALF_HOUR) return "At the close, the contract reads the price from Reflector.";
-  const [count, middle] = duration < DAY ? [3, "middle one"] : [12, "average of the two in the middle"];
+  const count = pricesUsed(closes - opened);
+  if (count === 1) return "At the close, the contract reads the price from Reflector.";
+  const middle = count === 3 ? "middle one" : "average of the two in the middle";
   return `At the close, the contract reads the last ${count} prices from Reflector, five minutes apart, sorts them by size and uses the ${middle}.`;
 }
 

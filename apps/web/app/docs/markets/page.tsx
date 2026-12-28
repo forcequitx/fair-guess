@@ -41,14 +41,24 @@ const PARTS = [
           ]}
         />
         <p>
-          The length of a short crypto market is the time it can be traded. The result follows 5 minutes after
-          trading stops, and 20 minutes after it in a market of 1 hour.
-        </p>
-        <p>
-          The Fair Guess server opens new markets by itself. For events it uses questions that already exist
-          on Polymarket, with the same ranges. Every market page names its source and links to it.
+          The Fair Guess server creates these markets by itself. The length of a short crypto market is the
+          time it can be traded. The result follows 5 minutes after trading stops, and 20 minutes after it in
+          a market of 1 hour. For events, the server uses questions that already exist on Polymarket, with the
+          same ranges. Every market page names its source and links to it.
         </p>
       </>
+    ),
+  },
+  {
+    id: "community",
+    title: "Community markets",
+    content: (
+      <p>
+        Anyone can <Link href="/docs/create-a-market">create a market</Link> on the same coins and currencies,
+        with a result between 10 minutes and 90 days away. These markets carry the label “Community”. The
+        contract applies the same rules to them, and their result comes from Reflector as well. Their creator
+        chooses the first forecast, supplies the pool and receives the fees.
+      </p>
     ),
   },
   {
@@ -73,9 +83,9 @@ const PARTS = [
     title: "The first forecast",
     content: (
       <p>
-        A price market opens with its highest chances around the current price. An event market opens with the
-        odds that the same question has on Polymarket at that moment. From then on, only trades change the
-        forecast.
+        A price market opens with its highest chances around the current price. Whoever creates it chooses how
+        far the other chances spread. An event market opens with the odds that the same question has on
+        Polymarket at that moment. From then on, only trades change the forecast.
       </p>
     ),
   },

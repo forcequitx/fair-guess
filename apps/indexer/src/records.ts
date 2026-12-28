@@ -1,3 +1,4 @@
+import type { PoolReturn } from "@fair-guess/kit/event";
 import { type FeedRate, kindOf, type Market, type MarketKind, type Position } from "@fair-guess/kit/market";
 import { writeMarket, writePosition } from "@fair-guess/kit/market-json";
 import type { PositionKey } from "@fair-guess/kit/read";
@@ -20,6 +21,11 @@ const insertPosition = database.prepare(
    SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM market WHERE id = ?2)
    ON CONFLICT (trader, market_id) DO UPDATE SET record = excluded.record`,
 );
+/** Reading the same event twice changes nothing. */
+const insertPoolReturn = database.prepare(
+  `INSERT INTO pool_return (market_id, amount, time, hash) VALUES (?, ?, ?, ?)
+   ON CONFLICT (market_id) DO NOTHING`,
+);
 const insertRate = database.prepare(
   `INSERT INTO rate (feed, asset, price, time) VALUES (?, ?, ?, ?)
    ON CONFLICT (feed, asset) DO UPDATE SET price = excluded.price, time = excluded.time
@@ -37,6 +43,10 @@ export function saveMarket(market: Market, change: number): string {
 
 export function savePosition({ marketId, trader }: PositionKey, position: Position): void {
   insertPosition.run(trader, marketId, writePosition(position));
+}
+
+export function savePoolReturn({ marketId, amount, time, hash }: PoolReturn): void {
+  insertPoolReturn.run(marketId, amount, time, hash);
 }
 
 /** Whether any of them is newer than the saved one. */
@@ -64,6 +74,11 @@ const byTrader = database.prepare(
   `SELECT market_id, market.record AS market, position.record AS position
    FROM position JOIN market ON market.id = market_id
    WHERE trader = ? AND market_id < ? ORDER BY market_id DESC LIMIT ?`,
+);
+const byCreator = database.prepare(
+  `SELECT id, record, CAST(amount AS TEXT) AS returned, hash
+   FROM market LEFT JOIN pool_return ON market_id = id
+   WHERE json_extract(record, '$.creator') = ? AND id < ? ORDER BY id DESC LIMIT ?`,
 );
 const allRates = database.prepare("SELECT feed, asset, price, time FROM rate ORDER BY feed, asset");
 
@@ -109,10 +124,24 @@ export function finishedMarkets({ kind, timeframe, before, limit }: ResultReques
   };
 }
 
-type PositionRequest = { before?: number | undefined; limit: number };
+/** `before` is the number of the last market of the page before. */
+type NewestRequest = { before?: number | undefined; limit: number };
+
+/** The markets that an account opened, the newest on top, each with what came back from its pool. */
+export function creatorMarkets(creator: string, { before, limit }: NewestRequest) {
+  const rows = byCreator.all(creator, before ?? Number.MAX_SAFE_INTEGER, limit + 1);
+  const shown = rows.slice(0, limit);
+  return {
+    markets: shown.map((row) => {
+      const poolReturn = row["hash"] === null ? null : { amount: row["returned"], hash: row["hash"] };
+      return `{"market":${recordOf(row)},"pool_return":${JSON.stringify(poolReturn)}}`;
+    }),
+    next: rows.length > limit ? String(shown.at(-1)?.["id"]) : null,
+  };
+}
 
 /** What a trader has or had, each with its market, the newest market on top. */
-export function traderPositions(trader: string, { before, limit }: PositionRequest) {
+export function traderPositions(trader: string, { before, limit }: NewestRequest) {
   const rows = byTrader.all(trader, before ?? Number.MAX_SAFE_INTEGER, limit + 1);
   const shown = rows.slice(0, limit);
   return {
@@ -128,7 +157,10 @@ export function latestRates(): string {
   return JSON.stringify(allRates.all());
 }
 
-const idsWithoutResult = database.prepare("SELECT id FROM market WHERE is_finished = 0");
+/** A finished market changes until its vault is empty, which is when everyone and its creator are paid. */
+const idsThatCanChange = database.prepare(
+  "SELECT id FROM market WHERE is_finished = 0 OR json_extract(record, '$.vault') <> '0'",
+);
 const allIds = database.prepare("SELECT id FROM market");
 const allPositions = database.prepare("SELECT trader, market_id FROM position");
 const incomplete = database.prepare(
@@ -137,8 +169,8 @@ const incomplete = database.prepare(
    WHERE traders > COALESCE(saved, 0)`,
 );
 
-export function marketsWithoutResult(): number[] {
-  return idsWithoutResult.all().map((row) => Number(row["id"]));
+export function marketsThatCanChange(): number[] {
+  return idsThatCanChange.all().map((row) => Number(row["id"]));
 }
 
 /** The numbers of all of them. */

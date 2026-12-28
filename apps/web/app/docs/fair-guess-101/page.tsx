@@ -69,11 +69,17 @@ const PARTS = [
         id: "pool",
         title: "One pool is always there to trade with",
         content: (
-          <p>
-            Trades do not wait for another trader. One pool of money sells all ranges of a market and buys
-            them back. A purchase makes its ranges more expensive and all others cheaper at the same moment,
-            so the chances always make 100%.
-          </p>
+          <>
+            <p>
+              Trades do not wait for another trader. One pool of money sells all ranges of a market and buys
+              them back. A purchase makes its ranges more expensive and all others cheaper at the same moment,
+              so the chances always make 100%.
+            </p>
+            <p>
+              Whoever creates a market supplies its pool. Fair Guess does this for its own markets, and anyone
+              can <Link href="/docs/create-a-market">create a market</Link> on a price as well.
+            </p>
+          </>
         ),
       },
       {

@@ -40,3 +40,8 @@
   font-weight: 600;
   outline: none;
 }
+
+.problem {
+  color: var(--negative);
+  font: var(--small);
+}

@@ -79,6 +79,11 @@ export const DOCS_TABS: { title: string; groups: DocsGroup[] }[] = [
             description: "How one trade limits the cost of a bill in another currency.",
           },
           {
+            path: "/docs/create-a-market",
+            title: "Create a market",
+            description: "How to create a market on a price, and what its pool can win and lose.",
+          },
+          {
             path: "/docs/risks",
             title: "Risks",
             description: "What can go wrong, for traders and for liquidity pools.",
