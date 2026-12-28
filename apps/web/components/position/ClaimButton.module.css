@@ -1,10 +1,4 @@
-.actions {
-  display: grid;
-  gap: var(--space-3);
-  max-width: 360px;
-}
-
-/** The button and the message become cells of the row around them. */
+/** The button and the message become parts of the row around them, which is a grid or a wrapping line. */
 .inRow {
   display: contents;
 }
@@ -12,6 +6,10 @@
 .inRow > .button,
 .inRow > .notice {
   grid-column: 1 / -1;
+}
+
+.inRow > .notice {
+  flex-basis: 100%;
 }
 
 .button:empty,

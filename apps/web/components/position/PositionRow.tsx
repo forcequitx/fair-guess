@@ -78,7 +78,7 @@ export function PositionRow({ market, position, now }: Props) {
         </span>
       </p>
       {isDue || isPaid ? (
-        <ClaimButton marketId={id} isInRow isPaid={isPaid} />
+        <ClaimButton marketId={id} isPaid={isPaid} />
       ) : (
         <div className={styles.action}>
           {stage === "open" && first && (

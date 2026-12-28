@@ -13,8 +13,8 @@ const STEPS = [
     title: "Open the market",
     text: (
       <>
-        Select the market in the <Link href="/positions">portfolio</Link>. Its page lists the shares under
-        Position.
+        Select the market in the <Link href="/positions">portfolio</Link>. Its page shows the shares in the
+        box Position, which opens and closes with a click.
       </>
     ),
   },
