@@ -52,8 +52,10 @@ The commands are for Debian or Ubuntu, and run as root. The server needs at leas
    |                              | `RESOLVER_SECRET` | Testnet key that opens event markets and posts their results |
    |                              | `WARNING_URL`     | Optional. A Discord webhook for warnings                     |
 
+   Make both keys only for this server, and never use a key that holds money on the main network. The keeper needs both of them, so a hostile package inside it could read them. It could then spend the test money of the keeper and post wrong results for event markets. The results of price markets come from Reflector, and neither key can change them.
+
 5. Point the web address at the server.
-6. If the server has no other site, put `server/caddy/Caddyfile` at `/etc/caddy/Caddyfile`. If it has one, add the line `import sites/*.caddy` to the end of its Caddyfile instead.
+6. If the server has no other site, put `server/caddy/Caddyfile` at `/etc/caddy/Caddyfile`. If it has one, add the line `import sites/*.caddy` to the end of its Caddyfile instead, and `admin off` to the options at its top. Otherwise every program on the server can change all sites through Caddy's control port 2019. `caddy reload` uses this port too, so from then on a change of the Caddyfile needs `systemctl restart caddy`.
 7. Deploy the first version, as below.
 
 ## Deploying a version
@@ -74,12 +76,12 @@ bash /srv/fair-guess/deploy.sh
 1. It builds the commit as a user who can reach nothing else, because packages may run code while they are installed. Root then takes only the finished programs. The site keeps running during this time.
 2. It checks the file for Caddy before it changes anything.
 3. It switches to the new version, changes the database, and restarts the programs. For a few seconds the site waits, and open pages connect again by themselves.
-4. It checks that the indexer follows the network, that the pages answer, that the site answers over HTTPS with a valid certificate, and that the keeper keeps running.
+4. It checks that the indexer follows the network, that the pages answer, that the site answers over HTTPS with a valid certificate, and that the keeper keeps running. It waits up to 5 minutes for the certificate, which Caddy fetches during the first deployment.
 5. If one of them fails, it puts the version from before back and says so.
 
 `deploy.sh <commit>` puts any other commit on the site. The last three versions stay on the server, so going back to one of them takes no build.
 
-**What going back does not undo.** Changes to the database stay. If an older version cannot read it, put back a copy of the database (see below). The contract cannot be changed at all, so a new contract always has a new address, which `public.env` brings to all programs at once.
+**What going back does not undo.** Changes to the database stay. If an older version cannot read it, put back a copy of the database (see below). The contract cannot be changed at all, so a new contract always has a new address, which `public.env` brings to all programs at once. Before you deploy a new address, stop the indexer and delete `history.db*` in `/var/lib/fair-guess-indexer`, or the markets of both contracts mix.
 
 ## Checking the running site
 

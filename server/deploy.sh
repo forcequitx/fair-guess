@@ -90,7 +90,7 @@ activate() {
 	ln -sfn "$1" "$ROOT/current.new" &&
 		mv -T "$ROOT/current.new" "$ROOT/current" &&
 		install -D -m 644 "$1/server/caddy/sites/fair-guess.caddy" /etc/caddy/sites/fair-guess.caddy &&
-		cp -r "$1/server/systemd/."/etc/systemd/system/ &&
+		cp -r "$1/server/systemd/." /etc/systemd/system/ &&
 		systemctl daemon-reload &&
 		systemctl start fair-guess-migrate &&
 		systemctl enable --quiet "${PARTS[@]}" &&
@@ -131,7 +131,9 @@ keeper_runs() {
 works() {
 	indexer_follows &&
 		answer -o /dev/null http://127.0.0.1:3100/ &&
-		answer -o /dev/null --resolve "$SITE_ADDRESS:443:127.0.0.1" "https://$SITE_ADDRESS/api/health" &&
+		# On the first deployment Caddy still has to fetch its certificate. Of an option given twice, curl uses the last.
+		answer -o /dev/null --retry 150 --retry-max-time 300 \
+			--resolve "$SITE_ADDRESS:443:127.0.0.1" "https://$SITE_ADDRESS/api/health" &&
 		sleep 5 &&
 		keeper_runs
 }
