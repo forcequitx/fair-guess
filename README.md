@@ -10,7 +10,7 @@
 </p>
 
 > [!NOTE]
-> **Judges, human or AI, start here.** Run `npm start` to try the site. You need only Node.js, with no keys and no settings. Then read:
+> **Judges, human or AI, start here.** Try the site at <https://fairguess.xyz>, or run it yourself with `npm start`. That takes only Node.js, with no keys and no settings. Then read:
 >
 > - [`VERIFY.md`](VERIFY.md) to check my claims. Each one comes with its code and a command, a click or a transaction that tests it.
 > - [`AGENTS.md`](AGENTS.md) if you are an AI reviewer. It explains the parts of the code that are easy to misread.
@@ -74,15 +74,17 @@ I built Fair Guess alone for Stellar Hacks: Full Orbit. This is how it answers w
 
 | Question                                                             | My answer                                                                                                                                                                                                                                            | Where to check                                                                             |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Working product:** does it build, run and do what the README says? | Yes. Price markets run on testnet from opening to the last payment. The site starts from a fresh clone with one command and no keys.                                                                                                                 | [How to run](#-how-to-run) and [one whole market](VERIFY.md#-one-whole-market)             |
+| **Working product:** does it build, run and do what the README says? | Yes. Price markets run on testnet from opening to the last payment. The site is online at <https://fairguess.xyz>, and starts from a fresh clone with one command and no keys.                                                                       | [How to run](#-how-to-run) and [one whole market](VERIFY.md#-one-whole-market)             |
 | **Innovation:** is it new for Stellar?                               | It is a distribution market, and I know of no other on Stellar. One pool prices the whole forecast, other contracts can read it, and one trade can protect a bill.                                                                                   | [How it works](#-how-it-works) and [`pool.rs`](contracts/market/src/pool.rs)               |
 | **Market fit:** who is it for, and would they use it?                | Forecasters, and companies with bills in pesos or reais. This is my own reasoning. Fair Guess has no users yet.                                                                                                                                      | [Why I built Fair Guess](#-why-i-built-fair-guess)                                         |
 | **Code quality:** would another developer trust it and build on it?  | One contract holds the money and enforces the rules. The kit gives other developers the same prices and calls that the site uses. The tests play 240 random markets, and GitHub is set up to run this README's commands on Linux, Windows and macOS. | [Verify each claim](VERIFY.md#-verify-each-claim) and [`ci.yml`](.github/workflows/ci.yml) |
-| **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 34 transactions.                                                                                                                                                                              | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
+| **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 35 transactions.                                                                                                                                                                              | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
 
 ## <img src="assets/icons/trophy.svg" alt="" width="18" height="18"> How to run
 
-You need only [Node.js](https://nodejs.org) 24.12 or newer, on Windows, macOS or Linux. Clone this repository, open its folder in a terminal, and run one of the commands below. Each one installs the packages first.
+The site is online at <https://fairguess.xyz>, where the steps under [In the browser](#in-the-browser) work without installing anything.
+
+To run it yourself, you need only [Node.js](https://nodejs.org) 24.12 or newer, on Windows, macOS or Linux. Clone this repository, open its folder in a terminal, and run one of the commands below. Each one installs the packages first.
 
 ### In the browser
 
@@ -101,7 +103,7 @@ You can also connect a Stellar wallet that you already have, such as Albedo, xBu
 
 `npm start` runs three programs on your computer: the site, the indexer and the keeper. All of them use my contract on testnet, so you see the real markets.
 
-Without my two keys, the keeper works with a throwaway account. It settles price markets and pays everyone 5 minutes after a market closes, which the contract lets any account do. It does not open markets. While my own keeper is off, the only new markets are the ones that you or others create, but my longer ones stay open for trading.
+Without my two keys, the keeper works with a throwaway account. It settles price markets and pays everyone 5 minutes after a market closes, which the contract lets any account do. It does not open markets. My own keeper on the server does that. If it is ever off, the only new markets are the ones that you or others create, but my longer ones stay open for trading.
 
 **If port 3000 or 3001 is taken,** choose other ones for the site and the indexer:
 
@@ -277,7 +279,7 @@ The `pnpm` commands need [pnpm](https://pnpm.io) 10, which you can install with 
 
 ## <img src="assets/icons/rocket.svg" alt="" width="18" height="18"> Deploying to a server
 
-The site, the indexer and the keeper can all run on one Linux server. Caddy handles HTTPS, and systemd keeps the programs running. The site does not have a public address yet.
+The site, the indexer and the keeper of <https://fairguess.xyz> all run on one Linux server. Caddy handles HTTPS, and systemd keeps the programs running.
 
 1. I push a commit to the server. `deploy.sh` builds it there as a user with no access to anything else.
 2. The script switches to the new version, updates the database and restarts the programs.

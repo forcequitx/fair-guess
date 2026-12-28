@@ -10,12 +10,12 @@ Start with the [README](README.md). AI reviewers should also read [AGENTS.md](AG
 
 ## <img src="assets/icons/download-simple.svg" alt="" width="18" height="18"> Before you start
 
-| You have   | Do this                                                                      | You need                                                                                          |
-| ---------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| 2 minutes  | Open the transactions of [one whole market](#-one-whole-market)              | A browser                                                                                         |
-| 5 minutes  | Run `npm start` and trade a range, as in [How to run](README.md#-how-to-run) | [Node.js](https://nodejs.org) 24.12 or newer                                                      |
-| 5 minutes  | Compare the code on testnet with this repository, claim 5                    | [Rust](https://rustup.rs) and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30 |
-| 15 minutes | Run `npm run demo`, which plays and attacks a new market, claim 9            | Node.js                                                                                           |
+| You have   | Do this                                                                             | You need                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 2 minutes  | Open the transactions of [one whole market](#-one-whole-market)                     | A browser                                                                                         |
+| 5 minutes  | Trade a range on <https://fairguess.xyz>, as in [How to run](README.md#-how-to-run) | A browser                                                                                         |
+| 5 minutes  | Compare the code on testnet with this repository, claim 5                           | [Rust](https://rustup.rs) and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30 |
+| 15 minutes | Run `npm run demo`, which plays and attacks a new market, claim 9                   | Node.js                                                                                           |
 
 - **If you only want to read,** open the files named under each claim.
 - **If you want to run the checks,** use a terminal in the main folder of this repository. On Windows, use the Git Bash that comes with [Git](https://git-scm.com/downloads/win). No command needs a key.
@@ -39,7 +39,7 @@ curl http://localhost:3000/api/health
 
 > **Code:** `trade` in [`lib.rs`](contracts/market/src/lib.rs), `fill` in [`pool.rs`](contracts/market/src/pool.rs), `buy` in [`trade.ts`](packages/kit/src/trade.ts)<br>
 > **Look for:** an order names the first and the last range and a number of shares. `trade` takes a list of orders and asks the trader for permission once. All orders succeed, or none does.<br>
-> **Check:** [this transaction](https://stellar.expert/explorer/testnet/tx/0aad29a50f30e7b0c430afe7a2d20d07b28e86f41e53a9b035a48b7a682f8308) bought six ranges for $10. On the local site, drag over several columns and buy: the wallet signs once, and the chosen columns grow while the others shrink.
+> **Check:** [this transaction](https://stellar.expert/explorer/testnet/tx/0aad29a50f30e7b0c430afe7a2d20d07b28e86f41e53a9b035a48b7a682f8308) bought six ranges for $10. On the site, drag over several columns and buy: the wallet signs once, and the chosen columns grow while the others shrink.
 
 **3. One pool prices every range, and all chances add up to exactly 100%**
 
@@ -134,7 +134,7 @@ npm run demo
 
 > **Code:** `settle_event` in [`lib.rs`](contracts/market/src/lib.rs), `outcomeOf` in [`polymarket.ts`](apps/keeper/src/polymarket.ts)<br>
 > **Look for:** only the resolver, one address set when the contract was deployed, can post the result. It passes the number of a range, never a free value, and it has no power over price markets. The keeper posts only when one range has won on Polymarket, all others have lost, and the ranges are still the saved ones.<br>
-> **Check:** the command runs `the_resolver_can_only_name_a_saved_range_once_after_the_close`. The contract cannot see whether the range matches Polymarket. For that, every event market on the site links to the question it follows.
+> **Check:** the command runs `the_resolver_can_only_name_a_saved_range_once_after_the_close`. On testnet, my keeper posted 11°C as [the result of market 27](https://stellar.expert/explorer/testnet/tx/493ec515ae56c6d5d28ea6d5cc785ace488830912525f8d1e4b0e14bf1d30585), the highest temperature in Tokyo on December 28. The contract cannot see whether the range matches Polymarket. For that, every event market on the site links to [the question it follows](https://polymarket.com/event/highest-temperature-in-tokyo-on-december-28-2026).
 
 ```sh
 cargo test --locked --manifest-path contracts/Cargo.toml the_resolver_can_only
@@ -188,10 +188,10 @@ git grep -nwE "S[A-Z2-7]{55}"
 
 > **Code:** [`server.ts`](apps/indexer/src/server.ts), [`config.ts`](apps/indexer/src/config.ts) of the indexer<br>
 > **Look for:** the server answers `GET` and nothing else, and its settings have no key. Even a broken indexer could not touch any money.<br>
-> **Check:** while `npm start` runs, the command answers with the status 405 and "Only GET is allowed here."
+> **Check:** the command answers with the status 405 and "Only GET is allowed here."
 
 ```sh
-curl -X POST http://localhost:3000/api/markets
+curl -X POST https://fairguess.xyz/api/markets
 ```
 
 **16. The repository began during the hackathon**
@@ -270,11 +270,10 @@ I created this market on the page `/create` with a new test wallet, as in claim 
 
 ## <img src="assets/icons/warning.svg" alt="" width="18" height="18"> What you cannot check yet
 
-1. **No event market has been settled on testnet with this contract, and no refund has reached a trader.** On December 28, 2026, 25 short price markets were refunded, because nobody settled them within a day and Reflector no longer had their prices. None of them had a trade, so only the pools went back. An event market that is settled, and a refund paid to a trader, have still not happened. The tests in claims 7 and 10 cover these two cases.
+1. **No trader has been paid from an event market on testnet with this contract, and no refund has reached a trader.** On December 28, 2026, 25 short price markets were refunded, because nobody settled them within a day and Reflector no longer had their prices. My keeper settled the first four event markets on the same day. None of these markets had a trade, so only the pools went back. Traders of event markets are paid by the same function as those of price markets, and the tests in claim 7 cover the refund.
 2. **You have to trust me with event results.** The contract checks that the result is a saved range, but it cannot check that it matches Polymarket. You can compare the two pages yourself.
-3. **The site has no public address yet,** so you have to run it on your own computer.
-4. **Nobody has audited the contract.** All of the money is test money.
-5. **Nobody but me has used it yet.** What the README says about its users is my own reasoning.
+3. **Nobody has audited the contract.** All of the money is test money.
+4. **Nobody but me has used it yet.** What the README says about its users is my own reasoning.
 
 ## <img src="assets/icons/shield-check.svg" alt="" width="18" height="18"> The contract
 
@@ -314,7 +313,7 @@ stellar contract invoke --network testnet --send=no \
 
 ## <img src="assets/icons/gear.svg" alt="" width="18" height="18"> The API
 
-The indexer copies the contract and answers under `/api`, on the local site at <http://localhost:3000/api/markets>. It takes `GET` requests, needs no key, and any website may read it. The local site explains every field at <http://localhost:3000/docs/data-api>, and the code is in [`routes.ts`](apps/indexer/src/routes.ts).
+The indexer copies the contract and answers under `/api`, for example at <https://fairguess.xyz/api/markets>. It takes `GET` requests, needs no key, and any website may read it. The site explains every field at <https://fairguess.xyz/docs/data-api>, and the code is in [`routes.ts`](apps/indexer/src/routes.ts).
 
 | Address                            | Answer                                                                                                    |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -364,7 +363,7 @@ The indexer copies the contract and answers under `/api`, on the local site at <
 - **What the Fair Guess server receives:** the IP address, and the address of a connected wallet, to look up its positions and the markets that it created. It counts requests in memory to prevent overload, and saves none of this.
 - **What others receive:** the browser connects to the Stellar RPC server, Horizon and Friendbot. The list of wallets loads its icons from stellar.creit.tech, uni.onekey-asset.com and scopuly.com. These receive the IP address, and the services of Stellar also the address of the wallet.
 
-The privacy page of the site, <http://localhost:3000/privacy>, says the same.
+The privacy page of the site, <https://fairguess.xyz/privacy>, says the same.
 
 ## <img src="assets/icons/question.svg" alt="" width="18" height="18"> Glossary
 
