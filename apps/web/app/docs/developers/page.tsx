@@ -1,4 +1,5 @@
 import { CodeIcon, CubeIcon, DatabaseIcon, LightningIcon, PlugsIcon } from "@phosphor-icons/react/ssr";
+import Link from "next/link";
 
 import { Callout } from "@/components/docs/Callout";
 import { CodeBlock } from "@/components/docs/CodeBlock";
@@ -10,7 +11,7 @@ import { CRYPTO_FEED, CURRENCY_FEED, PUBLIC_RPC_URL, USDC_ISSUER } from "@fair-g
 import { READ_WITH_API, READ_WITH_CLI, READ_WITH_KIT } from "@/lib/code-samples";
 import { docsMetadata } from "@/lib/docs-pages";
 import { contractUrl } from "@/lib/explorer";
-import { SITE } from "@/lib/site";
+import { REPOSITORY_URL, SITE } from "@/lib/site";
 import { CONTRACT_ID } from "@/lib/stellar/config";
 
 const PATH = "/docs/developers";
@@ -32,8 +33,9 @@ const PARTS = [
           ]}
         />
         <Callout>
-          The TypeScript kit is part of the Fair Guess repository, in the folder <code>packages/kit</code>. It
-          is not on npm.
+          The TypeScript kit is not on npm. The{" "}
+          <ExternalLink href={REPOSITORY_URL}>Fair Guess repository</ExternalLink> holds it, and{" "}
+          <Link href="/docs/kit#install">Get the kit</Link> shows how to add it to a project.
         </Callout>
       </>
     ),

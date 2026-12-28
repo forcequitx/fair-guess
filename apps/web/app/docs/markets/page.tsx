@@ -43,8 +43,15 @@ const PARTS = [
         <p>
           The Fair Guess server creates these markets by itself. The length of a short crypto market is the
           time it can be traded. The result follows 5 minutes after trading stops, and 20 minutes after it in
-          a market of 1 hour. For events, the server uses questions that already exist on Polymarket, with the
-          same ranges. Every market page names its source and links to it.
+          a market of 1 hour.
+        </p>
+        <p>
+          The longer lengths are rounded. A market of 1 day closes at 17:00 UTC, so it lasts between 20 and 44
+          hours. A currency market closes on a workday, so it can be a few days shorter than its name says.
+        </p>
+        <p>
+          For events, the server uses questions that already exist on Polymarket, with the same ranges. Every
+          market page names its source and links to it.
         </p>
       </>
     ),
@@ -54,10 +61,11 @@ const PARTS = [
     title: "Community markets",
     content: (
       <p>
-        Anyone can <Link href="/docs/create-a-market">create a market</Link> on the same coins and currencies,
-        with a result within a day for a coin and within a month for a currency. These markets carry the label
-        “Community”. The contract applies the same rules to them, and their result comes from Reflector as
-        well. Their creator chooses the first forecast, supplies the pool and receives the fees.
+        Anyone can <Link href="/docs/create-a-market">create a market</Link> on the same coins and currencies.
+        On the site, the result of a coin comes within about a day, and that of a currency within about a
+        month. A program that calls the contract can choose 8 minutes to 90 days. These markets carry the
+        label “Community”. The contract applies the same rules to them, and their result comes from Reflector
+        as well. Their creator chooses the first forecast, supplies the pool and receives the fees.
       </p>
     ),
   },
@@ -82,11 +90,19 @@ const PARTS = [
     id: "opening-chances",
     title: "The first forecast",
     content: (
-      <p>
-        A price market opens with its highest chances around the current price. Whoever creates it chooses how
-        far the other chances spread. An event market opens with the odds that the same question has on
-        Polymarket at that moment. From then on, only trades change the forecast.
-      </p>
+      <>
+        <p>
+          A price market of Fair Guess, or one created on the site, opens with its highest chances around the
+          current price. Its creator chooses how far the other chances spread. A program that calls the
+          contract can set any first chances, so the first forecast of a Community market can be far from the
+          price.
+        </p>
+        <p>
+          An event market opens close to the odds that the same question has on Polymarket at that moment. All
+          ranges share 5% of the chance evenly, so that none starts almost impossible. From then on, only
+          trades change the forecast.
+        </p>
+      </>
     ),
   },
   {

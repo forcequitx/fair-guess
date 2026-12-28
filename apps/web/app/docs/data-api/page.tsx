@@ -35,7 +35,7 @@ const PARTS = [
         />
         <p>
           Requests use <code>GET</code> and need no key. The pages of any website can send them too. The
-          chances are shortened in this answer.
+          chances and the rates are shortened in this answer.
         </p>
       </>
     ),
@@ -55,7 +55,7 @@ const PARTS = [
             </>,
           ],
           [code("/markets/{id}"), "One market, with or without a result"],
-          [code("/markets/{id}/events"), "Everything that happened in one market"],
+          [code("/markets/{id}/events"), "The opening, the trades, the end and the payouts of one market"],
           [
             code("/results"),
             <>
@@ -144,7 +144,13 @@ const PARTS = [
               "The markets that changed, the accounts whose positions changed, and new prices",
             ],
             [code("alive"), "Sent every 20 seconds, so that a dead connection can be noticed"],
-            [code("reset"), "Too much has changed to send. The markets have to be read again."],
+            [
+              code("reset"),
+              <>
+                Too much has changed to send, or <code>since</code> is higher than the latest change. The
+                markets have to be read again.
+              </>,
+            ],
           ]}
         />
       </>
@@ -166,10 +172,10 @@ const PARTS = [
             [code("hash"), "The transaction on Stellar"],
             [code("trader"), "The account, or null"],
             [code("chances"), "The chance of each range after the event, from 0 to 1, or null"],
-            [code("orders"), "The ranges and shares of a trade. Sales are negative."],
+            [code("orders"), "The ranges and shares of a trade, or null. Sales are negative."],
             [
               code("amount"),
-              "The cost of a trade with its fee, or a payout, in units of USDC with 7 decimals. Sales are negative.",
+              "The cost of a trade with its fee, a payout, or null. It counts units of USDC with 7 decimals, and sales are negative.",
             ],
           ]}
         />

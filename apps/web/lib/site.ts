@@ -12,3 +12,5 @@ export const SITE = {
     "The first distribution market on Stellar, a new kind of prediction market. Traders pick a range around their best guess, and win if the result lands inside. On testnet.",
   url: new URL(siteUrl),
 };
+
+export const REPOSITORY_URL = "https://github.com/forcequitx/fair-guess";

@@ -2,10 +2,15 @@ import { Callout } from "@/components/docs/Callout";
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { DocsPage } from "@/components/docs/DocsPage";
 import { DocsTable } from "@/components/docs/DocsTable";
+import { ExternalLink } from "@/components/ui/ExternalLink";
 import { FORECAST_CALL, FORECAST_CLIENT } from "@/lib/code-samples";
 import { docsMetadata } from "@/lib/docs-pages";
+import { contractUrl } from "@/lib/explorer";
+import { REPOSITORY_URL } from "@/lib/site";
 
 const PATH = "/docs/forecasts-in-contracts";
+
+const EXAMPLE_CONTRACT_ID = "CABHVKRHVNJQF2GZELEIMB7RWOYJYZSU2WLO2EYUXM7WQNMXDD4BOL7M";
 
 export const metadata = docsMetadata(PATH);
 
@@ -62,9 +67,10 @@ const PARTS = [
     content: (
       <>
         <p>
-          The folder <code>contracts/forecast-reader</code> of the repository holds a small contract that is
-          also on testnet. It reads a peso market and answers how many dollars are enough for a bill in 50 and
-          in 85 of 100 cases.
+          The folder <code>contracts/forecast-reader</code> of the{" "}
+          <ExternalLink href={REPOSITORY_URL}>Fair Guess repository</ExternalLink> holds a small contract that
+          is also <ExternalLink href={contractUrl(EXAMPLE_CONTRACT_ID)}>on testnet</ExternalLink>. It reads a
+          peso market and answers how many dollars are enough for a bill in 50 and in 85 of 100 cases.
         </p>
         <Callout isWarning>
           A forecast follows the trades in the market, so a large trade can move it for a moment. A contract

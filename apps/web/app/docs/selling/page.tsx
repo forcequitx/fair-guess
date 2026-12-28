@@ -60,8 +60,8 @@ const PARTS = [
     title: "What a sale brings",
     content: (
       <p>
-        Shares are sold at the current chance, less the fee of 1%. If the chance has fallen since the
-        purchase, the sale brings less than was paid.
+        A sale starts at the current chance and lowers it while it is filled, so the average price is a little
+        lower. The fee is 1%. If the chance has fallen since the purchase, the sale brings less than was paid.
       </p>
     ),
   },

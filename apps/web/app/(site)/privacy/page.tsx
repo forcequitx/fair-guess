@@ -33,7 +33,7 @@ const PARTS = [
             The key of a test wallet. It works only on testnet and never leaves the browser. The address of a
             test wallet must not receive real money.
           </li>
-          <li>Bill details. They are neither saved nor sent.</li>
+          <li>The bill and the budget, as they are typed. They are not saved.</li>
         </ul>
         <p>Clearing the data of this site in the browser removes all of this.</p>
       </>
@@ -45,8 +45,8 @@ const PARTS = [
     content: (
       <p>
         Trades, payments and the creation of a market are transactions on Stellar. Anyone can see them
-        together with the wallet address, and nobody can delete them. The size and shape of a trade that
-        protects a bill can give an indication of the bill.
+        together with the wallet address, and nobody can delete them. The size of a bill can be worked out
+        from the trade that protects it.
       </p>
     ),
   },
@@ -62,9 +62,10 @@ const PARTS = [
           IP address for one minute and its open connections. These counts stay in memory and are never saved.
         </li>
         <li>
-          The browser connects directly to services of the Stellar network: an RPC server to check and send
-          transactions, Horizon for the balances and the test exchange, and Friendbot for test XLM. They
-          receive the IP address and the wallet address.
+          The browser connects directly to services of the Stellar network: an RPC server to look up prices
+          and to check and send transactions, Horizon for the balances and the test exchange, and Friendbot
+          for test XLM. They receive the IP address and the wallet address. The RPC server also receives each
+          planned trade to give its price, before anything is signed.
         </li>
         <li>
           The list of wallets loads its icons from stellar.creit.tech, uni.onekey-asset.com and scopuly.com

@@ -1,4 +1,4 @@
-import { SITE } from "@/lib/site";
+import { REPOSITORY_URL, SITE } from "@/lib/site";
 import { CONTRACT_ID, KEEPER_ADDRESS } from "@/lib/stellar/config";
 
 /** The code of the documentation. The peso market stays open for a month, and readers put in their own number. */
@@ -28,6 +28,18 @@ stellar contract invoke \\
 
 export const READ_WITH_API = `# The chances of all ranges are in "chances", from 0 to 1
 curl "${API_URL}/markets/${EXAMPLE_ID}"`;
+
+export const KIT_INSTALL = `git clone ${REPOSITORY_URL}.git
+cd fair-guess
+npx --yes pnpm@10 install --filter @fair-guess/kit
+
+# Your own project, next to the repository
+cd ..
+mkdir my-app
+cd my-app
+npm init -y
+npm pkg set type=module
+npm install ../fair-guess/packages/kit`;
 
 export const KIT_SETUP = `import { PUBLIC_RPC_URL } from "@fair-guess/kit/addresses";
 import { connect } from "@fair-guess/kit/network";

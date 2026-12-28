@@ -2,8 +2,18 @@ import { Callout } from "@/components/docs/Callout";
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { DocsPage } from "@/components/docs/DocsPage";
 import { DocsTable } from "@/components/docs/DocsTable";
-import { KIT_BILL, KIT_CREATE, KIT_ESTIMATE, KIT_READ, KIT_SEND, KIT_SETUP } from "@/lib/code-samples";
+import { ExternalLink } from "@/components/ui/ExternalLink";
+import {
+  KIT_BILL,
+  KIT_CREATE,
+  KIT_ESTIMATE,
+  KIT_INSTALL,
+  KIT_READ,
+  KIT_SEND,
+  KIT_SETUP,
+} from "@/lib/code-samples";
 import { docsMetadata } from "@/lib/docs-pages";
+import { REPOSITORY_URL } from "@/lib/site";
 
 const PATH = "/docs/kit";
 
@@ -13,13 +23,33 @@ const code = (name: string) => <code key={name}>{name}</code>;
 
 const PARTS = [
   {
+    id: "install",
+    title: "Get the kit",
+    content: (
+      <>
+        <p>
+          The kit is not on npm. The <ExternalLink href={REPOSITORY_URL}>Fair Guess repository</ExternalLink>{" "}
+          holds it in the folder <code>packages/kit</code>. With Node.js 24.12 or newer, these commands
+          download it and link it to a new project.
+        </p>
+        <CodeBlock samples={[{ name: "Terminal", language: "shell", code: KIT_INSTALL }]} />
+        <p>
+          The project uses the files in the folder of the repository, so that folder must stay. A sample is
+          saved as a file, such as <code>chain.ts</code>, and runs with <code>node chain.ts</code>. To check
+          the types, <code>tsconfig.json</code> needs <code>allowImportingTsExtensions</code> and{" "}
+          <code>noEmit</code>.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "setup",
     title: "Set up the connection",
     content: (
       <>
         <p>
-          The kit is the package <code>@fair-guess/kit</code> in the Fair Guess repository. The app, the
-          keeper and the tests use the same package. Every function is imported from the file it belongs to.
+          The app, the keeper and the tests use the same package, <code>@fair-guess/kit</code>. Every function
+          is imported from the file it belongs to.
         </p>
         <CodeBlock samples={[{ name: "chain.ts", language: "typescript", code: KIT_SETUP }]} />
       </>

@@ -95,7 +95,7 @@ const PARTS = [
               ["20", code("TradingEnded"), "Trading in this market is over"],
               ["21", code("QuoteExpired"), "The trade arrived after its own time limit"],
               ["22", code("OrderInvalid"), "An order names ranges or shares that are not possible"],
-              ["23", code("ForecastLimit"), "The trade would make another range almost impossible"],
+              ["23", code("ForecastLimit"), "The trade would make a range almost impossible"],
               ["24", code("TradeTooSmall"), "The trade is below $0.10"],
               ["25", code("CostAboveLimit"), "The price has risen above max_cost"],
               ["26", code("NotEnoughShares"), "The trader does not hold the shares to sell"],

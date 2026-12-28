@@ -57,7 +57,7 @@ The commands are for Debian or Ubuntu, and run as root. The server needs at leas
    Never use a key that holds money on the main network. The keeper needs both keys, so a hostile package inside it could read them. It could then spend the test money of the keeper and post wrong results for event markets. The results of price markets come from Reflector, and neither key can change them.
 
 5. Point the web address at the server, and the same address with `www.` in front, which Caddy sends on to the site.
-6. If the server has no other site, put `server/caddy/Caddyfile` at `/etc/caddy/Caddyfile`. If it has one, add the line `import sites/*.caddy` to the end of its Caddyfile instead, and `admin off` to the options at its top. Otherwise every program on the server can change all sites through Caddy's control port 2019. `caddy reload` uses this port too, so from then on a change of the Caddyfile needs `systemctl restart caddy`.
+6. If the server has no other site, put `server/caddy/Caddyfile` at `/etc/caddy/Caddyfile`. If it has one, add the line `import sites/*.caddy` to the end of its Caddyfile instead, and copy `admin off` and the `log default` block from `server/caddy/Caddyfile` into the options at its top. Without the block, Caddy logs the address of a visitor whose request failed. Without `admin off`, every program on the server can change all sites through Caddy's control port 2019. `caddy reload` uses this port too, so from then on a change of the Caddyfile needs `systemctl restart caddy`.
 7. Deploy the first version, as below.
 
 ## Deploying a version
@@ -111,15 +111,15 @@ bash /srv/fair-guess/deploy.sh
 
 **After a reset of testnet:**
 
-1. Put the contracts on testnet again. `RESOLVER_ADDRESS` is the public address that belongs to `RESOLVER_SECRET`:
+1. Check that the addresses of Reflector's two feeds in `packages/kit/src/addresses.ts` are still those in Reflector's documentation, because a new contract keeps them forever. Then put the contracts on testnet again. `RESOLVER_ADDRESS` is the public address that belongs to `RESOLVER_SECRET`:
 
    ```sh
    pnpm build:contracts
    RESOLVER_ADDRESS=G… pnpm deploy:contracts
    ```
 
-2. Write the new address of the market contract into `server/public.env`, `apps/web/.env.development` and `apps/indexer/.env.development`, and the new addresses of both contracts into the README and `VERIFY.md`.
-3. On the server, stop the indexer and delete `history.db*` in `/var/lib/fair-guess-indexer`, because the old markets are gone.
+2. Write the new address of the market contract into `server/public.env`, `apps/web/.env.development` and `apps/indexer/.env.development`, and the new addresses of both contracts into the README and `VERIFY.md`. The address of the example contract is also in `apps/web/app/docs/forecasts-in-contracts/page.tsx`.
+3. On the server, stop the indexer and delete `history.db*` in `/var/lib/fair-guess-indexer`, because the old markets are gone. On every computer that has used `npm start`, delete `apps/indexer/history.db*` too.
 4. Deploy the new commit. The keeper opens the markets by itself.
 5. The examples in `apps/web/lib/code-samples.ts` and the commands in `VERIFY.md` use market 21, a peso market. Write the number of a new peso market there, replace the sample answers and the links to transactions, and deploy again. The example for the markets of a creator uses market 427 and the address that created it, so replace these too.
 

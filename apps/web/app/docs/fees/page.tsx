@@ -85,8 +85,8 @@ const PARTS = [
           </tbody>
         </table>
         <p>
-          The site is a little stricter in two places. It takes purchases from $1, and the markets it creates
-          run between 15 minutes and 1 month.
+          The site is a little stricter in two places. It takes purchases from $1, and the markets that
+          visitors create on it run between 15 minutes and 1 month.
         </p>
         <p>
           Trading in a price market also ends at least 5 minutes before the close. A purchase cannot push any

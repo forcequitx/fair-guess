@@ -22,8 +22,8 @@ const PARTS = [
     content: (
       <>
         <p>
-          Every action in the app goes through one public contract on Stellar testnet. Anyone can read it,
-          trade with it and create price markets in it directly.
+          Every market, trade and payout in the app goes through one public contract on Stellar testnet.
+          Anyone can read it, trade with it and create price markets in it directly.
         </p>
         <p>
           <code>{CONTRACT_ID}</code>
@@ -55,7 +55,7 @@ const PARTS = [
                 [
                   named("create_event_market"),
                   "Resolver",
-                  "Creates a market on a Polymarket question, with its ranges and odds.",
+                  "Creates a market on a Polymarket question, with its ranges and close to its odds.",
                 ],
                 [named("trade"), "Anyone", "Buys or sells shares of any ranges, all in one transaction."],
                 [named("settle"), "Anyone", "Settles a closed price market from the price feed."],

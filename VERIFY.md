@@ -10,12 +10,12 @@ Start with the [README](README.md). AI reviewers should also read [AGENTS.md](AG
 
 ## <img src="assets/icons/download-simple.svg" alt="" width="18" height="18"> Before you start
 
-| You have   | Do this                                                                             | You need                                                                                          |
-| ---------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| 2 minutes  | Open the transactions of [one whole market](#-one-whole-market)                     | A browser                                                                                         |
-| 5 minutes  | Trade a range on <https://fairguess.xyz>, as in [How to run](README.md#-how-to-run) | A browser                                                                                         |
-| 5 minutes  | Compare the code on testnet with this repository, claim 5                           | [Rust](https://rustup.rs) and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30 |
-| 15 minutes | Run `npm run demo`, which plays and attacks a new market, claim 9                   | Node.js                                                                                           |
+| You have   | Do this                                                                             | You need                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 2 minutes  | Open the transactions of [one whole market](#-one-whole-market)                     | A browser                                                                                             |
+| 5 minutes  | Trade a range on <https://fairguess.xyz>, as in [How to run](README.md#-how-to-run) | A browser                                                                                             |
+| 5 minutes  | Compare the code on testnet with this repository, claim 5                           | [Rust](https://rustup.rs) and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.0.1 |
+| 15 minutes | Run `npm run demo`, which plays and attacks a new market, claim 9                   | Node.js                                                                                               |
 
 - **If you only want to read,** open the files named under each claim.
 - **If you want to run the checks,** use a terminal in the main folder of this repository. On Windows, use the Git Bash that comes with [Git](https://git-scm.com/downloads/win). No command needs a key.
@@ -28,7 +28,7 @@ Start with the [README](README.md). AI reviewers should also read [AGENTS.md](AG
 
 > **Code:** [`scripts/run.mjs`](scripts/run.mjs), [`scripts/src/start.ts`](scripts/src/start.ts), [`apps/web/.env.development`](apps/web/.env.development), [`apps/indexer/.env.development`](apps/indexer/.env.development)<br>
 > **Look for:** `run.mjs` needs nothing but Node.js. It installs the packages from the lockfile, then `start.ts` runs the site, the indexer and the keeper. The two settings files contain only public settings, such as addresses.<br>
-> **Check:** run the first command and leave it running. Run the second one in another terminal. It shows how many seconds the indexer is behind the network, which should be a small number, such as `{"secondsBehind":4}`.
+> **Check:** run the first command and leave it running. When it says `Fair Guess is running.`, run the second one in another terminal. It shows how many seconds the indexer is behind the network, which should be a small number, such as `{"secondsBehind":4}`. On the first start, the number is very large until the indexer has copied the markets, which takes up to a minute.
 
 ```sh
 npm start
@@ -70,7 +70,7 @@ cargo test --locked --manifest-path contracts/Cargo.toml the_vault_covers
 **5. The code on testnet is the code in this repository, and nobody can replace it**
 
 > **Code:** [`contracts/`](contracts), [`rust-toolchain.toml`](rust-toolchain.toml)<br>
-> **Look for:** `rust-toolchain.toml` makes Rust use the same compiler that I used. On Stellar, only a contract itself can change its own code, by calling `update_current_contract_wasm`. The contract also has no function for an owner: its four addresses are written once, by the constructor.<br>
+> **Look for:** `rust-toolchain.toml` makes Rust use the same compiler that I used. The Stellar CLI must be version 30.0.1, because it writes its own version into the contract, which changes the hash. On Stellar, only a contract itself can change its own code, by calling `update_current_contract_wasm`. The contract also has no function for an owner: its four addresses are written once, by the constructor.<br>
 > **Check:** the first command builds both contracts and prints the hash of each, which is like a fingerprint. The next two commands ask testnet for the hashes there. They should match. The last command should find nothing.
 
 ```sh
@@ -90,7 +90,7 @@ I compared these hashes with a build on Windows. The [Testnet workflow](.github/
 **6. The result of a price market comes only from Reflector, and is the same whoever settles**
 
 > **Code:** `closing_rate` in [`price_feed.rs`](contracts/market/src/price_feed.rs), `settle` in [`lib.rs`](contracts/market/src/lib.rs)<br>
-> **Look for:** `settle` takes the number of a market and nothing else. The contract asks Reflector for each price by its exact time, not for the latest one, so waiting for a better moment changes nothing.<br>
+> **Look for:** `settle` takes the number of a market and nothing else. The contract asks Reflector for each price by its exact time, not for the latest one, so settling later gives the same result. Reflector keeps its prices for less than a day. After that, the market can only be refunded, as in claim 7.<br>
 > **Check:** the command runs `the_result_is_the_middle_price_whenever_someone_settles`. In [this transaction](https://stellar.expert/explorer/testnet/tx/8aa59abcc7262492c52e4f92044d328ca68313c58ee9b7b3d0e2544f80269aa9), my keeper settled five markets at once, 45 seconds after they closed.
 
 ```sh
@@ -111,7 +111,7 @@ cargo test --locked --manifest-path contracts/Cargo.toml refund
 
 > **Code:** `claim` and `withdraw_pool` in [`lib.rs`](contracts/market/src/lib.rs)<br>
 > **Look for:** anyone can call both functions, but `claim` pays the trader of the position and `withdraw_pool` the creator of the market, never the caller. The pool goes back only when no position is unpaid. If a trader cannot receive money, it waits for them and does not hold up the others (`a_failed_payment_waits_and_does_not_block_the_pool` in [`price_markets.rs`](contracts/market/src/tests/price_markets.rs)).<br>
-> **Check:** the command asks for the pool of the open peso market. The contract refuses with `Error(Contract, #40)`, which is `NotFinished` in [`errors.rs`](contracts/market/src/errors.rs). In [this transaction](https://stellar.expert/explorer/testnet/tx/bbc287bbd5a245c8dae5112bf83be7519488364021cae8f5f850d969f6918d7d), one trader started the payment of another.
+> **Check:** the command asks for the pool of the open peso market. The contract refuses with `Error(Contract, #40)`, which is `NotFinished` in [`errors.rs`](contracts/market/src/errors.rs). In [this transaction](https://stellar.expert/explorer/testnet/tx/bdbef944a25c0307930e0cee16d5d64289c04c29b45f45171245eb8caa7d3d20), my keeper started the payment, and the $16.50 went to the trader.
 
 ```sh
 stellar contract invoke --network testnet --send=no \
@@ -247,12 +247,12 @@ These transactions show the same steps in daily use, through the site, my progra
 | A bill of 400,000 pesos protected, nine ranges in one trade                                                                                         | [b2d92f3b](https://stellar.expert/explorer/testnet/tx/b2d92f3b7cca162f8b5dbbabac3c9c293b9decd85577bdec56361454d9804d8c) |
 | The keeper opened 6 currency markets, two on the peso                                                                                               | [d4bebef4](https://stellar.expert/explorer/testnet/tx/d4bebef4709729d9721ffb9a859f90a391861f646ec3993e747d798cc121aeae) |
 | The keeper opened 8 short crypto markets                                                                                                            | [a456f457](https://stellar.expert/explorer/testnet/tx/a456f457edaeb6eeaaf39deede9d06aefdec25418ff91e9fed2589e195b1534d) |
-| The keeper opened a market from Polymarket's odds                                                                                                   | [89f64a89](https://stellar.expert/explorer/testnet/tx/89f64a892c5126307069a2583ecaf390ee842feec22991fb56ae5c6ccb05b6ca) |
+| The keeper opened a market close to Polymarket's odds                                                                                               | [89f64a89](https://stellar.expert/explorer/testnet/tx/89f64a892c5126307069a2583ecaf390ee842feec22991fb56ae5c6ccb05b6ca) |
 | The keeper settled five 5-minute markets from Reflector's prices, 45 seconds after they closed                                                      | [8aa59abc](https://stellar.expert/explorer/testnet/tx/8aa59abcc7262492c52e4f92044d328ca68313c58ee9b7b3d0e2544f80269aa9) |
 | The keeper of `npm start` settled five 1-day markets in one call, each from the median of 12 Reflector prices, with a throwaway account and no keys | [2c907faf](https://stellar.expert/explorer/testnet/tx/2c907fafbd52e4c3eedd0d399ca3c2062f63028afbfab5431912e613c012352f) |
 | A short market refunded because Reflector no longer had its prices, its $1,000 pool back to my keeper                                               | [1236b715](https://stellar.expert/explorer/testnet/tx/1236b7155d7aaaf7a7566775bd2d1ffd86a0e328adeef21f2829dc80e11f6b06) |
 | The keeper paid $16.50 for the $10 in the Bitcoin market above                                                                                      | [bdbef944](https://stellar.expert/explorer/testnet/tx/bdbef944a25c0307930e0cee16d5d64289c04c29b45f45171245eb8caa7d3d20) |
-| The keeper paid $46.00 for the $25.00 in the Ethereum market above                                                                                  | [f3248438](https://stellar.expert/explorer/testnet/tx/f3248438085a804ecea3460dd6390325e4a45fe0318526dcce356dea57bdafff) |
+| A throwaway account started the payment of $46.00 for the $25.00 in the Ethereum market above                                                       | [f3248438](https://stellar.expert/explorer/testnet/tx/f3248438085a804ecea3460dd6390325e4a45fe0318526dcce356dea57bdafff) |
 | The keeper took back the pool for the next market                                                                                                   | [cbbbb0cc](https://stellar.expert/explorer/testnet/tx/cbbbb0cc2d65477f97eed78a55688a7c169274457c06a799c03346014c3711ac) |
 | The example contract read the peso forecast and planned a bill                                                                                      | [f13c5c1c](https://stellar.expert/explorer/testnet/tx/f13c5c1cc71c968f7e630df875b8c44b974eb0c78e7a02e7048b900dd3f9688a) |
 
@@ -291,7 +291,7 @@ I created this market on the page `/create` with a new test wallet, as in claim 
 | `forecast`                                                            | Anyone, read only                                                    | The chance of every range, for other contracts                                                                                              |
 | `market`, `source`, `market_count`, `position`, `traders`, `settings` | Anyone, read only                                                    | The stored records                                                                                                                          |
 
-**Limits, all in the code of the contract:** a pool of $100 to $100,000, 2 to 64 ranges, 8 minutes to 90 days, trades from $0.10, and a fee of 1% of the shares bought or sold. No trade can push a range below a chance of one in a million.
+**Limits, all in the code of the contract:** a pool of $100 to $100,000, 2 to 64 ranges, 8 minutes to 90 days, trades from $0.10, and a fee of 1% of the price of the shares bought or sold. No trade can push a range below a chance of one in a million.
 
 | Address on testnet                                                                                                                                                      | What it is                                                     |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -319,7 +319,7 @@ The indexer copies the contract and answers under `/api`, for example at <https:
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `/api/markets`                     | Up to 500 markets without a result, mine first, and the latest prices of Reflector                        |
 | `/api/markets/{id}`                | One market                                                                                                |
-| `/api/markets/{id}/events`         | Everything that happened in one market                                                                    |
+| `/api/markets/{id}/events`         | The opening, the trades, the result and the payouts of one market                                         |
 | `/api/results`                     | Markets that ended, the latest first. `kind`, and with it `timeframe`, choose a part of them              |
 | `/api/traders/{address}/positions` | What one account has or had, each with its market                                                         |
 | `/api/traders/{address}/events`    | The trades and payouts of one account                                                                     |
@@ -358,10 +358,10 @@ The indexer copies the contract and answers under `/api`, for example at <https:
 ## <img src="assets/icons/lock.svg" alt="" width="18" height="18"> Privacy
 
 - **No accounts, cookies, advertising or visitor statistics.** The site never asks for a name or an email address.
-- **What stays in the browser:** the light or dark theme, the name and address of the connected wallet, which wallets were chosen before, and the key of a test wallet. What someone types about a bill is neither saved nor sent.
-- **What is public:** trades, payments and the creation of a market are transactions on Stellar. Anyone can see them with the address of the wallet. The size and shape of a trade that protects a bill can give an indication of the bill.
+- **What stays in the browser:** the light or dark theme, the name and address of the connected wallet, which wallets were chosen before, and the key of a test wallet. What someone types about a bill is not saved.
+- **What is public:** trades, payments and the creation of a market are transactions on Stellar. Anyone can see them with the address of the wallet. The size of a bill can be worked out from the trade that protects it.
 - **What the Fair Guess server receives:** the IP address, and the address of a connected wallet, to look up its positions and the markets that it created. It counts requests in memory to prevent overload, and saves none of this.
-- **What others receive:** the browser connects to the Stellar RPC server, Horizon and Friendbot. The list of wallets loads its icons from stellar.creit.tech, uni.onekey-asset.com and scopuly.com. These receive the IP address, and the services of Stellar also the address of the wallet.
+- **What others receive:** the browser connects to the Stellar RPC server, Horizon and Friendbot. The list of wallets loads its icons from stellar.creit.tech, uni.onekey-asset.com and scopuly.com. These receive the IP address, and the services of Stellar also the address of the wallet. The RPC server also receives each planned trade to give its price, before anything is signed.
 
 The privacy page of the site, <https://fairguess.xyz/privacy>, says the same.
 
