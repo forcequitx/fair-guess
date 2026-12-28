@@ -223,7 +223,7 @@ sequenceDiagram
 
 These are the markets that my keeper opens.
 
-- **You can create price markets too,** on the same ten coins and currencies, with a result between 10 minutes and 90 days away. They get their result from Reflector like mine, and the site labels them "Community".
+- **You can create price markets too,** on the same ten coins and currencies. The result comes after 15 minutes, 1 hour or 1 day for a coin, and after 1 week, 2 weeks or 1 month for a currency. They get their result from Reflector like mine, and the site labels them "Community".
 - **One wrong price cannot decide a longer market.** Reflector publishes a price every 5 minutes. Markets under 30 minutes use the price at the close. Markets under a day use the median of 3 prices, which is the one in the middle, and longer markets use the median of 12.
 - **Price markets get their result about 40 seconds after the close,** because Reflector needs 24 to 45 seconds to publish the price.
 - **Trading in short crypto markets stops 5 minutes before the result,** because Reflector's price is roughly the average of the last 5 minutes.

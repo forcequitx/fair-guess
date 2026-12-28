@@ -16,10 +16,11 @@
   box-shadow: var(--shadow-card);
 }
 
-/** The minimum heights are those of the filled card, so the page does not move when the plan arrives. */
+/** The minimum heights are those of the filled card of a bill, so the page does not move when the plan
+    arrives. A page with other content around this frame sets `--card-height`. */
 .card {
   gap: var(--space-5);
-  min-height: 706px;
+  min-height: var(--card-height, 706px);
   padding: var(--space-5);
 }
 
@@ -50,16 +51,16 @@
 
 @media (width >= 768px) {
   .card {
-    min-height: 447px;
+    min-height: var(--card-height, 447px);
   }
 }
 
 @media (width >= 1080px) {
   .frame {
-    grid-template-columns: minmax(0, 1fr) 316px;
+    grid-template-columns: minmax(0, 1fr) var(--ticket-width, 316px);
   }
 
   .card {
-    min-height: 538px;
+    min-height: var(--card-height, 538px);
   }
 }

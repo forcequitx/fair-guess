@@ -3,7 +3,6 @@
 import { toUnits } from "@fair-guess/kit/units";
 
 import { SendButton } from "@/components/trade/SendButton";
-import { Notice } from "@/components/ui/Notice";
 import { createdMarketId, type NewMarket, type ReadyMarket, termsOf } from "@/lib/create-form";
 import { CONTRACT_ID } from "@/lib/stellar/config";
 import { useSend } from "@/lib/stellar/use-send";
@@ -39,12 +38,6 @@ export function CreateButton({ market, onStart, onEnd }: Props) {
       state={state}
       doneText="The market is created."
       onSend={create}
-    >
-      {state.kind === "problem" && state.problem.kind === "not-enough-xlm" && (
-        <Notice tone="warning">
-          <p>The network fee is much lower for a result within a month.</p>
-        </Notice>
-      )}
-    </SendButton>
+    />
   );
 }

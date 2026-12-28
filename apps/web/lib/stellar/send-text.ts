@@ -31,7 +31,7 @@ const REFUSAL_TEXT: Partial<Record<ContractError, string>> = {
     "The wallet does not hold enough test USDC for this, or it does not accept test USDC yet. Add test money and try again.",
   BackingOutOfRange: "The pool must be between $100 and $100,000.",
   DurationOutOfRange:
-    "The result must come between 8 minutes and 90 days from now. Choose another time. If this repeats, the clock of this device may be wrong.",
+    "The result must come between 8 minutes and 90 days from now. Try again. If this repeats, the clock of this device may be wrong.",
   CloseNotOnPriceTime: "The result must come at a full five minutes, such as 17:05.",
   OpeningPriceUnavailable: "Reflector has no recent price for this asset. Try again in a few minutes.",
   NotClosed: "This market has not closed yet.",

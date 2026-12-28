@@ -24,6 +24,17 @@
   height: 22px;
 }
 
+.small {
+  width: 26px;
+  height: 26px;
+  font-size: 9px;
+}
+
+.small > svg {
+  width: 16px;
+  height: 16px;
+}
+
 .large {
   width: 56px;
   height: 56px;

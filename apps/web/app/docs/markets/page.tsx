@@ -55,9 +55,9 @@ const PARTS = [
     content: (
       <p>
         Anyone can <Link href="/docs/create-a-market">create a market</Link> on the same coins and currencies,
-        with a result between 10 minutes and 90 days away. These markets carry the label “Community”. The
-        contract applies the same rules to them, and their result comes from Reflector as well. Their creator
-        chooses the first forecast, supplies the pool and receives the fees.
+        with a result within a day for a coin and within a month for a currency. These markets carry the label
+        “Community”. The contract applies the same rules to them, and their result comes from Reflector as
+        well. Their creator chooses the first forecast, supplies the pool and receives the fees.
       </p>
     ),
   },

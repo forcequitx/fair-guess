@@ -63,10 +63,10 @@ function signOf(source: Followed): Sign {
 }
 
 /** The picture of what a market follows. Its title always stands beside it. */
-export function AssetIcon({ source, isLarge = false }: { source: Followed; isLarge?: boolean }) {
+export function AssetIcon({ source, size }: { source: Followed; size?: "small" | "large" }) {
   const { sign, look } = signOf(source);
   return (
-    <span className={`${styles.icon} ${look} ${isLarge ? styles.large : ""}`} aria-hidden>
+    <span className={`${styles.icon} ${look} ${size ? styles[size] : ""}`} aria-hidden>
       {sign}
     </span>
   );

@@ -17,7 +17,7 @@ type Props = {
 export function BillFrame({ currency, title, children, ticket }: Props) {
   return (
     <TicketFrame
-      picture={<AssetIcon source={{ kind: "price", asset: currency }} isLarge />}
+      picture={<AssetIcon source={{ kind: "price", asset: currency }} size="large" />}
       topic={`Bill protection · USD/${currency}`}
       title={title}
       ticket={ticket}

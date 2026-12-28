@@ -19,6 +19,8 @@ type Props = {
   onChange?: ((span: Span) => void) | undefined;
   /** A price or rate to mark, such as the present one. */
   mark?: { name: string; rate: number } | null;
+  /** The columns grow with the flex column around the chart. */
+  fillsHeight?: boolean;
 };
 
 /** A column with almost no chance keeps this height, so the row of columns has no holes. */
@@ -27,7 +29,7 @@ const LOWEST_COLUMN = 0.015;
 /** The whole forecast, with one column for each range. Dragging over the columns, or moving the two
     handles under them, chooses neighbouring ranges. */
 export function ForecastChart(props: Props) {
-  const { source, chances, span, onChange, mark = null } = props;
+  const { source, chances, span, onChange, mark = null, fillsHeight = false } = props;
   const count = chances.length;
   const highest = Math.max(...chances);
   /** The column where the pointer went down. */
@@ -61,7 +63,7 @@ export function ForecastChart(props: Props) {
   }
 
   return (
-    <div className={styles.chart}>
+    <div className={`${styles.chart} ${fillsHeight ? styles.fills : ""}`}>
       <div
         className={`${styles.columns} ${onChange ? styles.canChoose : ""}`}
         onPointerDown={start}

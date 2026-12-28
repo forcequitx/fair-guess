@@ -1,10 +1,10 @@
 "use client";
 
 import { ForecastChartSkeleton } from "@/components/chart/ForecastChartSkeleton";
-import factsStyles from "@/components/chart/ForecastWithFacts.module.css";
 import { CreateForm } from "@/components/create/CreateForm";
 import { CreateFrame } from "@/components/create/CreateFrame";
 import { PoolNotice } from "@/components/create/PoolNotice";
+import { PreviewLayout } from "@/components/create/PreviewLayout";
 import { Bone } from "@/components/ui/Bone";
 import { Facts } from "@/components/ui/Facts";
 import { Loading } from "@/components/ui/Loading";
@@ -17,17 +17,17 @@ export function CreateSkeleton() {
   const { asset } = FIRST_INPUT;
   const ticket = (
     <>
-      <CreateForm
-        input={FIRST_INPUT}
-        resultText=""
-        resultProblem={null}
-        poolProblem={null}
-        onChange={() => {}}
-      />
-      <div className={styles.order}>
-        <Facts
-          facts={["Pool", "Trading stops", "Result"].map((name) => ({ name, value: <Bone width="11ch" /> }))}
+      <div className={styles.fields}>
+        <CreateForm
+          input={FIRST_INPUT}
+          rateOf={() => null}
+          resultTime={<Bone width="11ch" />}
+          poolProblem={null}
+          onChange={() => {}}
         />
+      </div>
+      <div className={styles.order}>
+        <Facts facts={[{ name: "Trading stops", value: <Bone width="11ch" /> }]} />
         <Bone width="100%" height="50px" />
         <p className={styles.terms}>
           <Bone width="26ch" />
@@ -38,39 +38,15 @@ export function CreateSkeleton() {
   return (
     <Loading what="the price">
       <CreateFrame asset={asset} title={null} ticket={ticket}>
-        <div className={factsStyles.parts}>
-          <dl className={factsStyles.facts}>
-            <div>
-              <dt>Price now</dt>
-              <dd>
-                <Bone width="6ch" />
-              </dd>
-              <dd className={factsStyles.note}>
-                <Bone width="9ch" />
-              </dd>
-            </div>
-            <div>
-              <dt>Likely range, 80%</dt>
-              <dd>
-                <Bone width="14ch" />
-              </dd>
-              <dd className={factsStyles.note}>
-                <Bone width="9ch" />
-              </dd>
-            </div>
-            <div>
-              <dt>The pool can lose at most</dt>
-              <dd>
-                <Bone width="6ch" />
-              </dd>
-            </div>
-          </dl>
-          <ForecastChartSkeleton />
-        </div>
-        <p className={factsStyles.foot}>
-          <Bone width="22ch" />
-          <Bone width="16ch" />
-        </p>
+        <PreviewLayout
+          facts={[
+            { name: "Price now", value: <Bone width="6ch" /> },
+            { name: "Likely range, 80%", value: <Bone width="14ch" /> },
+            { name: "The pool can lose at most", value: <Bone width="6ch" /> },
+          ]}
+        >
+          <ForecastChartSkeleton fillsHeight />
+        </PreviewLayout>
       </CreateFrame>
       <PoolNotice feed={asset.feed} />
     </Loading>

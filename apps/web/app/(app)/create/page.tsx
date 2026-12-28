@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
   path: "/create",
   title: "Create a market",
   description:
-    "A new market on the price of a coin or a currency, with a pool of test USDC and a result within 90 days.",
+    "A new market on the price of a coin or a currency, with a pool of test USDC and a result within a month.",
 });
 
 export default function CreatePage() {

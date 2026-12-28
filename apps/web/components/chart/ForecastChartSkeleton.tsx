@@ -6,9 +6,9 @@ import styles from "./ForecastChart.module.css";
 const AXIS_PLACES = [10, 30, 50, 70, 90];
 
 /** A large forecast that is still loading. */
-export function ForecastChartSkeleton() {
+export function ForecastChartSkeleton({ fillsHeight = false }: { fillsHeight?: boolean }) {
   return (
-    <div className={styles.chart}>
+    <div className={`${styles.chart} ${fillsHeight ? styles.fills : ""}`}>
       <div className={styles.columns}>
         {LOADING_HEIGHTS.map((height, i) => (
           <span key={i}>

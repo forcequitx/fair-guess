@@ -1,0 +1,78 @@
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.opener {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.opener:hover,
+.opener:has(+ .menu:popover-open) {
+  background: var(--tint);
+}
+
+.opener:focus-visible {
+  outline-offset: -2px;
+}
+
+.label {
+  color: var(--text-muted);
+  font: var(--small);
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font: var(--label);
+}
+
+.caret {
+  color: var(--text-muted);
+  transition: transform var(--medium) var(--ease);
+}
+
+.opener:has(+ .menu:popover-open) .caret {
+  transform: rotate(180deg);
+}
+
+/** The browser places a popover at the button that opens it. It stands above the button where there is no
+    room under it. */
+.menu {
+  position-area: bottom;
+  position-try-fallbacks: flip-block;
+  width: anchor-size(width);
+  margin: 6px 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--text);
+  opacity: 0;
+  transition:
+    opacity var(--fast) var(--ease),
+    overlay var(--fast) allow-discrete,
+    display var(--fast) allow-discrete;
+}
+
+.menu:popover-open {
+  opacity: 1;
+}
+
+@starting-style {
+  .menu:popover-open {
+    opacity: 0;
+  }
+}

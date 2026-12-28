@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { DoneNotice } from "@/components/trade/DoneNotice";
 import { Button } from "@/components/ui/Button";
@@ -12,18 +12,15 @@ import styles from "./CreatedPanel.module.css";
 
 type Props = {
   created: NewMarket;
-  /** The terms the market was created with. */
-  children: ReactNode;
   onAgain: () => void;
 };
 
-/** Takes the place of the form after a market was created. */
-export function CreatedPanel({ created: { id, hash }, children, onAgain }: Props) {
+/** Takes the place of the button after a market was created. */
+export function CreatedPanel({ created: { id, hash }, onAgain }: Props) {
   const { markets } = useKnownMarkets();
   const panel = useRef<HTMLDivElement>(null);
 
-  /** The button that had the focus is gone with the form. On a phone the form is also much higher than this
-      panel, so its end can leave the view. */
+  /** The button that had the focus is gone. This panel is higher, so its end can be out of view. */
   useEffect(() => {
     panel.current?.focus({ preventScroll: true });
     panel.current?.scrollIntoView({ block: "nearest" });
@@ -55,7 +52,6 @@ export function CreatedPanel({ created: { id, hash }, children, onAgain }: Props
   return (
     <div ref={panel} className={styles.panel} tabIndex={-1}>
       <DoneNotice text="The market is created." hash={hash} />
-      {children}
       <div className={styles.actions}>
         {renderLink()}
         <Button variant="secondary" isWide onClick={onAgain}>

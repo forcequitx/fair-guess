@@ -3,8 +3,6 @@
 const MINUTE = 60;
 const DAY = 24 * 60 * MINUTE;
 
-export const SHORTEST_MARKET = 8 * MINUTE;
-export const LONGEST_MARKET = 90 * DAY;
 /** Reflector publishes a price this often, and a market can close only at such a time. */
 export const PRICE_INTERVAL = 5 * MINUTE;
 /** A market opens only while the last price is not older than this. */

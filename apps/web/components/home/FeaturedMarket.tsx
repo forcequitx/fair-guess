@@ -27,7 +27,7 @@ export function FeaturedMarket({ market }: { market: Market }) {
   return (
     <article className={styles.card}>
       <div className={styles.head}>
-        <AssetIcon source={source} isLarge />
+        <AssetIcon source={source} size="large" />
         <div>
           <p className={styles.topic}>{marketTopic(market)}</p>
           <h2 className={styles.title}>

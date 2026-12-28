@@ -39,8 +39,8 @@ const CREATE = [
     title: "Choose a price",
     text: (
       <>
-        Open <Link href="/create">Create a market</Link>, select Crypto or Currencies, and then the coin or
-        the currency.
+        Open <Link href="/create">Create a market</Link> and select <b>Price</b>. The menu has the coins under
+        Crypto and the rates under Currencies.
       </>
     ),
   },
@@ -103,8 +103,8 @@ const PARTS = [
           rows={[
             [
               "Result",
-              "10 minutes to 90 days away",
-              "The moment whose price decides the market. A coin can have any full five minutes. A currency has a day, because its market always closes at the same hour of a workday.",
+              "15 min, 1 hour or 1 day for a coin. 1 week, 2 weeks or 1 month for a currency",
+              "How long the market runs until the price that decides it. A currency always closes at the same hour of a workday, so its market can be a few days shorter.",
             ],
             [
               "Forecast",
@@ -203,9 +203,10 @@ const PARTS = [
     content: (
       <>
         <p>
-          Stellar charges a network fee in test XLM. For a result within a month it is about 0.1 to 0.2 XLM. A
-          later result can cost much more, because the creator then pays to keep the contract on Stellar for
-          longer. On December 28, 2026, it was about 8 XLM for 45 days, 19 for 60 days and 40 for 90 days.
+          Stellar charges a network fee in test XLM. For a market from the page it is about 0.1 to 0.2 XLM. A
+          program that calls the contract can set a result up to 90 days away. That can cost much more,
+          because the creator then pays to keep the contract on Stellar for longer. On December 28, 2026, it
+          was about 8 XLM for 45 days, 19 for 60 days and 40 for 90 days.
         </p>
         <ul>
           <li>A market cannot be changed or cancelled after it was created.</li>

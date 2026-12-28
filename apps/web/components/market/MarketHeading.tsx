@@ -14,7 +14,7 @@ export function MarketHeading({ market, now }: { market: Market; now: number }) 
   const { source } = market;
   return (
     <div className={styles.heading}>
-      <AssetIcon source={source} isLarge />
+      <AssetIcon source={source} size="large" />
       <div>
         <p className={styles.path}>
           <Link href={`/markets?kind=${kindOf(source)}&only=${partOf(market)}`}>{marketTopic(market)}</Link>

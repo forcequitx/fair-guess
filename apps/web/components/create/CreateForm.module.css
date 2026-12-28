@@ -1,32 +1,10 @@
-.assets,
-.choices {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.assets {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-/** Five names stand in one row, which leaves no room for the padding of a chip. */
-.assets > button {
-  padding: 0;
-}
-
-.choices {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: var(--space-2);
-}
-
-.name {
-  color: var(--text-muted);
-  font: var(--small);
+.rows {
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control);
 }
 
 .pools {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
+  justify-content: space-between;
   margin-top: var(--space-2);
 }

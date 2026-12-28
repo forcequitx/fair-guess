@@ -41,7 +41,7 @@ export function closeOf(time: number, hour: number): number {
 }
 
 /** Whether currencies trade on the day of `time`, UTC. */
-export function isWorkday(time: number): boolean {
+function isWorkday(time: number): boolean {
   const date = new Date(time * 1000);
   const isWeekend = date.getUTCDay() === 0 || date.getUTCDay() === 6;
   return !isWeekend && !HOLIDAYS.includes(date.toISOString().slice(5, 10));

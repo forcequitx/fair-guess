@@ -1,0 +1,14 @@
+/** The heights of the card are those with a forecast, so the page does not move when a message takes its
+    place. Beside the ticket, both are equally high. */
+.frame {
+  --ticket-width: 340px;
+  --chart-height: 222px;
+  --card-height: 573px;
+}
+
+@media (width >= 768px) {
+  .frame {
+    --chart-height: 240px;
+    --card-height: 462px;
+  }
+}

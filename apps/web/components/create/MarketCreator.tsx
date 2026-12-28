@@ -1,10 +1,12 @@
 "use client";
 
-import { CalendarBlankIcon, ChartLineIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
+import { ChartLineIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+
+import type { PriceAsset } from "@fair-guess/kit/price-asset";
 
 import { CreateButton } from "@/components/create/CreateButton";
 import { CreatedPanel } from "@/components/create/CreatedPanel";
@@ -16,17 +18,16 @@ import { Button } from "@/components/ui/Button";
 import { Facts } from "@/components/ui/Facts";
 import { Placeholder } from "@/components/ui/Placeholder";
 import {
+  closeAfter,
   type CreateInput,
   draftMarket,
   FIRST_INPUT,
   type NewMarket,
   openingRate,
   readPool,
-  readResult,
   type ReadyMarket,
-  resultText,
 } from "@/lib/create-form";
-import { formatMoney, formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/format";
 import { findRate } from "@/lib/known-markets";
 import { marketTitle } from "@/lib/market-text";
 import { useKnownMarkets, useMarketTime } from "@/lib/use-known-markets";
@@ -54,13 +55,12 @@ export function MarketCreator() {
   useLayoutEffect(() => () => setSent((last) => (last?.created ? null : last)), []);
 
   const { asset, width } = input;
-  const result = readResult(input.result, asset, now);
+  const closesAt = closeAfter(asset, input.length, now);
   const pool = readPool(input.pool);
-  const rate = openingRate(findRate(known, asset), asset, now);
-  const isPossible = result.ok && rate !== null;
+  const rateOf = (option: PriceAsset) => openingRate(findRate(known, option), option, now);
+  const rate = rateOf(asset);
   const draft =
-    sent?.market.draft ??
-    (isPossible ? draftMarket({ asset, rate, width, closesAt: result.value, now }) : null);
+    sent?.market.draft ?? (rate === null ? null : draftMarket({ asset, rate, width, closesAt, now }));
   const poolSize = sent?.market.pool ?? (pool.ok ? pool.value : null);
   const createdId = sent?.created?.id ?? null;
   /** The contract counts the length from its own clock, a few seconds later, which can move this time. */
@@ -69,20 +69,13 @@ export function MarketCreator() {
     draft?.trading_ends_at;
 
   function startAgain(): void {
-    /** The fields have to be on the page before they can take the focus from the button that goes away. */
+    /** The fields have to be open again before they can take the focus from the button that goes away. */
     flushSync(() => setSent(null));
     fields.current?.querySelector("button")?.focus();
   }
 
   function renderPreview() {
-    if (draft && tradingEnds !== undefined) {
-      return <CreatePreview draft={draft} tradingEnds={tradingEnds} pool={poolSize} />;
-    }
-    if (rate !== null) {
-      return (
-        <Placeholder icon={<CalendarBlankIcon size={28} aria-hidden />} text="Choose when the result comes" />
-      );
-    }
+    if (draft) return <CreatePreview draft={draft} pool={poolSize} />;
     if (!known.hasList) {
       return (
         <Placeholder
@@ -104,38 +97,32 @@ export function MarketCreator() {
     );
   }
 
-  const facts = (
-    <Facts
-      facts={[
-        { name: "Pool", value: poolSize === null ? NOTHING : formatMoney(poolSize) },
-        { name: "Trading stops", value: tradingEnds === undefined ? NOTHING : formatTime(tradingEnds) },
-        { name: "Result", value: draft ? formatTime(draft.closes_at) : NOTHING },
-      ]}
-    />
-  );
-
-  const ticket = sent?.created ? (
-    <CreatedPanel created={sent.created} onAgain={startAgain}>
-      {facts}
-    </CreatedPanel>
-  ) : (
+  const ticket = (
     <>
       <div ref={fields} className={styles.fields} inert={sent !== null}>
         <CreateForm
           input={input}
-          resultText={resultText(input.result, asset, now)}
-          resultProblem={result.ok ? null : result.error}
+          rateOf={rateOf}
+          resultTime={formatTime(closesAt)}
           poolProblem={pool.ok ? null : pool.error}
           onChange={(change) => setInput({ ...input, ...change })}
         />
       </div>
       <div className={styles.order}>
-        {facts}
-        <CreateButton
-          market={draft && poolSize !== null ? { draft, pool: poolSize } : null}
-          onStart={(market) => setSent({ market, created: null })}
-          onEnd={(created) => setSent((last) => (last && created ? { ...last, created } : null))}
+        <Facts
+          facts={[
+            { name: "Trading stops", value: tradingEnds === undefined ? NOTHING : formatTime(tradingEnds) },
+          ]}
         />
+        {sent?.created ? (
+          <CreatedPanel created={sent.created} onAgain={startAgain} />
+        ) : (
+          <CreateButton
+            market={draft && poolSize !== null ? { draft, pool: poolSize } : null}
+            onStart={(market) => setSent({ market, created: null })}
+            onEnd={(created) => setSent((last) => (last && created ? { ...last, created } : null))}
+          />
+        )}
         <p className={styles.terms}>
           The <Link href="/terms">terms</Link> apply to every market.
         </p>

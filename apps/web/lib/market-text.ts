@@ -56,6 +56,12 @@ const SHORT_TIMEFRAMES: readonly Timeframe[] = ["5m", "10m", "15m", "1h"];
 
 const MOST_DECIMALS = 7;
 
+/** The name of a coin or a currency outside a sentence, such as "Mexican peso". */
+export function assetName(asset: string): string {
+  const name = (NAMES[asset] ?? asset).replace(/^the /, "");
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 /** The question that a market answers, such as "Where will Bitcoin be on Jan 1?" */
 export function marketTitle(market: Lifetime): string {
   const { source, closes_at: closes } = market;
@@ -92,9 +98,19 @@ function currencySignOf(source: Source): string {
   return source.kind === "price" && !source.inverted ? "$" : "";
 }
 
+function usualDecimals(rate: number): number {
+  if (rate >= 1_000) return 0;
+  return rate >= 1 ? 4 : 5;
+}
+
+/** Today's price or rate of an asset, where no market gives it a number of digits. */
+export function formatAssetRate({ inverted }: Pick<PriceSource, "inverted">, rate: number): string {
+  return `${inverted ? "" : "$"}${formatNumber(rate, usualDecimals(rate))}`;
+}
+
 /** Today's price or rate, with at least as many digits as the edges of the ranges. */
 export function formatRate(source: Source, rate: number): string {
-  const usual = rate >= 1_000 ? 0 : rate >= 1 ? 4 : 5;
+  const usual = usualDecimals(rate);
   const decimals = source.kind === "price" ? Math.max(usual, decimalsForStep(source.step)) : usual;
   return `${currencySignOf(source)}${formatNumber(rate, decimals)}`;
 }

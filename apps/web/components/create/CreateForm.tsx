@@ -1,89 +1,44 @@
-import { PRICE_INTERVAL } from "@fair-guess/kit/price-market";
+import type { ReactNode } from "react";
 
+import type { PriceAsset } from "@fair-guess/kit/price-asset";
+
+import { ForecastSelect } from "@/components/create/ForecastSelect";
+import { PriceSelect } from "@/components/create/PriceSelect";
+import { ResultSelect } from "@/components/create/ResultSelect";
 import { AmountField } from "@/components/ui/AmountField";
 import { Chip } from "@/components/ui/Chip";
-import { Tabs } from "@/components/ui/Tabs";
-import { TextField } from "@/components/ui/TextField";
-import { ASSETS, type CreateInput, LENGTHS, POOLS, startOf, WIDTHS } from "@/lib/create-form";
+import { type CreateInput, POOLS } from "@/lib/create-form";
 import { formatMoney, formatWholeMoney } from "@/lib/format";
-import { KIND_NAMES } from "@/lib/market-text";
 import { useOwnBalances } from "@/lib/stellar/own-account";
 import { parseNumber } from "@/lib/ticket";
 
 import styles from "./CreateForm.module.css";
 
-const FEEDS = [
-  { value: "crypto", text: KIND_NAMES.crypto },
-  { value: "currencies", text: KIND_NAMES.currencies },
-] as const;
-
 type Props = {
   input: CreateInput;
-  /** What the field for the result shows. It is empty until the browser knows the time. */
-  resultText: string;
-  resultProblem: string | null;
+  /** The present price or rate of an asset, or `null` without a recent one. */
+  rateOf: (asset: PriceAsset) => number | null;
+  /** When the result comes. */
+  resultTime: ReactNode;
   poolProblem: string | null;
   onChange: (change: Partial<CreateInput>) => void;
 };
 
 /** What the visitor decides about a new market. */
-export function CreateForm({ input, resultText, resultProblem, poolProblem, onChange }: Props) {
-  const { asset, result, width, pool } = input;
-  const { feed } = asset;
+export function CreateForm({ input, rateOf, resultTime, poolProblem, onChange }: Props) {
+  const { asset, length, width, pool } = input;
   const { value: balances } = useOwnBalances();
   return (
     <>
-      <Tabs
-        label="Kind of price"
-        options={FEEDS}
-        chosen={feed}
-        onChoose={(next) => next !== feed && onChange(startOf(next))}
-      />
-      <div className={styles.assets} role="group" aria-label={KIND_NAMES[feed]}>
-        {ASSETS[feed].map((option) => (
-          <Chip
-            key={option.asset}
-            isChosen={option.asset === asset.asset}
-            onClick={() => onChange({ asset: option })}
-          >
-            {option.asset}
-          </Chip>
-        ))}
-      </div>
-      <div>
-        <TextField
-          /** A new field for each kind, because a browser drops a text that does not fit the new type. */
-          key={feed}
-          label="Result"
-          type={feed === "crypto" ? "datetime-local" : "date"}
-          step={feed === "crypto" ? PRICE_INTERVAL : undefined}
-          value={resultText}
-          onChange={(text) => onChange({ result: { kind: "typed", text } })}
-          problem={resultProblem}
+      <div className={styles.rows}>
+        <PriceSelect asset={asset} rateOf={rateOf} onChange={onChange} />
+        <ResultSelect
+          feed={asset.feed}
+          length={length}
+          time={resultTime}
+          onChange={(next) => onChange({ length: next })}
         />
-        <div className={styles.choices} role="group" aria-label="Time until the result">
-          {LENGTHS[feed].map(({ seconds, text }) => (
-            <Chip
-              key={text}
-              isChosen={result.kind === "length" && result.seconds === seconds}
-              onClick={() => onChange({ result: { kind: "length", seconds } })}
-            >
-              {text}
-            </Chip>
-          ))}
-        </div>
-      </div>
-      <div>
-        <p className={styles.name} aria-hidden>
-          Forecast
-        </p>
-        <div className={styles.choices} role="group" aria-label="Forecast">
-          {WIDTHS.map(({ factor, text }) => (
-            <Chip key={text} isChosen={factor === width} onClick={() => onChange({ width: factor })}>
-              {text}
-            </Chip>
-          ))}
-        </div>
+        <ForecastSelect width={width} onChange={(next) => onChange({ width: next })} />
       </div>
       <div>
         <AmountField

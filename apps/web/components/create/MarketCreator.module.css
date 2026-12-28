@@ -1,6 +1,12 @@
-/** Only switches the fields off while a market is on its way. The card lays them out. */
 .fields {
-  display: contents;
+  display: grid;
+  gap: var(--space-4);
+  transition: opacity var(--medium) var(--ease);
+}
+
+/** The market is on its way or created, so its terms stay readable but cannot be changed. */
+.fields[inert] {
+  opacity: 0.55;
 }
 
 .order {
