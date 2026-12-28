@@ -207,10 +207,9 @@ svg {
   outline-offset: 2px;
 }
 
-/** A list that scrolls inside its container. The bar is slim and has no arrows at its ends. */
+/** A list that scrolls inside its container. At its ends the page scrolls on. The bar is slim and has no arrows. */
 .slim-scroll {
   overflow: hidden auto;
-  overscroll-behavior: contain;
 }
 
 .slim-scroll::-webkit-scrollbar {

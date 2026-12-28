@@ -1,4 +1,4 @@
-/** A sheet at the bottom of a phone, and a window in the middle of a wider screen. */
+/** A sheet at the bottom of a phone, and a window in the middle of a wider screen. The page behind it stays still. */
 .dialog {
   width: 100%;
   max-width: 100%;
@@ -6,6 +6,7 @@
   margin: auto 0 0;
   padding: 0 var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
   overflow: hidden auto;
+  overscroll-behavior: contain;
   border: 0;
   border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
   background: var(--raised);
