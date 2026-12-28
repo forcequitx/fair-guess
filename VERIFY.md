@@ -101,7 +101,7 @@ cargo test --locked --manifest-path contracts/Cargo.toml the_result_is_the_middl
 
 > **Code:** `void` in [`lib.rs`](contracts/market/src/lib.rs), `refund` in [`trading.rs`](contracts/market/src/trading.rs)<br>
 > **Look for:** in a price market, `void` works out the result itself and refuses with `CanBeSettled` if there is one. A refund pays what the trader put in, fees included, less what sales already returned.<br>
-> **Check:** the command runs the four tests with "refund" in their name. [This transaction](https://stellar.expert/explorer/testnet/tx/0d81173e9106f8dfc9c182e7b315865aec053ebc4516c9323e22a8d9557dbf84) tried to refund a market that had a fair price, and failed.
+> **Check:** the command runs the four tests with "refund" in their name. [This transaction](https://stellar.expert/explorer/testnet/tx/0d81173e9106f8dfc9c182e7b315865aec053ebc4516c9323e22a8d9557dbf84) tried to refund a market that had a fair price, and failed. [This one](https://stellar.expert/explorer/testnet/tx/1236b7155d7aaaf7a7566775bd2d1ffd86a0e328adeef21f2829dc80e11f6b06) refunded a short market whose prices Reflector no longer had, and returned its $1,000 pool to my keeper.
 
 ```sh
 cargo test --locked --manifest-path contracts/Cargo.toml refund
@@ -197,7 +197,7 @@ curl -X POST http://localhost:3000/api/markets
 **16. The repository began during the hackathon**
 
 > **Look for:** submissions opened on December 14, 2026.<br>
-> **Check:** the command prints the date of the first commit, `2026-12-24`.
+> **Check:** the command prints the date of the first commit, `2026-12-27`.
 
 ```sh
 git log --reverse --format="%ad" --date=short | head -1
@@ -228,23 +228,27 @@ git log --reverse --format="%ad" --date=short | head -1
 
 These transactions show the same steps in daily use, through the site, my programs and the example contract:
 
-| What                                                                                           | Transaction                                                                                                             |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| $10 on a price in a 5-minute Bitcoin market, five ranges in one trade                          | [aefc0569](https://stellar.expert/explorer/testnet/tx/aefc056977c800f506def29f3b56b895352e5874d824546f19b280b3356042fb) |
-| $10 on 280 to 399 posts, six ranges in one trade                                               | [0aad29a5](https://stellar.expert/explorer/testnet/tx/0aad29a50f30e7b0c430afe7a2d20d07b28e86f41e53a9b035a48b7a682f8308) |
-| Half of these shares sold again                                                                | [f1e928b2](https://stellar.expert/explorer/testnet/tx/f1e928b29deee3a58d19d255cede33617f7b7af551a6b95b6c91eec6ec732fec) |
-| A bill of 400,000 pesos protected, nine ranges in one trade                                    | [b2d92f3b](https://stellar.expert/explorer/testnet/tx/b2d92f3b7cca162f8b5dbbabac3c9c293b9decd85577bdec56361454d9804d8c) |
-| The keeper opened 6 currency markets, two on the peso                                          | [d4bebef4](https://stellar.expert/explorer/testnet/tx/d4bebef4709729d9721ffb9a859f90a391861f646ec3993e747d798cc121aeae) |
-| The keeper opened 8 short crypto markets                                                       | [a456f457](https://stellar.expert/explorer/testnet/tx/a456f457edaeb6eeaaf39deede9d06aefdec25418ff91e9fed2589e195b1534d) |
-| The keeper opened a market from Polymarket's odds                                              | [89f64a89](https://stellar.expert/explorer/testnet/tx/89f64a892c5126307069a2583ecaf390ee842feec22991fb56ae5c6ccb05b6ca) |
-| The keeper settled five 5-minute markets from Reflector's prices, 46 seconds after they closed | [8aa59abc](https://stellar.expert/explorer/testnet/tx/8aa59abcc7262492c52e4f92044d328ca68313c58ee9b7b3d0e2544f80269aa9) |
-| The keeper paid $16.50 for the $10 in the Bitcoin market above                                 | [bdbef944](https://stellar.expert/explorer/testnet/tx/bdbef944a25c0307930e0cee16d5d64289c04c29b45f45171245eb8caa7d3d20) |
-| The keeper took back the pool for the next market                                              | [cbbbb0cc](https://stellar.expert/explorer/testnet/tx/cbbbb0cc2d65477f97eed78a55688a7c169274457c06a799c03346014c3711ac) |
-| The example contract read the peso forecast and planned a bill                                 | [f13c5c1c](https://stellar.expert/explorer/testnet/tx/f13c5c1cc71c968f7e630df875b8c44b974eb0c78e7a02e7048b900dd3f9688a) |
+| What                                                                                                                                                | Transaction                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| $10 on a price in a 5-minute Bitcoin market, five ranges in one trade                                                                               | [aefc0569](https://stellar.expert/explorer/testnet/tx/aefc056977c800f506def29f3b56b895352e5874d824546f19b280b3356042fb) |
+| $10 on 280 to 399 posts, six ranges in one trade                                                                                                    | [0aad29a5](https://stellar.expert/explorer/testnet/tx/0aad29a50f30e7b0c430afe7a2d20d07b28e86f41e53a9b035a48b7a682f8308) |
+| Half of these shares sold again                                                                                                                     | [f1e928b2](https://stellar.expert/explorer/testnet/tx/f1e928b29deee3a58d19d255cede33617f7b7af551a6b95b6c91eec6ec732fec) |
+| $25 on a price in a 1-day Ethereum market                                                                                                           | [83b0ea7a](https://stellar.expert/explorer/testnet/tx/83b0ea7a1a3d5b1ddb829418030c1a6da727477a3abdf94c3ba95b649915dff2) |
+| A bill of 400,000 pesos protected, nine ranges in one trade                                                                                         | [b2d92f3b](https://stellar.expert/explorer/testnet/tx/b2d92f3b7cca162f8b5dbbabac3c9c293b9decd85577bdec56361454d9804d8c) |
+| The keeper opened 6 currency markets, two on the peso                                                                                               | [d4bebef4](https://stellar.expert/explorer/testnet/tx/d4bebef4709729d9721ffb9a859f90a391861f646ec3993e747d798cc121aeae) |
+| The keeper opened 8 short crypto markets                                                                                                            | [a456f457](https://stellar.expert/explorer/testnet/tx/a456f457edaeb6eeaaf39deede9d06aefdec25418ff91e9fed2589e195b1534d) |
+| The keeper opened a market from Polymarket's odds                                                                                                   | [89f64a89](https://stellar.expert/explorer/testnet/tx/89f64a892c5126307069a2583ecaf390ee842feec22991fb56ae5c6ccb05b6ca) |
+| The keeper settled five 5-minute markets from Reflector's prices, 46 seconds after they closed                                                      | [8aa59abc](https://stellar.expert/explorer/testnet/tx/8aa59abcc7262492c52e4f92044d328ca68313c58ee9b7b3d0e2544f80269aa9) |
+| The keeper of `npm start` settled five 1-day markets in one call, each from the median of 12 Reflector prices, with a throwaway account and no keys | [2c907faf](https://stellar.expert/explorer/testnet/tx/2c907fafbd52e4c3eedd0d399ca3c2062f63028afbfab5431912e613c012352f) |
+| A short market refunded because Reflector no longer had its prices, its $1,000 pool back to my keeper                                               | [1236b715](https://stellar.expert/explorer/testnet/tx/1236b7155d7aaaf7a7566775bd2d1ffd86a0e328adeef21f2829dc80e11f6b06) |
+| The keeper paid $16.50 for the $10 in the Bitcoin market above                                                                                      | [bdbef944](https://stellar.expert/explorer/testnet/tx/bdbef944a25c0307930e0cee16d5d64289c04c29b45f45171245eb8caa7d3d20) |
+| The keeper paid $46.00 for the $25.00 in the Ethereum market above                                                                                  | [f3248438](https://stellar.expert/explorer/testnet/tx/f3248438085a804ecea3460dd6390325e4a45fe0318526dcce356dea57bdafff) |
+| The keeper took back the pool for the next market                                                                                                   | [cbbbb0cc](https://stellar.expert/explorer/testnet/tx/cbbbb0cc2d65477f97eed78a55688a7c169274457c06a799c03346014c3711ac) |
+| The example contract read the peso forecast and planned a bill                                                                                      | [f13c5c1c](https://stellar.expert/explorer/testnet/tx/f13c5c1cc71c968f7e630df875b8c44b974eb0c78e7a02e7048b900dd3f9688a) |
 
 ## <img src="assets/icons/warning.svg" alt="" width="18" height="18"> What you cannot check yet
 
-1. **No event market has been settled on testnet with this contract, and no market has been refunded.** Only the tests in claims 7 and 10 cover these two cases.
+1. **No event market has been settled on testnet with this contract, and no refund has reached a trader.** On December 28, 2026, 25 short price markets were refunded, because nobody settled them within a day and Reflector no longer had their prices. None of them had a trade, so only the pools went back. An event market that is settled, and a refund paid to a trader, have still not happened. The tests in claims 7 and 10 cover these two cases.
 2. **You have to trust me with event results.** The contract checks that the result is a saved range, but it cannot check that it matches Polymarket. You can compare the two pages yourself.
 3. **The site has no public address yet,** so you have to run it on your own computer.
 4. **Nobody has audited the contract.** All of the money is test money.

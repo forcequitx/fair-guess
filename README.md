@@ -77,7 +77,7 @@ I built Fair Guess alone for Stellar Hacks: Full Orbit. This is how it answers w
 | **Innovation:** is it new for Stellar?                               | It is a distribution market, and I know of no other on Stellar. One pool prices the whole forecast, other contracts can read it, and one trade can protect a bill.                                                                                   | [How it works](#-how-it-works) and [`pool.rs`](contracts/market/src/pool.rs)               |
 | **Market fit:** who is it for, and would they use it?                | Forecasters, and companies with bills in pesos or reais. This is my own reasoning. Fair Guess has no users yet.                                                                                                                                      | [Why I built Fair Guess](#-why-i-built-fair-guess)                                         |
 | **Code quality:** would another developer trust it and build on it?  | One contract holds the money and enforces the rules. The kit gives other developers the same prices and calls that the site uses. The tests play 240 random markets, and GitHub is set up to run this README's commands on Linux, Windows and macOS. | [Verify each claim](VERIFY.md#-verify-each-claim) and [`ci.yml`](.github/workflows/ci.yml) |
-| **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 25 transactions.                                                                                                                                                                              | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
+| **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 29 transactions.                                                                                                                                                                              | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
 
 ## <img src="assets/icons/trophy.svg" alt="" width="18" height="18"> How to run
 
@@ -167,7 +167,7 @@ Sometimes there is no fair result, for example because the price feed stood stil
 | Bill protection | A question from Polymarket |
 | --- | --- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/protect-dark.webp"><img src="assets/screenshots/protect-light.webp" width="400" alt="Bill protection: a bill of 400,000 pesos costs at most $21,386 with a budget of $500, and could cost $22,535 without it"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/event-dark.webp"><img src="assets/screenshots/event-light.webp" width="400" alt="The market for the highest temperature in Paris on December 28, where 13 degrees has a chance of 52%"></picture> |
-| A company limits what a bill in pesos can cost. | Many yes/no markets become one market. |
+| A company limits what a bill in pesos can cost. The limit is higher than in Ana's example, because this is a live market with a different forecast. | Many yes/no markets become one market. |
 
 ### One trade
 

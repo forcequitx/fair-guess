@@ -61,6 +61,7 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 - **Trading stops long before the close** (`closed_time` in `trading.rs`). Nobody can trade in the last quarter of a market. In a price market, trading also stops before the prices that decide the result are formed.
 - **`apps/indexer/src/migrate.ts` deletes tables.** The database is a copy of the contract. Each step runs once, in order, and the indexer then reads the markets and positions again.
 - **The site asks for changes although it has a live stream** (`apps/web/lib/live-connection.ts`). It does so only while the stream says nothing, for example behind a proxy that holds it back. The keeper also asks Polymarket at fixed times, in case a live message is lost.
+- **The terminal can say "Failed to restore Stellar MetaMask session".** The MetaMask package of Stellar Wallets Kit writes this when the list of wallets opens in a browser without MetaMask. It has no setting to turn it off. All other wallets work.
 - **A lint rule is switched off in `OutcomeList.tsx`.** The list scrolls to the likeliest range once, when it appears. With the rule, every trade would move the list under the pointer.
 
 ## <img src="assets/icons/copy.svg" alt="" width="18" height="18"> Looks duplicated
