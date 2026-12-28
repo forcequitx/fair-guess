@@ -2,8 +2,9 @@ import { readLatestRate } from "@fair-guess/kit/feed";
 import { type Market, stageOf } from "@fair-guess/kit/market";
 import { createPriceMarkets, refund, settle, settleMany } from "@fair-guess/kit/operation";
 import { readSettleable } from "@fair-guess/kit/read";
+import type { Wallet } from "@fair-guess/service-kit/wallet";
 
-import { chain, hasMoney, keeper, perform } from "./accounts.ts";
+import { chain, hasMoney, perform } from "./accounts.ts";
 import type { IsResting, Next } from "./lane.ts";
 import { nextPayment } from "./payments.ts";
 import { type DueKind, dueKinds, nextOpening, priceMarketTerms } from "./price-schedule.ts";
@@ -18,6 +19,8 @@ const MISSING_PRICE_WAIT = 60 * 60;
 /** The contract allows a little more. */
 const OLDEST_PRICE = 14 * 60;
 const LONGEST_IDLE = 30;
+/** A running keeper settles and pays sooner, so a helper does not send the same transactions beside it. */
+const HELPER_WAIT = 5 * 60;
 
 /** One transaction settles this many markets well within the limits of the network. */
 const SETTLED_TOGETHER = 10;
@@ -29,18 +32,15 @@ const OPENED_TOGETHER = 8;
 const opened = new Map<string, number>();
 
 /** The work of the keeper's account: results first, then new markets, then payments. */
-export async function nextKeeperJob(isResting: IsResting): Promise<Next> {
+export async function nextKeeperJob(keeper: Wallet, isResting: IsResting): Promise<Next> {
   const markets = await readUnfinished();
   const now = Math.floor(Date.now() / 1000);
   const priced = markets.filter(({ source }) => source.kind === "price");
-  /** The market that closed first goes first, because its prices can be read for less than a day. */
-  const closed = priced
-    .filter((market) => stageOf(market, now) === "waiting" && now >= market.closes_at + FIRST_PRICE_WAIT)
-    .toSorted((a, b) => a.closes_at - b.closes_at);
+  const closed = closedFor(FIRST_PRICE_WAIT, priced, now);
   const job =
-    (await nextResult(closed, now, isResting)) ??
-    (await nextOpenings(priced, now, isResting)) ??
-    (await nextPayment(markets, isResting));
+    (await nextResult(keeper, closed, now, isResting)) ??
+    (await nextOpenings(keeper, priced, now, isResting)) ??
+    (await nextPayment(keeper, markets, isResting));
   if (job) return job;
 
   const moments = [
@@ -53,7 +53,32 @@ export async function nextKeeperJob(isResting: IsResting): Promise<Next> {
   return { kind: "idle", milliseconds: next * 1000 - Date.now(), endsWithLedger: closed.length > 0 };
 }
 
+/** The work of an account without a role: results, then payments. */
+export async function nextHelperJob(helper: Wallet, isResting: IsResting): Promise<Next> {
+  const markets = await readUnfinished();
+  const now = Math.floor(Date.now() / 1000);
+  const priced = markets.filter(({ source }) => source.kind === "price");
+  const left = markets.filter(({ closes_at }) => now >= closes_at + HELPER_WAIT);
+  return (
+    (await nextResult(helper, closedFor(HELPER_WAIT, priced, now), now, isResting)) ??
+    (await nextPayment(helper, left, isResting)) ?? {
+      kind: "idle",
+      milliseconds: LONGEST_IDLE * 1000,
+      endsWithLedger: false,
+    }
+  );
+}
+
+/** The markets that closed this long ago and have no result. The one that closed first goes first, because
+    its prices can be read for less than a day. */
+function closedFor(seconds: number, markets: readonly Market[], now: number): Market[] {
+  return markets
+    .filter((market) => stageOf(market, now) === "waiting" && now >= market.closes_at + seconds)
+    .toSorted((a, b) => a.closes_at - b.closes_at);
+}
+
 async function nextResult(
+  wallet: Wallet,
   closed: readonly Market[],
   now: number,
   isResting: IsResting,
@@ -66,25 +91,27 @@ async function nextResult(
     return {
       kind: "job",
       items: ready.map((id) => `result ${id}`),
-      run: () => perform(keeper, `settled markets ${ready.join(", ")}`, settleMany(chain.contractId, ready)),
+      run: () => perform(wallet, `settled markets ${ready.join(", ")}`, settleMany(chain.contractId, ready)),
     };
   }
   const late = markets.find((market) => now >= market.closes_at + LATE_PRICE_WAIT);
-  return late ? { kind: "job", items: [`result ${late.id}`], run: () => decideLate(late, now) } : null;
+  if (!late) return null;
+  return { kind: "job", items: [`result ${late.id}`], run: () => decideLate(wallet, late, now) };
 }
 
-async function decideLate(market: Market, now: number): Promise<void> {
-  const settled = await perform(keeper, `settled market ${market.id}`, settle(chain.contractId, market.id));
+async function decideLate(wallet: Wallet, market: Market, now: number): Promise<void> {
+  const settled = await perform(wallet, `settled market ${market.id}`, settle(chain.contractId, market.id));
   if (settled.ok || settled.error.kind !== "refused") return;
   const { reason } = settled.error;
   const isMissing = reason === "PriceMissing" && now >= market.closes_at + MISSING_PRICE_WAIT;
   if (reason !== "PriceFrozen" && !isMissing) return;
   const cause = isMissing ? "a price is missing" : "the price stood still";
   const text = `refunded market ${market.id} because ${cause}`;
-  await perform(keeper, text, refund(chain.contractId, market.id));
+  await perform(wallet, text, refund(chain.contractId, market.id));
 }
 
 async function nextOpenings(
+  keeper: Wallet,
   markets: readonly Market[],
   now: number,
   isResting: IsResting,

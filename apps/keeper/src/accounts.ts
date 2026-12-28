@@ -1,14 +1,12 @@
 import type { Operation } from "@fair-guess/kit/operation";
 import { connect } from "@fair-guess/kit/network";
 import { toUnits } from "@fair-guess/kit/units";
-import { openWallet, type Wallet } from "@fair-guess/service-kit/wallet";
+import type { Wallet } from "@fair-guess/service-kit/wallet";
 
 import { config } from "./config.ts";
 import { log, warn } from "./report.ts";
 
 export const chain = connect(config.CONTRACT_ID, config.RPC_URL);
-export const keeper = openWallet(chain, config.KEEPER_SECRET);
-export const resolver = openWallet(chain, config.RESOLVER_SECRET);
 
 /** Enough for several days of fees and of rent for the records of new markets. */
 const LOWEST_XLM = toUnits(200);

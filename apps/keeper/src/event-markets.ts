@@ -1,10 +1,11 @@
 import { type Market, stageOf } from "@fair-guess/kit/market";
 import { createEventMarket, type EventMarketTerms, refund, settleEvent } from "@fair-guess/kit/operation";
 
-import { chain, hasMoney, perform, resolver } from "./accounts.ts";
+import { chain, hasMoney, perform } from "./accounts.ts";
 import type { EventResults } from "./event-results.ts";
 import { dueEvents } from "./event-schedule.ts";
 import type { IsResting, Next } from "./lane.ts";
+import { resolver } from "./own-accounts.ts";
 import { warn } from "./report.ts";
 import { readUnfinished } from "./unfinished.ts";
 

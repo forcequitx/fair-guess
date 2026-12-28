@@ -13,6 +13,7 @@
   "dependencies": {
     "@fair-guess/kit": "workspace:*",
     "@fair-guess/service-kit": "workspace:*",
+    "@stellar/stellar-sdk": "catalog:",
     "valibot": "catalog:"
   },
   "devDependencies": {

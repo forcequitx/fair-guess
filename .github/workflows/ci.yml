@@ -116,13 +116,17 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm run verify
-      - name: Start the site and wait until it shows the markets
+      - name: Start everything on other ports and wait until the site shows the markets
         shell: bash
+        env:
+          PORT: 4000
+          INDEXER_PORT: 4001
         run: |
           npm start > start.log 2>&1 &
           for _ in $(seq 1 60); do
-            if curl -fsS http://localhost:3000/api/markets 2> /dev/null | grep -q '"id":' &&
-              curl -fsS -o /dev/null http://localhost:3000/markets; then exit 0; fi
+            if curl -fsS http://localhost:4000/api/markets 2> /dev/null | grep -q '"id":' &&
+              grep -q 'Fair Guess is running' start.log &&
+              grep -q 'started without keys' start.log; then exit 0; fi
             sleep 5
           done
           cat start.log

@@ -6,8 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "next build",
-    "check-types": "next typegen && tsc --noEmit",
-    "dev": "next dev"
+    "check-types": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "^2.8.0",

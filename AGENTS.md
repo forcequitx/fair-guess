@@ -48,7 +48,8 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 
 ## <img src="assets/icons/warning.svg" alt="" width="18" height="18"> Looks like a bug
 
-- **There may be no short crypto markets, and closed markets may have no result.** This means that my keeper is not running. Anyone can settle a price market on its page. Reflector's prices can be read for less than a day, so a market that nobody settles in that time ends in a refund.
+- **There may be no short crypto markets, and closed markets may have no result.** This means that my keeper is not running. Anyone can settle a price market on its page, and the keeper of `npm start` does it 5 minutes after the close. Reflector's prices can be read for less than a day, so a market that nobody settles in that time ends in a refund.
+- **The keeper of `npm start` opens no markets** (`apps/keeper/src/helper.ts`). Without my keys it only settles and pays. If it opened markets too, every computer that runs it would add about 40 of them to the one contract that all share.
 - **The demo sends transactions that fail.** They are its five attacks. A wallet stops at a refusal and sends nothing, so `scripts/src/send-refused.ts` builds these transactions itself, and the refusals can be seen on Stellar (claim 9).
 - **The chances of `forecast` can add up to 10000001 instead of 10000000.** Each is rounded to 7 decimals by itself. The saved chances, which `market` returns, add up to exactly 2^62 (claim 3).
 - **`result` and `closing_rate` are 0 in an open market.** They mean nothing until the market is settled, and `status` says whether it is. In `forecast`, `first_edge` and `step` are 0 for event markets, because their ranges have names instead of edges.
@@ -68,7 +69,7 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 - **`Forecast` is defined again in `contracts/forecast-reader`.** That contract is an example of what another developer would write, who knows only the interface of the market contract.
 - **The errors of the contract are listed again in `packages/kit/src/contract-error.ts`.** The network returns only their numbers, and this file gives them names.
 - **The keeper repeats some waiting times of the contract** (`price-markets.ts`, `event-markets.ts`). It needs them to know when a call will be accepted. The contract checks the time again and refuses a call that comes too early.
-- **The same contract address is in three settings files.** The site and the indexer each read their own file on a developer's computer, and `server/public.env` is for the server.
+- **The same contract address is in three settings files.** On a developer's computer, the site reads one file, the indexer and the keeper read another, and `server/public.env` is for the server.
 - **`/api/changes` gives the same markets as `/api/stream`.** It is the second way for visitors whose stream does not work.
 - **Many components have a second one named `Skeleton`.** It is what the page shows while its numbers are loading, with the same styles, so that nothing jumps.
 - **Each screenshot of the README exists twice**, for the light and the dark theme of GitHub, and the banner has a narrow version for phones.

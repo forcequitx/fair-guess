@@ -6,8 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/main.ts src/migrate.ts src/backup.ts --bundle --platform=node --format=esm --target=node24 --outdir=dist",
-    "check-types": "tsc --noEmit",
-    "dev": "node --env-file=.env.development src/migrate.ts && node --env-file=.env.development src/main.ts"
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@fair-guess/kit": "workspace:*",

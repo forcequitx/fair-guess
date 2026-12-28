@@ -26,8 +26,8 @@ Start with the [README](README.md). AI reviewers should also read [AGENTS.md](AG
 
 **1. The site starts from a fresh clone with one command, and no keys or settings**
 
-> **Code:** [`scripts/run.mjs`](scripts/run.mjs), [`apps/web/.env.development`](apps/web/.env.development), [`apps/indexer/.env.development`](apps/indexer/.env.development)<br>
-> **Look for:** `run.mjs` needs nothing but Node.js. It installs the packages from the lockfile, then starts the site and the indexer. The two settings files contain only public addresses.<br>
+> **Code:** [`scripts/run.mjs`](scripts/run.mjs), [`scripts/src/start.ts`](scripts/src/start.ts), [`apps/web/.env.development`](apps/web/.env.development), [`apps/indexer/.env.development`](apps/indexer/.env.development)<br>
+> **Look for:** `run.mjs` needs nothing but Node.js. It installs the packages from the lockfile, then `start.ts` runs the site, the indexer and the keeper. The two settings files contain only public addresses.<br>
 > **Check:** run the first command and leave it running. Run the second one in another terminal. It shows how many seconds the indexer is behind the network, which should be a small number, such as `{"secondsBehind":4}`.
 
 ```sh
@@ -176,7 +176,7 @@ stellar contract invoke --network testnet --send=no \
 **14. No key is in this repository**
 
 > **Code:** [`apps/keeper/src/config.ts`](apps/keeper/src/config.ts), the only place that reads my two keys<br>
-> **Look for:** the keeper takes its keys from the settings of the server. The demo and the test wallet make new keys while they run.<br>
+> **Look for:** the keeper takes its keys from the settings of the server, or from a file that is not in Git. The keeper of `npm start` without that file, the demo and the test wallet make new keys while they run.<br>
 > **Check:** the first command lists the three settings files, which hold public addresses only. The second searches for the shape of a Stellar secret key, an `S` and 55 more characters, and finds nothing.
 
 ```sh

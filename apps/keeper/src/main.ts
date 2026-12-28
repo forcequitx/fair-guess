@@ -2,10 +2,11 @@ import { errorText } from "@fair-guess/service-kit/error-text";
 import { followLedgers } from "@fair-guess/service-kit/ledgers";
 import { sleep } from "@fair-guess/service-kit/sleep";
 
-import { chain, keeper, resolver } from "./accounts.ts";
+import { chain } from "./accounts.ts";
 import { findQuestions, nextResolverJob } from "./event-markets.ts";
 import { followResults } from "./event-results.ts";
 import { openLane } from "./lane.ts";
+import { keeper, resolver } from "./own-accounts.ts";
 import { nextKeeperJob } from "./price-markets.ts";
 import { log, warn } from "./report.ts";
 
@@ -24,7 +25,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
   });
 }
 
-const keeperLane = openLane(nextKeeperJob, stop);
+const keeperLane = openLane((isResting) => nextKeeperJob(keeper, isResting), stop);
 const results = followResults(() => resolverLane.wake(), stop);
 const resolverLane = openLane((isResting) => nextResolverJob(results, isResting), stop);
 
@@ -43,7 +44,7 @@ async function lookForQuestions(): Promise<void> {
   }
 }
 
-/** Ends the process when a lane stands still, and the server starts it again. */
+/** Ends the process when a lane stands still. systemd or `npm start` then starts it again. */
 async function watchHealth(): Promise<void> {
   while (!stop.aborted) {
     await sleep(HEALTH_CHECK_MS, stop);

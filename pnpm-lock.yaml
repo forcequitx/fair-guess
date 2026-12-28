@@ -97,6 +97,9 @@ importers:
       '@fair-guess/service-kit':
         specifier: workspace:*
         version: link:../../packages/service-kit
+      '@stellar/stellar-sdk':
+        specifier: 'catalog:'
+        version: 17.5.0
       valibot:
         specifier: 'catalog:'
         version: 1.6.0(typescript@6.0.3)

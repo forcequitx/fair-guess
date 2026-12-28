@@ -97,7 +97,19 @@ npm start
 
 You can also connect a Stellar wallet that you already have, such as Albedo, xBull, LOBSTR or Varial. The product guide is at <http://localhost:3000/docs>.
 
-`npm start` runs the site and the indexer on your computer. Both use my contract on testnet, so you see the real markets. It does not run the keeper, the program that opens markets and pays everyone, because the keeper needs my two keys. While my keeper is off, no new short markets open, but the longer ones stay open for trading.
+`npm start` runs three programs on your computer: the site, the indexer and the keeper. All of them use my contract on testnet, so you see the real markets.
+
+Without my two keys, the keeper works with a throwaway account. It settles price markets and pays everyone 5 minutes after a market closes, which the contract lets any account do. It does not open markets. While my own keeper is off, no new short markets open, but the longer ones stay open for trading.
+
+**If port 3000 or 3001 is taken,** choose other ones for the site and the indexer:
+
+| Terminal               | Command                                                   |
+| ---------------------- | --------------------------------------------------------- |
+| macOS, Linux, Git Bash | `PORT=4000 INDEXER_PORT=4001 npm start`                   |
+| PowerShell             | `$env:PORT=4000; $env:INDEXER_PORT=4001; npm start`       |
+| Windows Command Prompt | `set "PORT=4000" && set "INDEXER_PORT=4001" && npm start` |
+
+If you run `npm start` again in the same folder, the new copy replaces the one that runs. Press Ctrl+C to stop everything. The keeper finishes a transaction that it has already sent, so the last line can appear a little later.
 
 ### In the terminal
 
@@ -224,7 +236,7 @@ The `pnpm` commands need [pnpm](https://pnpm.io) 10, which you can install with 
 
 | Command                                                                        | What it does                                                                                                                             |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm start`                                                                    | Installs the packages, then runs the site and the indexer                                                                                |
+| `npm start`                                                                    | Installs the packages, then runs the site, the indexer and the keeper                                                                    |
 | `npm run demo`                                                                 | Installs the packages, then plays a whole market on testnet                                                                              |
 | `npm run verify`                                                               | Installs the packages, then runs all checks                                                                                              |
 | `pnpm format:check`, `pnpm lint`, `pnpm check-types`, `pnpm knip`, `pnpm test` | Run one check at a time. `knip` finds unused code                                                                                        |
@@ -237,21 +249,24 @@ The `pnpm` commands need [pnpm](https://pnpm.io) 10, which you can install with 
 
 **You do not need any settings for `npm start` and `npm run demo`.** They read public addresses from [`apps/web/.env.development`](apps/web/.env.development) and [`apps/indexer/.env.development`](apps/indexer/.env.development). A server reads them from [`server/public.env`](server/public.env). No file in this repository contains a key.
 
-| Variable                     | Used by                  | Purpose                                                                                        |
-| ---------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `CONTRACT_ID`                | Indexer, keeper, demo    | The market contract                                                                            |
-| `RPC_URL`                    | Indexer, keeper, scripts | Optional. The Stellar RPC server. The default is the public one for testnet                    |
-| `DATABASE_PATH`              | Indexer                  | The SQLite file with the copy of all markets, positions and events                             |
-| `PORT`                       | Indexer                  | Optional. The default is 3001                                                                  |
-| `NEXT_PUBLIC_CONTRACT_ID`    | Site                     | The market contract                                                                            |
-| `NEXT_PUBLIC_KEEPER_ADDRESS` | Site                     | The public address of the keeper. Price markets opened by anyone else are labelled "Community" |
-| `NEXT_PUBLIC_SITE_URL`       | Site                     | The address of the site, for links and previews                                                |
-| `NEXT_PUBLIC_RPC_URL`        | Site                     | Optional. The Stellar RPC server that the browser uses                                         |
-| `INDEXER_URL`                | Site                     | Optional. The address of the indexer. The default is `http://127.0.0.1:3001`                   |
-| `KEEPER_SECRET`              | Keeper                   | Secret. The testnet key that opens price markets, settles them and pays                        |
-| `RESOLVER_SECRET`            | Keeper                   | Secret. The testnet key that opens event markets and posts their results                       |
-| `WARNING_URL`                | Keeper                   | Optional. A Discord webhook for warnings                                                       |
-| `RESOLVER_ADDRESS`           | Contract deployment      | The public address of the resolver, which the new contract keeps forever                       |
+**To run the full keeper on your computer,** write `KEEPER_SECRET` and `RESOLVER_SECRET` into a file named `apps/keeper/.env`. As soon as this file exists, `npm start` uses it, and the keeper also opens markets and posts the results of events. Never run two keepers with the same keys at the same time, because their transactions would get in each other's way. Keep the file out of Git.
+
+| Variable                     | Used by                  | Purpose                                                                                                  |
+| ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `CONTRACT_ID`                | Indexer, keeper, demo    | The market contract                                                                                      |
+| `RPC_URL`                    | Indexer, keeper, scripts | Optional. The Stellar RPC server. The default is the public one for testnet                              |
+| `DATABASE_PATH`              | Indexer                  | The SQLite file with the copy of all markets, positions and events                                       |
+| `PORT`                       | Site, indexer            | Optional. For `npm start`, the port of the site, 3000 by default. On a server, each program gets its own |
+| `INDEXER_PORT`               | `npm start`              | Optional. The port of the indexer, 3001 by default                                                       |
+| `NEXT_PUBLIC_CONTRACT_ID`    | Site                     | The market contract                                                                                      |
+| `NEXT_PUBLIC_KEEPER_ADDRESS` | Site                     | The public address of the keeper. Price markets opened by anyone else are labelled "Community"           |
+| `NEXT_PUBLIC_SITE_URL`       | Site                     | The address of the site, for links and previews                                                          |
+| `NEXT_PUBLIC_RPC_URL`        | Site                     | Optional. The Stellar RPC server that the browser uses                                                   |
+| `INDEXER_URL`                | Site                     | Optional. The address of the indexer, `http://127.0.0.1:3001` by default. `npm start` sets it            |
+| `KEEPER_SECRET`              | Keeper                   | Secret. The testnet key that opens price markets, settles them and pays                                  |
+| `RESOLVER_SECRET`            | Keeper                   | Secret. The testnet key that opens event markets and posts their results                                 |
+| `WARNING_URL`                | Keeper                   | Optional. A Discord webhook for warnings                                                                 |
+| `RESOLVER_ADDRESS`           | Contract deployment      | The public address of the resolver, which the new contract keeps forever                                 |
 
 ## <img src="assets/icons/rocket.svg" alt="" width="18" height="18"> Deploying to a server
 

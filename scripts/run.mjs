@@ -2,8 +2,8 @@ import { spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-/** Runs a script of the root package after installing the packages, or all checks with `verify`. It uses only
-    what Node.js brings, because nothing is installed yet when a fresh copy starts it. */
+/** Installs the packages, then starts everything with `start`, runs all checks with `verify`, or runs another
+    script of the root package. It uses only what Node.js brings, because a fresh copy has no packages yet. */
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const { engines, packageManager } = JSON.parse(
@@ -34,6 +34,16 @@ function run(command, { isShown = false, env = {} } = {}) {
     child.stdout?.on("data", (text) => (output += text));
     child.stderr?.on("data", (text) => (output += text));
     child.on("close", (code) => resolve({ code: code ?? 1, output }));
+  });
+}
+
+/** Stays until `start.ts` has stopped its programs. Ctrl+C reaches both processes, the other signals only this. */
+function start() {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, ["scripts/src/start.ts"], { cwd: ROOT, stdio: "inherit" });
+    process.on("SIGINT", () => {});
+    for (const signal of ["SIGTERM", "SIGHUP"]) process.on(signal, () => child.kill(signal));
+    child.on("close", (code) => resolve(code ?? 1));
   });
 }
 
@@ -71,5 +81,6 @@ const pnpm = installedMajor === pnpmMajor ? "pnpm" : `npx --yes ${packageManager
 const installed = await run(`${pnpm} install --frozen-lockfile`, { isShown: true, env: { CI: "true" } });
 if (installed.code !== 0) stop("The packages could not be installed. The reason is above.");
 
-process.exitCode =
-  task === "verify" ? await verify(pnpm) : (await run(`${pnpm} ${task}`, { isShown: true })).code;
+if (task === "start") process.exitCode = await start();
+else if (task === "verify") process.exitCode = await verify(pnpm);
+else process.exitCode = (await run(`${pnpm} ${task}`, { isShown: true })).code;
