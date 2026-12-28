@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   reactCompiler: true,
   poweredByHeader: false,
+  /** `npm start` runs `next dev` for visitors, so hide its indicator that covers the menu. */
+  devIndicators: false,
   /** Otherwise `next dev` writes a block of its own into an `AGENTS.md`. */
   agentRules: false,
   experimental: {

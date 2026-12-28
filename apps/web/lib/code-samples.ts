@@ -1,9 +1,9 @@
 import { SITE } from "@/lib/site";
 import { CONTRACT_ID } from "@/lib/stellar/config";
 
-/** The code of the documentation. A market number is an example, so readers put in their own. */
+/** The code of the documentation. The peso market stays open for a month, and readers put in their own number. */
 
-const EXAMPLE_ID = 6;
+const EXAMPLE_ID = 21;
 const API_URL = new URL("/api", SITE.url).href;
 
 export const READ_WITH_KIT = `import { PUBLIC_RPC_URL } from "@fair-guess/kit/addresses";
@@ -37,29 +37,43 @@ export const chain = connect(CONTRACT_ID, PUBLIC_RPC_URL);`;
 
 export const KIT_READ = `import { stageOf } from "@fair-guess/kit/market";
 import { readMarkets, readPositions } from "@fair-guess/kit/read";
+import { chain } from "./chain.ts";
 
 const now = Math.floor(Date.now() / 1000);
-const markets = await readMarkets(chain, [6, 7, 8]);
+const markets = await readMarkets(chain, [${EXAMPLE_ID}, 22, 23]);
 const open = markets.filter((market) => stageOf(market, now) === "open");
 
-// What one account has in market 6, or null
-const [position] = await readPositions(chain, [{ marketId: 6, trader: "G..." }]);`;
+// What one account has in market ${EXAMPLE_ID}, or null
+const [position] = await readPositions(chain, [{ marketId: ${EXAMPLE_ID}, trader: "G..." }]);`;
 
-export const KIT_ESTIMATE = `import { buy, costLimit, situationOf } from "@fair-guess/kit/trade";
+export const KIT_ESTIMATE = `import { readMarkets } from "@fair-guess/kit/read";
+import { buy, situationOf } from "@fair-guess/kit/trade";
+import { chain } from "./chain.ts";
 
-const [market] = await readMarkets(chain, [6]);
+const now = Math.floor(Date.now() / 1000);
+const [market] = await readMarkets(chain, [${EXAMPLE_ID}]);
 if (!market) throw new Error("This market does not exist");
 
-// $50 on the ranges 14 to 19, counted from 0. The fee is included.
-const estimate = buy(situationOf(market, null, now), [14, 15, 16, 17, 18, 19], 50);
+// $50 on the ranges 4 to 8, counted from 0. The fee is included.
+const estimate = buy(situationOf(market, null, now), [4, 5, 6, 7, 8], 50);
 
-estimate.shares[14]; // shares bought of each range
+estimate.shares[4]; // shares bought of each range
 estimate.fee; // in dollars
 estimate.chances; // the whole forecast after the trade`;
 
 export const KIT_SEND = `import { trade } from "@fair-guess/kit/operation";
+import { readMarkets } from "@fair-guess/kit/read";
 import { send } from "@fair-guess/kit/send";
+import { buy, costLimit, situationOf } from "@fair-guess/kit/trade";
 import { toUnits } from "@fair-guess/kit/units";
+import { chain, CONTRACT_ID } from "./chain.ts";
+
+const now = Math.floor(Date.now() / 1000);
+const [market] = await readMarkets(chain, [${EXAMPLE_ID}]);
+if (!market) throw new Error("This market does not exist");
+const estimate = buy(situationOf(market, null, now), [4, 5, 6, 7, 8], 50);
+
+// The app supplies the connected wallet and its address
 
 const sent = await send(chain, {
   source: address,
@@ -79,6 +93,13 @@ if (sent.ok) console.log(sent.value.hash);
 else console.error(sent.error.kind);`;
 
 export const KIT_BILL = `import { planBill } from "@fair-guess/kit/bill";
+import { readMarkets } from "@fair-guess/kit/read";
+import { situationOf } from "@fair-guess/kit/trade";
+import { chain } from "./chain.ts";
+
+const now = Math.floor(Date.now() / 1000);
+const [market] = await readMarkets(chain, [${EXAMPLE_ID}]);
+if (!market) throw new Error("This market does not exist");
 
 // The market must follow a currency, such as pesos per dollar
 if (market.source.kind === "price" && market.source.inverted) {
@@ -92,34 +113,34 @@ export const API_REQUEST = `curl "${API_URL}/markets/${EXAMPLE_ID}"`;
 export const API_ANSWER = `{
   "change": 1284,
   "market": {
-    "id": 6,
+    "id": ${EXAMPLE_ID},
     "change": 1190,
     "source": {
       "kind": "price",
-      "feed": "crypto",
-      "asset": "ETH",
-      "inverted": false,
-      "opening_rate": 1574.813636997044,
-      "first_edge": 1420,
-      "step": 20
+      "feed": "currencies",
+      "asset": "MXN",
+      "inverted": true,
+      "opening_rate": 19.93641888733152,
+      "first_edge": 18,
+      "step": 0.25
     },
     "creator": "GDMGSETF5TM7UULC27LXQGLGSFN5XYKTD2M53BW6PX5P6BT23G2C2BNS",
-    "chances": [0.00499399, 0.00713298, 0.01346096, "..."],
-    "backing": "20000000000",
-    "opening_depth": 344.3241874,
-    "opened_at": 1798287095,
-    "trading_ends_at": 1798364874,
-    "closes_at": 1798390800,
-    "vault": "20000000000",
-    "volume": "0",
-    "trades": 0,
-    "traders": 0,
-    "unpaid_positions": 0,
+    "chances": [0.04493465, 0.04434098, 0.05849743, "..."],
+    "backing": "50000000000",
+    "opening_depth": 863.9484259,
+    "opened_at": 1798287125,
+    "trading_ends_at": 1800231932,
+    "closes_at": 1800880200,
+    "vault": "55050011015",
+    "volume": "5000010905",
+    "trades": 2,
+    "traders": 2,
+    "unpaid_positions": 2,
     "status": "open",
     "result": 0,
     "closing_rate": 0
   },
-  "rates": [{ "feed": "crypto", "asset": "ETH", "price": 1579.3870295863107, "time": 1798318200 }]
+  "rates": [{ "feed": "currencies", "asset": "MXN", "price": 0.0502200734808, "time": 1798440300 }]
 }`;
 
 export const API_STREAM = `const { change, markets } = await fetch("${API_URL}/markets").then((answer) => answer.json());
@@ -132,29 +153,29 @@ stream.onmessage = ({ data, lastEventId }) => {
 };`;
 
 export const API_STREAM_ANSWER = `{
-  "markets": [{ "id": 6, "change": 1285, "chances": [0.0048, 0.0069, "..."], "...": "..." }],
-  "traders": ["GASGS5R6RBAO3SIMXL5VET2QO7YPQ37SUCRNM4ZS4DXSCPMVN2BQ24N2"],
+  "markets": [{ "id": ${EXAMPLE_ID}, "change": 1285, "chances": [0.0449, 0.0443, "..."], "...": "..." }],
+  "traders": ["GCYDASXL47KNTZLVQ2VVFOK547BQOQAVJZ7CBEQUG35HQ4CBJVVJKOBK"],
   "rates": []
 }`;
 
 export const API_EVENTS = `{
   "events": [
     {
-      "id": "0027696315651649536-0000000001",
-      "market_id": 6,
+      "id": "0027845131973521408-0000000002",
+      "market_id": ${EXAMPLE_ID},
       "type": "traded",
-      "time": 1798266415,
-      "hash": "f0d635916e1def5844360c95e7ec67734f480b48098dce82aeaa39273a9ef432",
-      "trader": "GASGS5R6RBAO3SIMXL5VET2QO7YPQ37SUCRNM4ZS4DXSCPMVN2BQ24N2",
-      "chances": [0.0016, 0.0016, 0.0021, "..."],
-      "orders": [{ "first": 14, "last": 19, "shares": -14.95 }],
-      "amount": "-98784536"
+      "time": 1798439661,
+      "hash": "d7362bc9c11e00bfb03c613f601223f9188b3d3353d95924ed9441c8191687d6",
+      "trader": "GCYDASXL47KNTZLVQ2VVFOK547BQOQAVJZ7CBEQUG35HQ4CBJVVJKOBK",
+      "chances": [0.0449, 0.0443, 0.0585, "..."],
+      "orders": [{ "first": 4, "last": 8, "shares": 9.6800673 }],
+      "amount": "50000003"
     }
   ],
-  "next": "0027696315651649536-0000000001"
+  "next": "0027845131973521408-0000000002"
 }`;
 
-export const API_NEXT_PAGE = `curl "${API_URL}/trades?limit=50&before=0027696315651649536-0000000001"`;
+export const API_NEXT_PAGE = `curl "${API_URL}/trades?limit=50&before=0027845131973521408-0000000002"`;
 
 export const API_PROBLEM = `{
   "type": "about:blank",
@@ -163,14 +184,14 @@ export const API_PROBLEM = `{
   "requestId": "8f1df473-f74a-4007-b8e4-0dd1d8647a15"
 }`;
 
-export const QUOTE_WITH_CLI = `# 10 shares of each range from 14 to 19. Shares have seven decimals.
+export const QUOTE_WITH_CLI = `# 10 shares of each range from 4 to 8. Shares have seven decimals.
 stellar contract invoke \\
   --network testnet \\
   --source YOUR_KEY \\
   --send=no \\
   --id ${CONTRACT_ID} \\
   -- quote --market_id ${EXAMPLE_ID} \\
-  --orders '[{"first":14,"last":19,"shares":"100000000"}]'`;
+  --orders '[{"first":4,"last":8,"shares":"100000000"}]'`;
 
 export const FORECAST_CLIENT = `use soroban_sdk::{contractclient, contracttype, Env, Vec};
 

@@ -67,7 +67,7 @@ export function PriceScene({ market, startWidth, time }: Props) {
           />
         </div>
         <p>
-          {formatWholeMoney(dollars)} buy {formatNumber(bought, 0)} shares. A result in this range pays{" "}
+          {formatWholeMoney(dollars)} buys {formatNumber(bought, 0)} shares. A result in this range pays{" "}
           {formatWholeMoney(bought)}, and any other result pays nothing.
         </p>
         <ArrowLink href={`/markets/${id}?from=${span.first}&to=${span.last}` as Route}>
