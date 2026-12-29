@@ -20,8 +20,16 @@ const SHORTER_THAN: Record<Timeframe, number> = {
   "1mo": Infinity,
 };
 
+/** Markets of these lengths close on the day they open, and a new one follows each of them. */
+const ROUNDS: readonly Timeframe[] = ["5m", "10m", "15m", "1h"];
+
 /** The timeframe a price market belongs to, whoever opened it. */
 export function timeframeOf(market: Pick<Market, "opened_at" | "closes_at">): Timeframe {
   const duration = market.closes_at - market.opened_at;
   return TIMEFRAMES.find((timeframe) => duration < SHORTER_THAN[timeframe]) ?? "1mo";
+}
+
+/** Whether this is a price market of an hour or less. */
+export function isRound(market: Pick<Market, "source" | "opened_at" | "closes_at">): boolean {
+  return market.source.kind === "price" && ROUNDS.includes(timeframeOf(market));
 }

@@ -6,6 +6,7 @@ import type { Market } from "@fair-guess/kit/market";
 import { ForecastPreview } from "@/components/chart/ForecastPreview";
 import { AssetIcon } from "@/components/market/AssetIcon";
 import { ClosingTime } from "@/components/market/ClosingTime";
+import { NewTag } from "@/components/market/NewTag";
 import { formatChance, formatShortMoney } from "@/lib/format";
 import { marketTitle, partText, spanLabel } from "@/lib/market-text";
 import { isOurs } from "@/lib/our-markets";
@@ -28,6 +29,7 @@ export function MarketCard({ market }: { market: Market }) {
         <h3 className={styles.title}>
           <Link href={`/markets/${id}`}>{marketTitle(market)}</Link>
         </h3>
+        <NewTag market={market} />
       </div>
       <ForecastPreview chances={chances} span={span} />
       <p className={styles.range}>

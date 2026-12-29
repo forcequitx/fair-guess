@@ -27,6 +27,17 @@
   width: 100%;
 }
 
+/** Small phones have just enough room for all states in one line. */
+@media (width < 412px) {
+  .states {
+    gap: 0;
+  }
+
+  .states > button {
+    padding: 0 7px;
+  }
+}
+
 /** Wider screens have the search in the header. */
 .search {
   width: 100%;

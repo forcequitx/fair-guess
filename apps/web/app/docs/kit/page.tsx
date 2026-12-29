@@ -157,6 +157,7 @@ const PARTS = [
             "The coins and currencies, how far each usually moves, and when currencies close",
           ],
           [code("price-market"), "The limits of a price market, and when its trading stops"],
+          [code("opening"), "When the next markets open, and how long a market counts as new"],
           [code("ranges"), "The ranges and opening chances of a new market"],
           [code("operation"), "One call for each function of the contract that changes something"],
           [code("send"), "Signing, sending and waiting for the result"],

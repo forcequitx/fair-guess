@@ -12,7 +12,8 @@ export function useUrlChoice<Option extends string>(
   const current = options.find((option) => option === parameters.get(name)) ?? options[0];
 
   function choose(option: Option): void {
-    const next = new URLSearchParams(parameters);
+    /** The address can already hold a choice that this render does not know yet. */
+    const next = new URLSearchParams(window.location.search);
     if (option === options[0]) next.delete(name);
     else next.set(name, option);
     const query = next.toString();

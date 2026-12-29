@@ -17,7 +17,7 @@
 }
 
 .opener:hover,
-.opener:has(+ .menu:popover-open) {
+.opener:has(+ :popover-open) {
   background: var(--tint);
 }
 
@@ -43,36 +43,6 @@
   transition: transform var(--medium) var(--ease);
 }
 
-.opener:has(+ .menu:popover-open) .caret {
+.opener:has(+ :popover-open) .caret {
   transform: rotate(180deg);
-}
-
-/** The browser places a popover at the button that opens it. It stands above the button where there is no
-    room under it. */
-.menu {
-  position-area: bottom;
-  position-try-fallbacks: flip-block;
-  width: anchor-size(width);
-  margin: 6px 0;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: var(--raised);
-  box-shadow: var(--shadow-raised);
-  color: var(--text);
-  opacity: 0;
-  transition:
-    opacity var(--fast) var(--ease),
-    overlay var(--fast) allow-discrete,
-    display var(--fast) allow-discrete;
-}
-
-.menu:popover-open {
-  opacity: 1;
-}
-
-@starting-style {
-  .menu:popover-open {
-    opacity: 0;
-  }
 }

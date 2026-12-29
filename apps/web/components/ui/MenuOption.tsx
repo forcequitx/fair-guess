@@ -12,7 +12,7 @@ type Props = {
   onClick: () => void;
 };
 
-/** One choice in the menu of a `SelectRow`. */
+/** One choice in a `Menu`. */
 export function MenuOption({ picture, text, note, isChosen, onClick }: Props) {
   return (
     <button type="button" className={styles.option} aria-pressed={isChosen} data-closes onClick={onClick}>

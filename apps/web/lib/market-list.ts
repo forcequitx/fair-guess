@@ -1,17 +1,48 @@
 import { kindOf, type Market, MARKET_KINDS, stageOf } from "@fair-guess/kit/market";
-import { timeframeOf } from "@fair-guess/kit/timeframe";
+import { type NextOpening, nextOpenings } from "@fair-guess/kit/opening";
+import { isRound, timeframeOf } from "@fair-guess/kit/timeframe";
 
 import { EVENT_TOPICS, TOPIC_NAMES, topicOf } from "@/lib/event-topic";
 import { marketTitle, marketTopic, TIMEFRAME_TEXT } from "@/lib/market-text";
 import { isOurs } from "@/lib/our-markets";
+import { KEEPER_ADDRESS } from "@/lib/stellar/config";
 
 /** The sections of the markets page, and the parts that each can be narrowed down to. */
 export const SECTIONS = ["all", ...MARKET_KINDS] as const;
 export type Section = (typeof SECTIONS)[number];
 
-/** `waiting` begins when trading stops. */
-export const LIST_STATES = ["open", "waiting", "ended"] as const;
-export const LIST_STATE_TEXT = { open: "Open", waiting: "Awaiting result", ended: "Results" };
+/** `soon` has markets that do not exist yet. `waiting` begins when trading stops. */
+export const LIST_STATES = ["open", "soon", "waiting", "ended"] as const;
+export const LIST_STATE_TEXT = {
+  open: "Open",
+  soon: "Starting soon",
+  waiting: "Awaiting result",
+  ended: "Results",
+};
+
+/** The orders of the open markets. */
+export const SORTS = ["featured", "ending", "newest", "traded"] as const;
+export type Sort = (typeof SORTS)[number];
+export const SORT_TEXT: Record<Sort, string> = {
+  featured: "Featured",
+  ending: "Ending soon",
+  newest: "Newest",
+  traded: "Most traded",
+};
+
+/** When trading in the open markets ends. */
+export const END_TIMES = ["any", "1h", "24h", "7d", "later"] as const;
+export type EndTime = (typeof END_TIMES)[number];
+export const END_TIME_TEXT: Record<EndTime, string> = {
+  any: "Any time",
+  "1h": "Within 1 hour",
+  "24h": "Within 24 hours",
+  "7d": "Within 7 days",
+  later: "After 24 hours",
+};
+
+const HOUR = 60 * 60;
+const DAY = 24 * HOUR;
 
 const PARTS = {
   all: ["all"],
@@ -37,9 +68,57 @@ export function matchesSearch(market: Market, query: string): boolean {
   return `${marketTitle(market)} ${marketTopic(market)}`.toLowerCase().includes(query);
 }
 
+export function endsIn(market: Market, time: EndTime, now: number): boolean {
+  const left = market.trading_ends_at - now;
+  switch (time) {
+    case "any":
+      return true;
+    case "1h":
+      return left <= HOUR;
+    case "24h":
+      return left <= DAY;
+    case "7d":
+      return left <= 7 * DAY;
+    case "later":
+      return left > DAY;
+  }
+}
+
+/** Expects the markets as `inListOrder` gives them. Anyone can open any number of price markets, so in the
+    orders that visitors choose, those of others follow the ones of Fair Guess. */
+export function sortMarkets(markets: readonly Market[], sort: Sort): Market[] {
+  const oursFirst = (a: Market, b: Market) => Number(isOurs(b)) - Number(isOurs(a));
+  const endingFirst = (a: Market, b: Market) => a.trading_ends_at - b.trading_ends_at || a.id - b.id;
+  switch (sort) {
+    case "featured":
+      return mixParts(markets);
+    case "ending":
+      return markets.toSorted((a, b) => oursFirst(a, b) || endingFirst(a, b));
+    case "newest":
+      /** A round opens every few minutes, so the rounds would hide all other new markets. */
+      return markets.toSorted(
+        (a, b) =>
+          oursFirst(a, b) ||
+          Number(isRound(a)) - Number(isRound(b)) ||
+          b.opened_at - a.opened_at ||
+          b.id - a.id,
+      );
+    case "traded":
+      return markets.toSorted((a, b) => oursFirst(a, b) || Number(b.volume - a.volume) || endingFirst(a, b));
+  }
+}
+
+/** The markets that Fair Guess opens within a day, the first on top. One that is late stays until its
+    predecessor closes. */
+export function openingsSoon(markets: readonly Market[], now: number): NextOpening[] {
+  return nextOpenings(markets, KEEPER_ADDRESS).filter(
+    ({ last, opensAt }) => opensAt - now <= DAY && now < last.closes_at,
+  );
+}
+
 /** Takes one market of each part in turn, so that the many short markets do not fill the first screen.
     Within a part, the order stays. */
-export function mixParts(markets: readonly Market[]): Market[] {
+function mixParts(markets: readonly Market[]): Market[] {
   const parts = new Map<string, Market[]>();
   for (const market of markets) {
     const name = `${kindOf(market.source)} ${partOf(market)}`;
@@ -51,7 +130,7 @@ export function mixParts(markets: readonly Market[]): Market[] {
 }
 
 /** In seconds. The first choice is a market that still trades for an hour. */
-const TIME_LEFT_CHOICES = [60 * 60, 2 * 60, 0];
+const TIME_LEFT_CHOICES = [HOUR, 2 * 60, 0];
 
 /** The most traded open market of Fair Guess, or the first to close when nobody has traded yet. */
 export function marketOnTop(markets: readonly Market[], now: number): Market | null {

@@ -1,4 +1,5 @@
 import type { Market } from "@fair-guess/kit/market";
+import { OPENING_OVERLAP } from "@fair-guess/kit/opening";
 import type { PriceMarketTerms } from "@fair-guess/kit/operation";
 import {
   closeOf,
@@ -15,10 +16,6 @@ import { toUnits } from "@fair-guess/kit/units";
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-
-/** The next market of a kind opens this long before trading in the last one stops, so that there is
-    always one to trade. */
-const OVERLAP = MINUTE;
 
 type Kind = Pick<PriceMarketTerms, "feed" | "asset" | "inverted"> & {
   timeframe: Timeframe;
@@ -104,7 +101,7 @@ export function dueKinds(markets: readonly Market[], creator: string, now: numbe
         market.source.kind === "price" &&
         market.source.asset === kind.asset &&
         timeframeOf(market) === kind.timeframe &&
-        (market.closes_at >= closesAt || now < market.trading_ends_at - OVERLAP),
+        (market.closes_at >= closesAt || now < market.trading_ends_at - OPENING_OVERLAP),
     );
     return isCovered ? [] : [{ kind, closesAt }];
   });
@@ -114,7 +111,7 @@ export function dueKinds(markets: readonly Market[], creator: string, now: numbe
 export function nextOpening(markets: readonly Market[], creator: string, now: number): number {
   const moments = markets
     .filter((market) => market.creator === creator)
-    .map(({ trading_ends_at }) => trading_ends_at - OVERLAP);
+    .map(({ trading_ends_at }) => trading_ends_at - OPENING_OVERLAP);
   return Math.min(Infinity, ...moments.filter((moment) => moment > now));
 }
 
@@ -133,6 +130,6 @@ export function priceMarketTerms({ kind, closesAt }: DueKind, rate: number): Pri
 
 /** The close of the round that takes trades now or within the overlap. */
 export function roundClose(now: number, period: number, closed: number): number | null {
-  const close = (Math.floor((now + OVERLAP + closed) / period) + 1) * period;
+  const close = (Math.floor((now + OPENING_OVERLAP + closed) / period) + 1) * period;
   return close - closed - now >= period * (1 - LATEST_PART) ? close : null;
 }

@@ -41,8 +41,8 @@ Fair Guess runs on **Stellar testnet with test money only**. It has not been aud
 <!-- prettier-ignore -->
 | All markets | One market |
 | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/markets-dark.webp"><img src="assets/screenshots/markets-light.webp" width="400" alt="The list of markets: at the top the Mexican peso on January 25 as columns, with a chosen range that has a chance of 51%, and below it cards for the pound, the value of Apple, the price of renting AI chips and social media"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/market-dark.webp"><img src="assets/screenshots/market-light.webp" width="400" alt="The market for the Mexican peso on January 25, with the range from 18.75 to 20.00 chosen in the columns and the form to buy it beside them"></picture> |
-| Every card shows the whole forecast of its market. | Drag over the chart to choose a range, then buy it. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/markets-dark.webp"><img src="assets/screenshots/markets-light.webp" width="400" alt="The list of markets: at the top the Mexican peso on January 25 as columns, with a chosen range that has a chance of 51%, and below it the newest markets as cards: the weather in London and the launches of SpaceX with the label New, then social media and Stellar"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/market-dark.webp"><img src="assets/screenshots/market-light.webp" width="400" alt="The market for the Mexican peso on January 25, with the range from 18.75 to 20.00 chosen in the columns and the form to buy it beside them"></picture> |
+| Every card shows the whole forecast of its market. The menus sort the list and choose when trading ends. | Drag over the chart to choose a range, then buy it. |
 
 ## <img src="assets/icons/target.svg" alt="" width="18" height="18"> Why I built Fair Guess
 

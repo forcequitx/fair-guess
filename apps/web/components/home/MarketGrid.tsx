@@ -22,9 +22,12 @@ type Props = {
   isSearch: boolean;
   /** Set where a market that the visitor creates would appear. */
   canCreate?: boolean;
+  /** Set while only markets that end at a chosen time are listed. */
+  onShowAnyTime?: (() => void) | undefined;
 };
 
-export function MarketGrid({ markets, hasFailed, onRetry, isSearch, canCreate = false }: Props) {
+export function MarketGrid(props: Props) {
+  const { markets, hasFailed, onRetry, isSearch, canCreate = false, onShowAnyTime } = props;
   /** The first cards appear at once, and the others right after them, without blocking the page. */
   const shown = useDeferredValue(markets, markets?.slice(0, FIRST_CARDS) ?? null);
 
@@ -46,17 +49,24 @@ export function MarketGrid({ markets, hasFailed, onRetry, isSearch, canCreate = 
   }
   if (shown.length === 0) {
     const Icon = isSearch ? MagnifyingGlassIcon : ChartLineIcon;
+    const reason = onShowAnyTime ? "No market ends in this time" : "No markets here yet";
     return (
       <div className={styles.frame}>
         <Placeholder
           icon={<Icon size={28} aria-hidden />}
-          text={isSearch ? "No market matches this search" : "No markets here yet"}
+          text={isSearch ? "No market matches this search" : reason}
           action={
-            canCreate &&
-            !isSearch && (
-              <ButtonLink href="/create" variant="secondary">
-                Create a market
-              </ButtonLink>
+            onShowAnyTime ? (
+              <Button variant="secondary" onClick={onShowAnyTime}>
+                Show any time
+              </Button>
+            ) : (
+              canCreate &&
+              !isSearch && (
+                <ButtonLink href="/create" variant="secondary">
+                  Create a market
+                </ButtonLink>
+              )
             )
           }
         />

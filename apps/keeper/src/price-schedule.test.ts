@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Market } from "@fair-guess/kit/market";
+import { nextOpenings } from "@fair-guess/kit/opening";
 import { timeframeOf } from "@fair-guess/kit/timeframe";
 import { toNumber } from "@fair-guess/kit/units";
 
@@ -11,6 +12,8 @@ const MINUTE = 60;
 const KEEPER = "keeper";
 const at = (time: string) => Date.parse(time) / 1000;
 const written = (time: number | null) => (time === null ? null : new Date(time * 1000).toISOString());
+const kindName = (market: Market) =>
+  `${market.source.kind === "price" ? market.source.asset : ""} ${timeframeOf(market)}`;
 
 test("a round opens a minute before its trading time and not much later", () => {
   const close = (time: string, minutes: number) =>
@@ -28,7 +31,13 @@ test("each kind always has a market to trade, and each market has the timeframe 
   const opened: Market[] = [];
   const gaps = new Map<string, number>();
   for (let now = start; now < start + 2 * 24 * 60 * MINUTE; now += 15) {
-    for (const due of dueKinds(opened, KEEPER, now)) {
+    const dueNow = dueKinds(opened, KEEPER, now);
+    const announced = dueNow.length === 0 ? [] : nextOpenings(opened, KEEPER);
+    for (const due of dueNow) {
+      const name = `${due.kind.asset} ${due.kind.timeframe}`;
+      const opensAt = announced.find(({ last }) => kindName(last) === name)?.opensAt;
+      /** The site names the minute in which the next market opens. */
+      if (opensAt !== undefined) assert.ok(Math.abs(now - opensAt) < MINUTE, `${name} at ${written(now)}`);
       const terms = priceMarketTerms(due, 1);
       const [opened_at, closes_at] = [now + 8, terms.closesAt];
       const duration = closes_at - opened_at;
@@ -44,9 +53,8 @@ test("each kind always has a market to trade, and each market has the timeframe 
         trading_ends_at: closes_at - Math.max(Math.floor(duration / 4), deciding),
       } as unknown as Market);
     }
-    for (const { source, opened_at, closes_at, trading_ends_at } of opened) {
-      if (now < opened_at || now >= trading_ends_at || source.kind !== "price") continue;
-      gaps.set(`${source.asset} ${timeframeOf({ opened_at, closes_at })}`, now);
+    for (const market of opened) {
+      if (now >= market.opened_at && now < market.trading_ends_at) gaps.set(kindName(market), now);
     }
     /** The first rounds after a start can be missed. */
     if (now < start + 60 * MINUTE) continue;

@@ -8,7 +8,7 @@ import {
 } from "@fair-guess/kit/market";
 import { joinLabels } from "@fair-guess/kit/event-label";
 import { rangeAt } from "@fair-guess/kit/ranges";
-import { type Timeframe, timeframeOf } from "@fair-guess/kit/timeframe";
+import { isRound, type Timeframe, timeframeOf } from "@fair-guess/kit/timeframe";
 
 import { TOPIC_NAMES, topicOf } from "@/lib/event-topic";
 import { formatClock, formatNumber, formatShortDay } from "@/lib/format";
@@ -52,8 +52,6 @@ export const TIMEFRAME_TEXT: Record<Timeframe, string> = {
   "2w": "2 weeks",
   "1mo": "1 month",
 };
-/** These close at a time of today, so their titles name the time instead of the day. */
-const SHORT_TIMEFRAMES: readonly Timeframe[] = ["5m", "10m", "15m", "1h"];
 
 const MOST_DECIMALS = 7;
 
@@ -67,8 +65,8 @@ export function assetName(asset: string): string {
 export function marketTitle(market: Lifetime): string {
   const { source, closes_at: closes } = market;
   if (source.kind === "event") return source.title;
-  const isShort = SHORT_TIMEFRAMES.includes(timeframeOf(market));
-  const when = isShort ? `at ${formatClock(closes)}` : `on ${formatShortDay(closes)}`;
+  /** A round closes on the day it opens, so its title names the time instead of the day. */
+  const when = isRound(market) ? `at ${formatClock(closes)}` : `on ${formatShortDay(closes)}`;
   return `Where will ${NAMES[source.asset] ?? source.asset} be ${when}?`;
 }
 

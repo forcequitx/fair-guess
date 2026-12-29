@@ -57,6 +57,39 @@ const PARTS = [
     ),
   },
   {
+    id: "find",
+    title: "Finding a market",
+    content: (
+      <>
+        <p>
+          The <Link href="/markets">list of markets</Link> starts with a mix of all kinds. Two menus above it
+          change what it shows:
+        </p>
+        <DocsTable
+          head={["Menu", "Choice", "What the list shows"]}
+          rows={[
+            ["Ends", "Within 1 hour, 24 hours or 7 days", "Markets whose trading stops within this time"],
+            ["Ends", "After 24 hours", "Longer markets only, without the short crypto markets"],
+            ["Sort", "Ending soon", "The market whose trading stops first on top"],
+            ["Sort", "Newest", "The latest market on top, and crypto markets of an hour or less at the end"],
+            ["Sort", "Most traded", "The market with the highest volume on top"],
+          ]}
+        />
+        <p>
+          The label “New” stays on a market for the first quarter of its trading time, and for 24 hours at
+          most. Crypto markets of an hour or less never carry it, because a new one opens every few minutes.
+        </p>
+        <p>
+          “Starting soon” lists the coin and currency markets that the Fair Guess server should open in the
+          next 24 hours. Their forecast appears only when they open, because it depends on the price at that
+          moment. If the server is late, the list says so. Event markets are missing there, because they have
+          no fixed opening time.
+        </p>
+        <p>In all three orders of the Sort menu above, Community markets come after those of Fair Guess.</p>
+      </>
+    ),
+  },
+  {
     id: "community",
     title: "Community markets",
     content: (

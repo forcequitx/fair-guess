@@ -2,10 +2,12 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { kindOf, type Market, stageOf } from "@fair-guess/kit/market";
+import { kindOf, stageOf } from "@fair-guess/kit/market";
 
 import { FeaturedMarket } from "@/components/home/FeaturedMarket";
+import { ListMenus } from "@/components/home/ListMenus";
 import { MarketGrid } from "@/components/home/MarketGrid";
+import { OpeningList } from "@/components/home/OpeningList";
 import { Promotions } from "@/components/home/Promotions";
 import { ResultList } from "@/components/home/ResultList";
 import { MarketSearch } from "@/components/site/MarketSearch";
@@ -13,16 +15,20 @@ import { Chip } from "@/components/ui/Chip";
 import { Notice } from "@/components/ui/Notice";
 import { withoutResult } from "@/lib/known-markets";
 import {
+  END_TIMES,
+  endsIn,
   LIST_STATE_TEXT,
   LIST_STATES,
   marketOnTop,
   matchesSearch,
-  mixParts,
+  openingsSoon,
   PART_TEXT,
   partOf,
   partsOf,
   type Section,
   SECTIONS,
+  sortMarkets,
+  SORTS,
 } from "@/lib/market-list";
 import { KIND_NAMES } from "@/lib/market-text";
 import { inListOrder } from "@/lib/our-markets";
@@ -39,17 +45,21 @@ export function HomeView() {
   const [section] = useUrlChoice("kind", SECTIONS);
   const [part, choosePart] = useUrlChoice("only", partsOf(section));
   const [state, chooseState] = useUrlChoice("state", LIST_STATES);
+  const [endTime, chooseEndTime] = useUrlChoice("ends", END_TIMES);
+  const [sort, chooseSort] = useUrlChoice("sort", SORTS);
   const query = (useSearchParams().get("q") ?? "").trim().toLowerCase();
   const known = useKnownMarkets();
   const now = useMarketTime();
 
+  const isListOpen = state === "open";
   const ofSection = inListOrder(withoutResult(known)).filter(
     ({ source }) => section === "all" || kindOf(source) === section,
   );
   const ofPart = ofSection.filter((market) => part === "all" || partOf(market) === part);
-  const isOpen = (market: Market) => stageOf(market, now) === "open";
-  const markets = ofPart.filter(
-    (market) => isOpen(market) === (state === "open") && matchesSearch(market, query),
+  const found = ofPart.filter((market) => matchesSearch(market, query));
+  const markets = found.filter(
+    (market) =>
+      (stageOf(market, now) === "open") === isListOpen && (!isListOpen || endsIn(market, endTime, now)),
   );
   const onTop = marketOnTop(ofPart, now);
   /** A topic appears once there is a question about it. */
@@ -72,13 +82,16 @@ export function HomeView() {
       <section>
         <div className={styles.head}>
           <h1>{TITLES[section]}</h1>
-          <div className={styles.chips} role="group" aria-label="State of the markets">
+          <div className={`${styles.chips} ${styles.states}`} role="group" aria-label="State of the markets">
             {LIST_STATES.map((option) => (
               <Chip key={option} isChosen={option === state} onClick={() => chooseState(option)}>
                 {LIST_STATE_TEXT[option]}
               </Chip>
             ))}
           </div>
+          {isListOpen && (
+            <ListMenus endTime={endTime} onEndTime={chooseEndTime} sort={sort} onSort={chooseSort} />
+          )}
           {section !== "all" && (
             <div
               className={`${styles.chips} ${styles.parts}`}
@@ -96,15 +109,25 @@ export function HomeView() {
             <MarketSearch />
           </div>
         </div>
-        {state === "ended" ? (
+        {state === "ended" && (
           <ResultList key={`${section} ${part} ${known.since}`} section={section} part={part} query={query} />
-        ) : (
+        )}
+        {state === "soon" && known.hasList && (
+          <OpeningList
+            openings={openingsSoon(found, now)}
+            section={section}
+            isSearch={query !== ""}
+            now={now}
+          />
+        )}
+        {state !== "ended" && (state !== "soon" || !known.hasList) && (
           <MarketGrid
-            markets={known.hasList ? mixParts(markets) : null}
+            markets={known.hasList ? sortMarkets(markets, isListOpen ? sort : "featured") : null}
             hasFailed={!known.hasList}
             onRetry={() => router.refresh()}
             isSearch={query !== ""}
-            canCreate={state === "open" && (section === "crypto" || section === "currencies")}
+            canCreate={isListOpen && (section === "crypto" || section === "currencies")}
+            onShowAnyTime={isListOpen && endTime !== "any" ? () => chooseEndTime("any") : undefined}
           />
         )}
       </section>
