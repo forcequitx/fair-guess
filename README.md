@@ -17,6 +17,10 @@
 
 ## <img src="assets/icons/lightbulb.svg" alt="" width="18" height="18"> Overview
 
+### What is a distribution market?
+
+It is a new kind of prediction market, and it is the core of Fair Guess. Everything else here is built on it.
+
 Take one question: where will the Mexican peso be on January 25?
 
 **On a yes/no market,** the question has to be cut into many separate bets. Will it end above 19? Above 20? Above 21? Each bet has its own price and its own money behind it, and the prices do not have to fit together.
@@ -25,12 +29,12 @@ Take one question: where will the Mexican peso be on January 25?
 
 The idea comes from Paradigm's article [Distribution Markets](https://www.paradigm.xyz/writing/distribution-markets). I know of no other distribution market on Stellar.
 
-**What you can do with it:**
+### What you can do with it
 
 - **Buy any range in one trade.** Drag over the chart, enter an amount and sign once. A range with a 41% chance costs about 41¢ a share, and each share pays $1 if the result lands inside.
 - **Sell before the end.** Until trading stops, the pool buys your shares back at the current price.
 - **Know your risk.** You can never lose more than you paid.
-- **Limit the cost of a bill.** If your company owes pesos or reais, enter the bill and a budget. One trade limits what the bill can cost you in dollars.
+- **Protect a bill.** If your company owes pesos or reais, enter the bill and a budget. If the exchange rate then moves against you, the trade pays you, so you lose less. [An example with numbers](#how-bill-protection-helps) is below.
 - **Create your own market.** Choose a coin or a currency, when the result comes, and a pool from $100. You receive the 1% fee of every trade. Your pool pays the winners, so you can also lose it.
 - **Use the forecast in your own contract.** Any contract on Stellar can read the chance of every range with one call.
 
@@ -53,19 +57,40 @@ Many useful questions have a number as the answer, and yes/no markets handle the
 | **One question is split into many bets**    | The question had 30 separate yes/no markets                                           | It is one market with one forecast                |
 | **One opinion takes many trades**           | "280 to 399 posts" took six bets                                                      | It is one range, with one price and one signature |
 | **The prices do not add up**                | One share of every range cost $1.05 in total, but only one of them can pay $1         | The chances always add up to exactly 100%         |
-| **Exchange rates change what a bill costs** | A bill of 400,000 pesos costs $20,000 at 20 pesos per dollar, but $22,222 at 18       | One trade limits what the bill can cost           |
+| **Exchange rates change what a bill costs** | A bill of 400,000 pesos costs $20,000 at 20 pesos per dollar, but $22,222 at 18       | One trade can pay most of the extra cost          |
 | **Contracts cannot read a forecast**        | A payroll app wants to know how many dollars to set aside for a bill due in one month | It gets the chance of every range with one call   |
 
-**Example: a forecast.** A market asks where the peso will be in one month. Today, one dollar buys 20 pesos. You expect 19 to 20, a range with a 41% chance, and you pay $50 for 115.4 shares. That is about 43¢ a share, a little more than 41¢, because your own trade moves the price and there is a 1% fee. If you are right, you receive $115.40. If you are wrong, you lose the $50.
+### An example of a forecast
 
-**Example: a bill.** Ana's company must pay 400,000 pesos in one month. Today, that costs $20,000. Ana spends $500 on **Bill protection**. Now the bill costs at most $20,619, including the $500, as long as the rate ends at 17.75 or higher. If the peso does not get stronger, Ana has paid $500 for protection that was not needed.
+A market asks where the peso will be in one month. Today, one dollar buys 20 pesos. You expect 19 to 20, a range with a 41% chance, and you pay $50 for 115.4 shares. That is about 43¢ a share, a little more than 41¢, because your own trade moves the price and there is a 1% fee. If you are right, you receive $115.40. If you are wrong, you lose the $50.
 
-The tests in [`trade.test.ts`](packages/kit/src/trade.test.ts) check the numbers of both examples.
+### How bill protection helps
 
-**Who it is for:**
+**The problem:** Ana's company must pay 400,000 pesos in one month. Today, one dollar buys 20 pesos, so the bill costs $20,000. If one dollar buys only 18 pesos by then, the same bill costs $22,222. Ana cannot know this in advance.
+
+**What Ana does:** she spends $500 on **Bill protection**. It buys shares that pay out if the peso gets stronger, which is exactly when her bill gets more expensive. This is what she pays in the end:
+
+| One dollar then buys | Bill without protection | Bill with protection, the $500 included | Result for Ana           |
+| -------------------- | ----------------------- | --------------------------------------- | ------------------------ |
+| 18 pesos             | $22,222                 | $20,619                                 | She pays **$1,603 less** |
+| 19 pesos             | $21,053                 | $20,619                                 | She pays **$434 less**   |
+| 20 pesos, like today | $20,000                 | $20,500                                 | She pays $500 more       |
+| 21 pesos             | $19,048                 | $19,548                                 | She pays $500 more       |
+
+- **If the rate moves against her, she loses less.** At 18 pesos, the bill costs $2,222 more than today without protection, but only $619 more with it.
+- **She knows the most she can pay.** It is $20,619, as long as one dollar buys at least 17.75 pesos.
+- **Below 17.75, the protection still helps.** The total can go above $20,619, but it stays about $1,900 lower than without protection.
+- **If the rate moves in her favor, she still benefits.** At 21 pesos, she pays $19,548. That is less than the $20,000 of today, even with the $500.
+- **The protection has a fixed price.** It can never cost her more than the $500. It pays for itself if the rate ends below 19.5.
+
+These numbers count on Ana buying her pesos at the rate that decides the market. The live page shows other numbers, because they depend on the forecast at that moment.
+
+The tests in [`trade.test.ts`](packages/kit/src/trade.test.ts) check the main numbers of both examples. The [guide](https://fairguess.xyz/docs/bill-protection) works out Ana's table with the same code as a real trade.
+
+### Who it is for
 
 - **Forecasters** who want one trade for their opinion instead of many yes/no bets.
-- **Companies with bills in pesos or reais** that want to know the most a bill can cost.
+- **Companies with bills in pesos or reais** that want to lose less when the exchange rate moves against them.
 - **Developers** who want a live forecast in a contract, in TypeScript or over HTTP.
 
 ## <img src="assets/icons/seal-check.svg" alt="" width="18" height="18"> Hackathon fit
@@ -75,8 +100,8 @@ I built Fair Guess alone for Stellar Hacks: Full Orbit. This is how it answers w
 | Question                                                             | My answer                                                                                                                                                                                                                                                                     | Where to check                                                                             |
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | **Working product:** does it build, run and do what the README says? | Yes. Price markets run on testnet from opening to the last payment. The site is online at <https://fairguess.xyz>, and starts from a fresh clone with one command and no keys.                                                                                                | [How to run](#-how-to-run) and [one whole market](VERIFY.md#-one-whole-market)             |
-| **Innovation:** is it new for Stellar?                               | It is a distribution market, and I know of no other on Stellar. One pool prices the whole forecast, other contracts can read it, and one trade can protect a bill.                                                                                                            | [How it works](#-how-it-works) and [`pool.rs`](contracts/market/src/pool.rs)               |
-| **Market fit:** who is it for, and would they use it?                | Forecasters, and companies with bills in pesos or reais. This is my own reasoning. Fair Guess has no users yet.                                                                                                                                                               | [Why I built Fair Guess](#-why-i-built-fair-guess)                                         |
+| **Innovation:** is it new for Stellar?                               | It is a distribution market, a new kind of prediction market, and I know of no other on Stellar. One pool prices the whole forecast, other contracts can read it, and one trade can protect a bill.                                                                           | [How it works](#-how-it-works) and [`pool.rs`](contracts/market/src/pool.rs)               |
+| **Market fit:** who is it for, and would they use it?                | Forecasters, and companies with bills in pesos or reais. This is my own reasoning. Fair Guess has hardly any users yet.                                                                                                                                                       | [Why I built Fair Guess](#-why-i-built-fair-guess)                                         |
 | **Code quality:** would another developer trust it and build on it?  | One contract holds the money and enforces the rules. The kit gives other developers the same prices and calls that the site uses. The tests play 240 random markets, and GitHub runs `npm run verify` and `npm start` on Linux, Windows and macOS after every push to `main`. | [Verify each claim](VERIFY.md#-verify-each-claim) and [`ci.yml`](.github/workflows/ci.yml) |
 | **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 41 transactions.                                                                                                                                                                                                       | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
 
@@ -171,7 +196,7 @@ Sometimes there is no fair result, for example because the price feed stood stil
 | Bill protection | A question from Polymarket |
 | --- | --- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/protect-dark.webp"><img src="assets/screenshots/protect-light.webp" width="400" alt="Bill protection: a bill of 400,000 pesos costs at most $21,396 with a budget of $500, and could cost $22,535 without it"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/event-dark.webp"><img src="assets/screenshots/event-light.webp" width="400" alt="The market for the unemployment rate of the United States in December, where 4.0% to 4.1% has a chance of 70%"></picture> |
-| A company limits what a bill in pesos can cost. The limit is higher than in Ana's example, because this is a live market with a different forecast. | Many yes/no markets become one market. |
+| In this live market, $500 lowers the most that the bill can cost from $22,535 to $21,396. The limit is higher than in [Ana's example](#how-bill-protection-helps), because the forecast is different. | Many yes/no markets become one market. |
 
 ### One trade
 
@@ -309,12 +334,12 @@ The site, the indexer and the keeper of <https://fairguess.xyz> all run on one L
 | Prices                        | Yes. The contract reads them from Reflector's testnet feeds               |
 | Event questions and results   | Yes. My keeper copies them from Polymarket's public data                  |
 | Money                         | No. It is test money without value                                        |
-| Traders                       | Not yet. So far, only my own test accounts have traded                    |
+| Traders                       | Hardly any yet. Almost all trades came from my own test accounts          |
 | Pools                         | Yes, in test money. I supply the pools of the markets that I open         |
 
 **Limits you should know:**
 
-1. Bill protection works down to the rate shown on the page, 17.75 pesos per dollar in the example. Below that rate, the bill can cost more.
+1. Bill protection limits the cost down to the rate shown on the page, 17.75 pesos per dollar in the example. Below that rate, it still pays, but the bill can cost more than the limit. If the market is refunded, the money for the protection comes back and the bill is not covered.
 2. The pool can lose all of its money to traders who guess better than the market, but never more than that. Programs with faster prices than Reflector will find such trades, above all in short crypto markets. The fee, the shrinking pool and the early end of trading make this harder, not impossible. If you create a market, this is your money.
 3. For event markets, you have to trust me. My keeper posts the result, and I also supply the pool. The contract accepts only one of the ranges saved at the opening, only once, and only after the close.
 4. All prices come from one source, Reflector, whose owners can change its contract. If it fails, a market can be refunded 7 days after its close.

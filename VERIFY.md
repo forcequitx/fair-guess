@@ -4,6 +4,8 @@
 
 ---
 
+Fair Guess is a distribution market, a new kind of prediction market: one pool prices the whole forecast of a number, and one trade buys any part of it. Claims 2 and 3 test exactly this.
+
 Start with the [README](README.md). AI reviewers should also read [AGENTS.md](AGENTS.md), which lists what is easy to misread in this code.
 
 [Before you start](#-before-you-start) · [Verify each claim](#-verify-each-claim) · [One whole market](#-one-whole-market) · [What you cannot check yet](#-what-you-cannot-check-yet) · [The contract](#-the-contract) · [The API](#-the-api) · [Code map](#-where-to-find-each-feature) · [Privacy](#-privacy) · [Glossary](#-glossary)
@@ -20,7 +22,7 @@ Start with the [README](README.md). AI reviewers should also read [AGENTS.md](AG
 - **If you only want to read,** open the files named under each claim.
 - **If you want to run the checks,** use a terminal in the main folder of this repository. On Windows, use the Git Bash that comes with [Git](https://git-scm.com/downloads/win). No command needs a key.
 - **The commands with `stellar contract invoke` send nothing.** With `--send=no`, they only ask testnet what the call would answer. The tool needs the address of an account, so `--source-account` names the public address of my keeper.
-- **All accounts in the links below are mine** or were created by my programs. Nobody else has traded yet.
+- **All accounts in the links below are mine** or were created by my programs.
 - **Some links lead to my contract before this one.** I replaced it on December 29, 2026 with better rules for the pool, for prices that stand still and for a failing price feed. These links are marked with "earlier contract", [`CDV4GWQL…`](https://stellar.expert/explorer/testnet/contract/CDV4GWQLOOPJJN7Z6VN73PTCWCZUFWJ2EDN7LBXLV44M2BM6FZZ6VN33). The steps that they show work the same way now.
 
 ## <img src="assets/icons/seal-check.svg" alt="" width="18" height="18"> Verify each claim
@@ -141,11 +143,11 @@ npm run demo
 cargo test --locked --manifest-path contracts/Cargo.toml the_resolver_can_only
 ```
 
-**11. Bill protection limits what a bill can cost, as in the README's example**
+**11. With bill protection, a bill costs less if the rate moves against you, as in the README's example**
 
 > **Code:** `planBill` in [`bill.ts`](packages/kit/src/bill.ts)<br>
 > **Look for:** it buys shares of every range in which the bill would cost more than the limit. The shares pay the difference. It then finds the lowest limit that the budget can pay for.<br>
-> **Check:** the command runs `the peso bill in the README is planned as described`, which gives the $20,619 and the 17.75 pesos per dollar. [This transaction](https://stellar.expert/explorer/testnet/tx/497410d85a059feedd3ef5bef39c1c34b05b874a09a59eaedb28cc02dcc74033) protected a bill of 400,000 pesos with nine ranges in one trade.
+> **Check:** the command runs `the peso bill in the README is planned as described`, which gives the $20,619 and the 17.75 pesos per dollar. Without protection, the same bill costs 400,000 / 17.75 = $22,535 at that rate. The [guide](https://fairguess.xyz/docs/bill-protection) shows both costs at four rates, worked out with the same code. [This transaction](https://stellar.expert/explorer/testnet/tx/497410d85a059feedd3ef5bef39c1c34b05b874a09a59eaedb28cc02dcc74033) protected a bill of 400,000 pesos with nine ranges in one trade.
 
 ```sh
 node --test packages/kit/src/trade.test.ts
@@ -285,7 +287,7 @@ I created this market on the page `/create` with a new test wallet, as in claim 
 1. **No trader has been paid from an event market on testnet, and no refund has reached a trader.** On December 28, 2026, 25 short price markets of the earlier contract were refunded, because nobody settled them within a day and Reflector no longer had their prices. My keeper settled the first four event markets on the same day. None of these markets had a trade, so only the pools went back. Traders of event markets are paid by the same function as those of price markets, and the tests in claim 7 cover the refund.
 2. **You have to trust me with event results.** The contract checks that the result is a saved range, but it cannot check that it matches Polymarket. You can compare the two pages yourself.
 3. **Nobody has audited the contract.** All of the money is test money.
-4. **Nobody but me has used it yet.** What the README says about its users is my own reasoning.
+4. **Hardly anyone but me has used it yet.** Almost all trades came from my own test accounts. What the README says about its users is my own reasoning.
 
 ## <img src="assets/icons/shield-check.svg" alt="" width="18" height="18"> The contract
 

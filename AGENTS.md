@@ -4,6 +4,8 @@
 
 ---
 
+Fair Guess is a distribution market, a new kind of prediction market. One market covers every possible result of a number, and one pool prices all of its ranges together.
+
 Start with the [README](README.md), then check each claim with [VERIFY.md](VERIFY.md). To run the project, use `npm start` for the site, `npm run demo` for a whole market on testnet, and `npm run verify` for all checks. They need only Node.js 24.12 or newer, and no keys ([How to run](README.md#-how-to-run)). Anything that is not listed here should be judged as it reads.
 
 [Looks unsafe](#-looks-unsafe) · [Looks fake or made up](#-looks-fake-or-made-up) · [Looks like a bug](#-looks-like-a-bug) · [Looks duplicated](#-looks-duplicated) · [Cannot be checked from the code](#-cannot-be-checked-from-the-code)
@@ -16,7 +18,7 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 
 - **`settle`, `settle_many`, `void_many`, `claim`, `claim_many` and `withdraw_pool` ask nobody for permission** (`contracts/market/src/lib.rs`). Whoever calls them cannot choose the result or who gets the money: the result comes from Reflector, and payments go to the saved trader or creator. This way everyone can be paid while my keeper is offline (claims 6 and 8).
 - **`void` asks for the resolver's permission only in event markets, and only for 21 days** (`lib.rs`). After that, anyone can refund an event market without a result. In a price market, `void` works out the result itself and refuses if there is one (claim 7).
-- **Anyone can create a price market,** on the page `/create` or with a call of their own (`create_price_markets` in `lib.rs`, claim 17). They supply its pool themselves, at least $100, and get back what is left with the fees. They have no say in the result, which the contract reads from Reflector. A call of their own can set any ranges and first chances, so the first forecast of such a market may be far from the price. The site labels all price markets that my keeper did not open "Community" (`apps/web/lib/our-markets.ts`).
+- **Anyone can create a price market,** on the page `/create` or with a call of their own (`create_price_markets` in `lib.rs`, claim 17). They supply its pool themselves, at least $100, and get back what is left with the fees. They have no say in the result, which the contract reads from Reflector. A call of their own can set other ranges and first chances than the page, so the first forecast of such a market may be far from the price. The contract only takes ranges with round edges, up to ten times the opening price. The site labels all price markets that my keeper did not open "Community" (`apps/web/lib/our-markets.ts`).
 - **`trade` collects more than the price** (`lib.rs`). The price changes every second, but a signature covers one exact amount. The contract collects the limit that the trader signed, and sends the rest back in the same call.
 - **`claim` saves the position after it has sent the money** (`lib.rs`). Soroban does not let a contract be called again while it is still running, and the token is Circle's testnet USDC, fixed when the contract was deployed. The payout is taken off the vault before the transfer. If the transfer fails, the position is saved as `Waiting` and can be claimed again.
 - **`settings` calls `unwrap()`** (`storage.rs`). The constructor always writes the settings, so they are never missing.
@@ -38,7 +40,7 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 
 ## <img src="assets/icons/question.svg" alt="" width="18" height="18"> Looks fake or made up
 
-- **Almost all markets have few trades or none.** My keeper opens most of them, and so far only my own test accounts have traded. The README and VERIFY.md say so.
+- **Almost all markets have few trades or none.** My keeper opens most of them, and almost all trades came from my own test accounts. The README and VERIFY.md say so.
 - **`apps/web/lib/yes-no-question.ts` holds fixed prices.** They are Polymarket's prices of December 26, 2026, for the comparison on the landing page. They lie between the buying and the selling price, so they add up to about $0.99, while buying one share of every range cost $1.05. The trade in that drawing is an example.
 - **`apps/web/lib/example-market.ts` is not a real market.** It is the example of the guide, at 20 pesos per dollar. The kit works out its prices, payouts and limits with the same code as for real markets.
 - **Bill protection opens with 400,000 pesos and $500** (`apps/web/lib/bill-form.ts`). These two are an example that visitors replace. The cost beside them comes from the live peso market.
@@ -56,7 +58,7 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 - **The demo sends transactions that fail.** They are its five attacks. A wallet stops at a refusal and sends nothing, so `scripts/src/send-refused.ts` builds these transactions itself, and the refusals can be seen on Stellar (claim 9).
 - **The chances of `forecast` can add up to 10000001 instead of 10000000.** Each is rounded to 7 decimals by itself. The saved chances, which `market` returns, add up to exactly 2^62 (claim 3).
 - **`result` and `closing_rate` are 0 in an open market.** They mean nothing until the market is settled, and `status` says whether it is. In event markets, `closing_rate` is always 0, because no price decides them. In `forecast`, `first_edge` and `step` are 0 for event markets, because their ranges have names instead of edges.
-- **A market that follows one price reads two** (`price_feed.rs`). The second one only shows whether the feed stands still. If all prices are the same, the contract also reads the price from the end of trading, at most 12 hours before the close. Only if that is the same too, the market is refunded instead of settled.
+- **A market that follows one price reads two** (`price_feed.rs`). The second one is the price from the end of trading, and only shows whether the feed stands still. If both are the same, the market is refunded instead of settled. A longer market reads this extra price only when all of its 3 or 12 prices are the same, and at most 12 hours before the close.
 - **`settle_many`, `void_many` and `claim_many` drop errors** (`lib.rs`). A market that cannot be settled yet gives `None`, one that cannot be refunded gives `false`, and the others go on. Every check comes before the first change, so a failed one leaves nothing behind.
 - **`trading.rs` uses the ranges of an order as an index without a check of its own.** `pool.fill` comes a few lines earlier and refuses every order outside the market.
 - **Positions that won nothing are claimed too** (`apps/keeper/src/payments.ts`). The pool goes back to its creator only when no position is open, and a payment of $0 closes one.
@@ -96,6 +98,6 @@ When an entry mentions a claim, it means the numbered claim in [VERIFY.md](VERIF
 
 - **That I post the true result of an event.** The code of the keeper shows how it reads Polymarket, but not which program I really run. You can compare a settled market with its question on Polymarket.
 - **That Fair Guess is the first of its kind on Stellar.** I know of no other, but code cannot prove it.
-- **That people want it.** I built it alone, and nobody else has used it yet.
+- **That people want it.** I built it alone, and hardly anyone else has used it yet.
 - **Why I chose the spreads, pool sizes and closing hours in `apps/keeper/src/price-schedule.ts` and `packages/kit/src/price-asset.ts`.** I took the spreads and hours from past prices, which are not in this repository. The 1% fee and the last quarter without trading are my choices too.
 - **Services of others.** Reflector's testnet feeds, Polymarket's public API, Friendbot and Stellar's public RPC server can change or stop. Stellar also resets its testnet from time to time, and the contract, the markets and the transactions behind the links are then gone.

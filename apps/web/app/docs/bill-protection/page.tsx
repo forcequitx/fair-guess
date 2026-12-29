@@ -17,8 +17,24 @@ const RATES = [18, 19, 20, 21];
 
 const { trade, mostCost, lowestRate } = exampleBillPlan();
 const rows = billRows(EXAMPLE_SOURCE, EXAMPLE_BILL, trade);
+const costToday = EXAMPLE_BILL / EXAMPLE_SOURCE.opening_rate;
+const budget = formatWholeMoney(EXAMPLE_BILL_BUDGET);
 const most = formatWholeMoney(mostCost);
+const today = formatWholeMoney(costToday);
 const lowest = formatEdge(EXAMPLE_SOURCE, lowestRate);
+/** What the shares pay below the first edge, less their price. */
+const savedAtLowest = formatWholeMoney((trade.shares[0] ?? 0) - trade.spent);
+/** The upper end of the last range that pays more than the protection costs. */
+const worthBelow = formatEdge(
+  EXAMPLE_SOURCE,
+  Math.max(...rows.filter((row) => row.with < row.without).map(({ rate }) => rate)) + EXAMPLE_SOURCE.step,
+);
+
+/** Works with whole dollars, so that it matches the two costs beside it. */
+function differenceText(without: number, withProtection: number): string {
+  const saved = Math.round(without) - Math.round(withProtection);
+  return `${formatWholeMoney(Math.abs(saved))} ${saved > 0 ? "less" : "more"}`;
+}
 
 const PARTS = [
   {
@@ -27,8 +43,8 @@ const PARTS = [
     content: (
       <p>
         Ana&apos;s company in the United States owes 400,000 pesos in one month. At 20 pesos per dollar the
-        bill costs $20,000. If the peso gains value, fewer pesos fit in a dollar, and the same bill costs
-        more.
+        bill costs {today}. If the peso gains value, fewer pesos fit in a dollar, and the same bill costs
+        more. At 18 pesos per dollar it costs {formatWholeMoney(EXAMPLE_BILL / 18)}.
       </p>
     ),
   },
@@ -40,11 +56,12 @@ const PARTS = [
         <p>
           The <Link href="/protect">bill protection page</Link> takes the amount, the payment date and a
           budget. It then buys shares of every range where the bill would become expensive, and more of them
-          where it would cost more. If the rate ends in one of these ranges, the payout covers the extra cost.
+          where it would cost more. If the rate ends in one of these ranges, the payout covers the extra cost
+          above a limit.
         </p>
         <p>
-          With a budget of {formatWholeMoney(EXAMPLE_BILL_BUDGET)}, the bill never costs more than {most} in
-          total, as long as the rate ends at {lowest} pesos per dollar or higher.
+          With a budget of {budget}, the bill never costs more than {most} in total, as long as the rate ends
+          at {lowest} pesos per dollar or higher.
         </p>
         <BillChart source={EXAMPLE_SOURCE} rows={rows} />
         <p>
@@ -56,15 +73,17 @@ const PARTS = [
   },
   {
     id: "numbers",
-    title: "The numbers",
+    title: "What Ana pays in the end",
     content: (
       <>
+        <p>The costs with protection include the {budget}.</p>
         <table>
           <thead>
             <tr>
               <th scope="col">Pesos per dollar</th>
               <th scope="col">Without protection</th>
               <th scope="col">With protection</th>
+              <th scope="col">Ana pays</th>
             </tr>
           </thead>
           <tbody>
@@ -75,14 +94,37 @@ const PARTS = [
                   <th scope="row">{row.rate}</th>
                   <td>{formatWholeMoney(row.without)}</td>
                   <td>{formatWholeMoney(row.with)}</td>
+                  <td>{differenceText(row.without, row.with)}</td>
                 </tr>
               ))}
           </tbody>
         </table>
+      </>
+    ),
+  },
+  {
+    id: "benefit",
+    title: "How it helps",
+    content: (
+      <>
+        <ul>
+          <li>
+            <strong>If the rate moves against Ana, she loses less.</strong> The bill gets more expensive, but
+            the shares pay out. Even at {lowest} pesos per dollar, it costs only{" "}
+            {formatWholeMoney(mostCost - costToday)} more than the {today} of today.
+          </li>
+          <li>
+            <strong>If the rate moves in her favor, she still benefits.</strong> The bill gets cheaper, and
+            only the price of the protection is lost.
+          </li>
+          <li>
+            <strong>If the rate falls below {lowest}, the protection still pays.</strong> The bill can then
+            cost more than {most}, but it stays {savedAtLowest} cheaper than without protection.
+          </li>
+        </ul>
         <Callout>
-          Protection has a price. If the peso does not gain value, the bill costs{" "}
-          {formatWholeMoney(EXAMPLE_BILL_BUDGET)} more than without it. If the rate falls below {lowest}, the
-          bill can cost more than {most}.
+          Protection has a price. It can cost up to {budget}, and never more. In this example it pays for
+          itself when the rate ends below {worthBelow}.
         </Callout>
       </>
     ),
@@ -91,11 +133,17 @@ const PARTS = [
     id: "date",
     title: "The payment date",
     content: (
-      <p>
-        Among the markets that Fair Guess created itself, the page uses the last one that closes on or before
-        the payment date. If it closes earlier, changes of the rate after that are not covered. Protection is
-        available for bills in Mexican pesos and Brazilian reais.
-      </p>
+      <>
+        <p>
+          Among the markets that Fair Guess created itself, the page uses the last one that closes on or
+          before the payment date. If it closes earlier, changes of the rate after that are not covered.
+          Protection is available for bills in Mexican pesos and Brazilian reais.
+        </p>
+        <p>
+          The numbers count on the pesos being bought at the rate that decides the market. A bank can use
+          another rate, and the difference is not covered.
+        </p>
+      </>
     ),
   },
   {
@@ -114,7 +162,7 @@ export default function BillProtectionPage() {
   return (
     <DocsPage
       path={PATH}
-      lead="A bill in another currency has an uncertain cost in dollars. One trade can put a limit on it."
+      lead="A bill in another currency has an uncertain cost in dollars. If the rate moves against the payer, one trade makes the loss smaller."
       parts={PARTS}
     />
   );
