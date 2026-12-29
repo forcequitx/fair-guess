@@ -1,4 +1,4 @@
-import type { Market } from "@fair-guess/kit/market";
+import { LISTED_PER_CREATOR, type Market } from "@fair-guess/kit/market";
 import { timeframeOf } from "@fair-guess/kit/timeframe";
 
 import { KEEPER_ADDRESS } from "@/lib/stellar/config";
@@ -7,6 +7,20 @@ import { KEEPER_ADDRESS } from "@/lib/stellar/config";
     open event markets. */
 export function isOurs({ creator, source }: Market): boolean {
   return creator === KEEPER_ADDRESS || source.kind === "event";
+}
+
+/** Leaves out the older markets of a creator with very many. The list of the server has the same limit, and
+    the live connection brings the markets of everyone. */
+export function limitOthers(markets: readonly Market[]): Market[] {
+  const counts = new Map<string, number>();
+  return markets
+    .toSorted((a, b) => b.id - a.id)
+    .filter((market) => {
+      if (isOurs(market)) return true;
+      const count = (counts.get(market.creator) ?? 0) + 1;
+      counts.set(market.creator, count);
+      return count <= LISTED_PER_CREATOR;
+    });
 }
 
 /** The markets of Fair Guess before others, the next to close on top. */

@@ -6,7 +6,7 @@ import { TIMEFRAMES } from "@fair-guess/kit/timeframe";
 
 import { changesSince } from "./changes.ts";
 import { allTrades, marketHistory, traderHistory } from "./history.ts";
-import { latestChange, readProgress } from "./progress.ts";
+import { latestChange, secondsBehind } from "./progress.ts";
 import {
   creatorMarkets,
   findMarket,
@@ -19,7 +19,7 @@ import {
 /** What each address of the API answers. */
 
 /** Far above the hundred or so markets of the keeper, so its markets and the event markets, which lead
-    the list, always fit before the newest markets of others. */
+    the list, always fit before the markets of others. */
 const MOST_UNFINISHED = 500;
 const MOST_RECORDS = 100;
 /** The chart of one market needs many events at once. */
@@ -42,6 +42,7 @@ const marketPage = v.object({ before: v.optional(wholeNumber), limit: limitUpTo(
 const resultPage = v.object({
   kind: v.optional(v.picklist(MARKET_KINDS)),
   timeframe: v.optional(v.picklist(TIMEFRAMES)),
+  by: v.optional(v.literal("fair-guess")),
   /** The closing time and the number of the last market of the page before. */
   before: v.optional(
     v.pipe(
@@ -58,8 +59,6 @@ const resultPage = v.object({
 
 /** Contracts can trade and create markets too. */
 const isAccount = (text: string) => StrKey.isValidEd25519PublicKey(text) || StrKey.isValidContract(text);
-const nowInSeconds = () => Math.floor(Date.now() / 1000);
-const json = (value: unknown): Answer => ({ json: JSON.stringify(value) });
 const listOf = (records: readonly string[]) => `[${records.join(",")}]`;
 
 /** Checks the settings of a page first. */
@@ -75,13 +74,13 @@ function answerPage<Page>(
 const ROUTES: readonly { path: RegExp; answer: (part: string, parameters: Parameters) => Answer }[] = [
   {
     path: /^\/api\/health$/,
-    answer: () => json({ secondsBehind: nowInSeconds() - (readProgress()?.readUntil ?? 0) }),
+    answer: () => ({ json: `{"secondsBehind":${secondsBehind()}}` }),
   },
   {
     path: /^\/api\/markets$/,
     answer: () => {
-      const markets = unfinishedMarkets(MOST_UNFINISHED);
-      const facts = `"change":${latestChange()},"isComplete":${markets.length < MOST_UNFINISHED}`;
+      const { markets, isComplete } = unfinishedMarkets(MOST_UNFINISHED);
+      const facts = `"change":${latestChange()},"isComplete":${isComplete}`;
       return { json: `{${facts},"markets":${listOf(markets)},"rates":${latestRates()}}` };
     },
   },
@@ -90,10 +89,14 @@ const ROUTES: readonly { path: RegExp; answer: (part: string, parameters: Parame
     path: /^\/api\/changes$/,
     answer: (_, parameters) =>
       answerPage(v.object({ since: wholeNumber }), parameters, ({ since }) => {
+        const age = `"secondsBehind":${secondsBehind()}`;
         const changes = changesSince(since);
-        if (!changes) return { json: `{"change":${latestChange()},"isReset":true,"markets":[],"rates":[]}` };
+        if (!changes) {
+          return { json: `{"change":${latestChange()},"isReset":true,${age},"markets":[],"rates":[]}` };
+        }
         const { change, markets, rates } = changes;
-        return { json: `{"change":${change},"isReset":false,"markets":${listOf(markets)},"rates":${rates}}` };
+        const facts = `"change":${change},"isReset":false,${age}`;
+        return { json: `{${facts},"markets":${listOf(markets)},"rates":${rates}}` };
       }),
   },
   {
@@ -112,8 +115,8 @@ const ROUTES: readonly { path: RegExp; answer: (part: string, parameters: Parame
   {
     path: /^\/api\/results$/,
     answer: (_, parameters) =>
-      answerPage(resultPage, parameters, (page) => {
-        const { markets, next } = finishedMarkets(page);
+      answerPage(resultPage, parameters, ({ by, ...page }) => {
+        const { markets, next } = finishedMarkets({ ...page, isOurs: by === "fair-guess" });
         return { json: `{"markets":${listOf(markets)},"next":${JSON.stringify(next)}}` };
       }),
   },

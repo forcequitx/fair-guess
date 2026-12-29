@@ -12,7 +12,6 @@ import { Promotions } from "@/components/home/Promotions";
 import { ResultList } from "@/components/home/ResultList";
 import { MarketSearch } from "@/components/site/MarketSearch";
 import { Chip } from "@/components/ui/Chip";
-import { Notice } from "@/components/ui/Notice";
 import { RefreshButton } from "@/components/ui/RefreshButton";
 import { withoutResult } from "@/lib/known-markets";
 import {
@@ -32,7 +31,7 @@ import {
   SORTS,
 } from "@/lib/market-list";
 import { KIND_NAMES } from "@/lib/market-text";
-import { inListOrder } from "@/lib/our-markets";
+import { inListOrder, limitOthers } from "@/lib/our-markets";
 import { useKnownMarkets, useMarketTime } from "@/lib/use-known-markets";
 import { useUrlChoice } from "@/lib/use-url-choice";
 
@@ -52,7 +51,7 @@ export function HomeView() {
   const now = useMarketTime();
 
   const isListOpen = state === "open";
-  const ofSection = inListOrder(withoutResult(known)).filter(
+  const ofSection = inListOrder(limitOthers(withoutResult(known))).filter(
     ({ source }) => section === "all" || kindOf(source) === section,
   );
   const ofPart = ofSection.filter((market) => part === "all" || partOf(market) === part);
@@ -109,13 +108,6 @@ export function HomeView() {
             <MarketSearch />
           </div>
         </div>
-        {state !== "ended" && known.hasList && !known.isComplete && (
-          <div className={styles.incomplete}>
-            <Notice tone="warning">
-              <p>There are more open markets than this page can list. Some older ones are missing.</p>
-            </Notice>
-          </div>
-        )}
         {state === "ended" && (
           <ResultList key={`${section} ${part} ${known.since}`} section={section} part={part} query={query} />
         )}

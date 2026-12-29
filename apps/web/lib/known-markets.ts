@@ -12,18 +12,16 @@ export type KnownMarkets = {
       Both are `null` while nothing is known. */
   since: number | null;
   until: number | null;
-  /** Whether every market without a result was read. The live connection adds the later ones. */
+  /** Whether the list of the markets without a result was read. The live connection adds the later ones. */
   hasList: boolean;
-  /** Whether that list had room for all of them. */
-  isComplete: boolean;
 };
 
 export type MarketNews = {
   markets: readonly ListedMarket[];
   rates: readonly FeedRate[];
   change: number;
-  /** Set for a list of every market without a result. */
-  isComplete?: boolean;
+  /** Set for the list of the markets without a result. */
+  isList?: true;
 };
 
 export const NOTHING_KNOWN: KnownMarkets = {
@@ -32,7 +30,6 @@ export const NOTHING_KNOWN: KnownMarkets = {
   since: null,
   until: null,
   hasList: false,
-  isComplete: false,
 };
 
 export const knownMarkets = createStore(NOTHING_KNOWN);
@@ -59,8 +56,7 @@ export function addNews(known: KnownMarkets, news: MarketNews): KnownMarkets {
     since: known.since ?? news.change,
     /** An answer has some markets only, so later changes of the others can still be missing. */
     until: known.until ?? news.change,
-    hasList: known.hasList || news.isComplete !== undefined,
-    isComplete: news.isComplete ?? known.isComplete,
+    hasList: known.hasList || news.isList === true,
   };
 }
 

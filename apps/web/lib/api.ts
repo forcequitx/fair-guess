@@ -33,17 +33,17 @@ export type HistoryEvent = v.InferOutput<typeof eventJson>;
 /** `change` grows with every change of any market, so it says how new an answer is. */
 const marketsAnswer = v.object({
   change: v.number(),
-  /** Whether these are all markets without a result. */
-  isComplete: v.boolean(),
   markets: v.array(marketJson),
   rates: v.array(rateJson),
 });
-export type MarketsAnswer = v.InferOutput<typeof marketsAnswer>;
+export type MarketsAnswer = v.InferOutput<typeof marketsAnswer> & { isList: true };
 
-/** `isReset` means that too much has changed to send, so the page has to be read again. */
+/** `isReset` means that too much has changed to send, so the page has to be read again. `secondsBehind` is how
+    old the copy of the indexer is. */
 const changesAnswer = v.object({
   change: v.number(),
   isReset: v.boolean(),
+  secondsBehind: v.number(),
   markets: v.array(marketJson),
   rates: v.array(rateJson),
 });
@@ -85,6 +85,7 @@ export const liveMessage = v.pipe(
     rates: v.array(rateJson),
   }),
 );
+export const aliveMessage = v.pipe(v.string(), v.parseJson(), v.object({ secondsBehind: v.number() }));
 
 /** `null` when there is nothing at the address. `origin` is empty in the browser, where the API belongs to
     the site itself. */
@@ -104,9 +105,9 @@ function known<Value>(value: Value | null): Value {
   return value;
 }
 
-/** Every market without a result. */
+/** The markets without a result: all of Fair Guess and the newest of every other creator. */
 export async function readMarkets(origin?: string): Promise<MarketsAnswer> {
-  return known(await request("markets", marketsAnswer, origin));
+  return { ...known(await request("markets", marketsAnswer, origin)), isList: true };
 }
 
 /** Everything after the change `since`. */
@@ -130,10 +131,10 @@ export async function readTraderEvents(trader: string, limit: number): Promise<H
 
 export type ResultFilter = { kind: MarketKind | null; timeframe: Timeframe | null };
 
-/** Markets that ended with a result or a refund, the latest on top. `before` is the `next` of the page
-    before. */
+/** Markets of Fair Guess that ended with a result or a refund, the latest on top. `before` is the `next` of
+    the page before. */
 export async function readResults(filter: ResultFilter, before: string | null): Promise<ResultsAnswer> {
-  const query = new URLSearchParams({ limit: String(RESULTS_PER_PAGE) });
+  const query = new URLSearchParams({ by: "fair-guess", limit: String(RESULTS_PER_PAGE) });
   if (filter.kind) query.set("kind", filter.kind);
   if (filter.timeframe) query.set("timeframe", filter.timeframe);
   if (before) query.set("before", before);

@@ -1,5 +1,12 @@
 import type { PoolReturn } from "@fair-guess/kit/event";
-import { type FeedRate, kindOf, type Market, type MarketKind, type Position } from "@fair-guess/kit/market";
+import {
+  type FeedRate,
+  kindOf,
+  LISTED_PER_CREATOR,
+  type Market,
+  type MarketKind,
+  type Position,
+} from "@fair-guess/kit/market";
 import { writeMarket, writePosition } from "@fair-guess/kit/market-json";
 import type { PositionKey } from "@fair-guess/kit/read";
 import { type Timeframe, timeframeOf } from "@fair-guess/kit/timeframe";
@@ -11,7 +18,8 @@ import { database } from "./database.ts";
     joins the records and never has to read them. */
 
 const insertMarket = database.prepare(
-  `INSERT INTO market (id, kind, timeframe, closes_at, is_finished, change, record) VALUES (?, ?, ?, ?, ?, ?, ?)
+  `INSERT INTO market (id, kind, timeframe, closes_at, is_ours, is_finished, change, record)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
    ON CONFLICT (id) DO UPDATE SET
      is_finished = excluded.is_finished, change = excluded.change, record = excluded.record`,
 );
@@ -34,10 +42,13 @@ const insertRate = database.prepare(
 
 /** Returns the saved JSON. */
 export function saveMarket(market: Market, change: number): string {
-  const timeframe = market.source.kind === "price" ? timeframeOf(market) : null;
+  const { id, source, creator, closes_at: closesAt } = market;
+  const timeframe = source.kind === "price" ? timeframeOf(market) : null;
+  /** Anyone can open price markets, but only Fair Guess can open those on events. */
+  const isOurs = source.kind === "event" || creator === config.KEEPER_ADDRESS ? 1 : 0;
   const isFinished = market.status === "open" ? 0 : 1;
   const record = writeMarket({ ...market, change });
-  insertMarket.run(market.id, kindOf(market.source), timeframe, market.closes_at, isFinished, change, record);
+  insertMarket.run(id, kindOf(source), timeframe, closesAt, isOurs, isFinished, change, record);
   return record;
 }
 
@@ -56,20 +67,30 @@ export function saveRates(rates: readonly FeedRate[]): boolean {
 }
 
 const oneMarket = database.prepare("SELECT record FROM market WHERE id = ?");
-/** Anyone can open price markets, and without this order they could push those of the keeper out of the list. */
+/** Anyone can open any number of price markets. The order keeps those of Fair Guess in the list, and the
+    limit for each creator leaves room for the markets of all others. */
 const unfinished = database.prepare(
-  `SELECT record FROM market WHERE is_finished = 0
-   ORDER BY (kind = 'events' OR json_extract(record, '$.creator') = ?) DESC, id DESC LIMIT ?`,
+  `SELECT record FROM (
+     SELECT id, is_ours, record,
+       ROW_NUMBER() OVER (PARTITION BY json_extract(record, '$.creator') ORDER BY id DESC) AS place
+     FROM market WHERE is_finished = 0
+   ) WHERE is_ours = 1 OR place <= ${LISTED_PER_CREATOR} ORDER BY is_ours DESC, id DESC LIMIT ?`,
 );
+const unfinishedCount = database.prepare("SELECT COUNT(*) AS count FROM market WHERE is_finished = 0");
 const changed = database.prepare("SELECT record FROM market WHERE change > ? ORDER BY change LIMIT ?");
 const results = (filter: string) =>
   database.prepare(
     `SELECT closes_at, id, record FROM market WHERE is_finished = 1 ${filter}
      AND (closes_at, id) < (?, ?) ORDER BY closes_at DESC, id DESC LIMIT ?`,
   );
-const allResults = results("");
-const resultsOfKind = results("AND kind = ?");
-const resultsOfTimeframe = results("AND kind = ? AND timeframe = ?");
+/** An index serves each of them, so a long list of results stays quick to read. */
+const resultsOf = (filter: string) => ({
+  all: results(filter),
+  kind: results(`${filter} AND kind = ?`),
+  timeframe: results(`${filter} AND kind = ? AND timeframe = ?`),
+});
+const resultsOfEveryone = resultsOf("");
+const ourResults = resultsOf("AND is_ours = 1");
 const byTrader = database.prepare(
   `SELECT market_id, market.record AS market, position.record AS position
    FROM position JOIN market ON market.id = market_id
@@ -89,9 +110,10 @@ export function findMarket(id: number): string | null {
   return row ? recordOf(row) : null;
 }
 
-/** The markets that have no result yet, those of Fair Guess first and then the newest others. */
-export function unfinishedMarkets(limit: number): string[] {
-  return unfinished.all(config.KEEPER_ADDRESS, limit).map(recordOf);
+/** The markets that have no result yet, those of Fair Guess first and then the newest of each other creator. */
+export function unfinishedMarkets(limit: number): { markets: string[]; isComplete: boolean } {
+  const markets = unfinished.all(limit).map(recordOf);
+  return { markets, isComplete: markets.length === Number(unfinishedCount.get()?.["count"]) };
 }
 
 /** The markets that changed after a change, the oldest change first. */
@@ -103,19 +125,22 @@ type ResultRequest = {
   kind?: MarketKind | undefined;
   /** Counts only together with a kind. */
   timeframe?: Timeframe | undefined;
+  /** Leaves out the markets of other creators. */
+  isOurs: boolean;
   /** The last market of the page before. */
   before?: { closesAt: number; id: number } | undefined;
   limit: number;
 };
 
 /** Markets that ended with a result or a refund, the latest to close on top. */
-export function finishedMarkets({ kind, timeframe, before, limit }: ResultRequest) {
+export function finishedMarkets({ kind, timeframe, isOurs, before, limit }: ResultRequest) {
   const { closesAt, id } = before ?? { closesAt: Number.MAX_SAFE_INTEGER, id: 0 };
+  const queries = isOurs ? ourResults : resultsOfEveryone;
   const rows = !kind
-    ? allResults.all(closesAt, id, limit + 1)
+    ? queries.all.all(closesAt, id, limit + 1)
     : !timeframe
-      ? resultsOfKind.all(kind, closesAt, id, limit + 1)
-      : resultsOfTimeframe.all(kind, timeframe, closesAt, id, limit + 1);
+      ? queries.kind.all(kind, closesAt, id, limit + 1)
+      : queries.timeframe.all(kind, timeframe, closesAt, id, limit + 1);
   const shown = rows.slice(0, limit);
   const last = shown.at(-1);
   return {

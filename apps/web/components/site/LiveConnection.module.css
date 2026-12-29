@@ -1,6 +1,6 @@
 /** Lies over the page, so that nothing moves when it comes and goes. On a phone it stands above the bar at
     the bottom, whose links are 58px high. */
-.lost {
+.outdated {
   position: fixed;
   right: var(--gutter);
   bottom: calc(58px + env(safe-area-inset-bottom) + var(--space-3));
@@ -14,7 +14,7 @@
 }
 
 @media (width >= 768px) {
-  .lost {
+  .outdated {
     bottom: var(--space-4);
   }
 }

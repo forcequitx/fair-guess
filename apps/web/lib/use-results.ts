@@ -7,6 +7,7 @@ import type { ListedMarket } from "@fair-guess/kit/market-json";
 import { timeframeOf } from "@fair-guess/kit/timeframe";
 
 import { readResults, type ResultFilter } from "@/lib/api";
+import { isOurs } from "@/lib/our-markets";
 import { retryPause } from "@/lib/retry-pause";
 import { useKnownMarkets } from "@/lib/use-known-markets";
 
@@ -14,8 +15,8 @@ const LONGEST_PAUSE_MS = 2 * 60_000;
 
 type Page = { markets: ListedMarket[]; next: string | null };
 
-/** The finished markets of a kind, the latest first. The list grows with each older page that is asked
-    for, and with every market that finishes meanwhile. */
+/** The finished markets of Fair Guess of one kind, the latest first. The list grows with each older page that
+    is asked for, and with every market that finishes meanwhile. */
 export function useResults({ kind, timeframe }: ResultFilter) {
   const known = useKnownMarkets();
   const [page, setPage] = useState<Page | null>(null);
@@ -60,6 +61,7 @@ export function useResults({ kind, timeframe }: ResultFilter) {
 
   const belongs = (market: Market) =>
     market.status !== "open" &&
+    isOurs(market) &&
     (kind === null || kindOf(market.source) === kind) &&
     (timeframe === null || (market.source.kind === "price" && timeframeOf(market) === timeframe));
 

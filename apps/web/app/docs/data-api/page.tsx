@@ -50,8 +50,8 @@ const PARTS = [
           [
             code("/markets"),
             <>
-              Up to 500 markets without a result: first those that Fair Guess created, then the newest others.{" "}
-              <code>isComplete</code> says whether these are all.
+              Up to 500 markets without a result: first those that Fair Guess created, then the 10 newest of
+              each other creator. <code>isComplete</code> says whether these are all.
             </>,
           ],
           [code("/markets/{id}"), "One market, with or without a result"],
@@ -61,6 +61,7 @@ const PARTS = [
             <>
               Markets that ended, the latest closing time first. <code>kind</code> can be crypto, currencies
               or events. Together with it, <code>timeframe</code> can be 5m, 10m, 15m, 1h, 1d, 1w, 2w or 1mo.
+              With <code>by=fair-guess</code>, the markets of other creators are left out.
             </>,
           ],
           [code("/traders/{address}/positions"), "What one account has or had, each with its market"],
@@ -75,7 +76,8 @@ const PARTS = [
             code("/changes"),
             <>
               Every change after <code>since</code>, for programs that cannot use the stream.{" "}
-              <code>isReset</code> means the same as the event <code>reset</code>.
+              <code>isReset</code> means the same as the event <code>reset</code>, and{" "}
+              <code>secondsBehind</code> the same as in <code>/health</code>.
             </>,
           ],
           [code("/health"), "How many seconds the copy is behind the network"],
@@ -143,7 +145,13 @@ const PARTS = [
               code("message"),
               "The markets that changed, the accounts whose positions changed, and new prices",
             ],
-            [code("alive"), "Sent every 20 seconds, so that a dead connection can be noticed"],
+            [
+              code("alive"),
+              <>
+                Sent at the start and every 20 seconds, so that a dead connection can be noticed.{" "}
+                <code>secondsBehind</code> says how old the copy is.
+              </>,
+            ],
             [
               code("reset"),
               <>

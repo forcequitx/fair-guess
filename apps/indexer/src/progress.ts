@@ -10,12 +10,18 @@ const addChange = database.prepare(
   "UPDATE progress SET change = change + 1 WHERE contract_id = ? RETURNING change",
 );
 
-/** How far the events of the contract are copied. `readUntil` is in Unix seconds. */
+/** How far the contract is copied: the events until `cursor`, and everything until `readUntil`, which is in
+    Unix seconds. */
 export type Progress = { cursor: string; readUntil: number };
 
 export function readProgress(): Progress | null {
   const row = find.get(config.CONTRACT_ID);
   return row ? { cursor: String(row["cursor"]), readUntil: Number(row["read_until"]) } : null;
+}
+
+/** How old the copy is. */
+export function secondsBehind(): number {
+  return Math.floor(Date.now() / 1000) - (readProgress()?.readUntil ?? 0);
 }
 
 export function saveProgress({ cursor, readUntil }: Progress): void {

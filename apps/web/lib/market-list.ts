@@ -136,12 +136,19 @@ function mixParts(markets: readonly Market[]): Market[] {
 /** In seconds. The first choice is a market that still trades for an hour. */
 const TIME_LEFT_CHOICES = [HOUR, 2 * 60, 0];
 
-/** The most traded open market of Fair Guess, or the first to close when nobody has traded yet. */
+/** Puts the market first in which traders have the most money. Volume would be a worse sign, because buying
+    and selling the same shares again and again raises it for little more than the fee. */
+export function byMoneyOfTraders(a: Market, b: Market): number {
+  return Number(b.vault - b.backing - (a.vault - a.backing));
+}
+
+/** The open market of Fair Guess in which traders have the most money, or the first to close when nobody has
+    any in one. */
 export function marketOnTop(markets: readonly Market[], now: number): Market | null {
   const open = markets.filter((market) => isOurs(market) && stageOf(market, now) === "open");
   for (const least of TIME_LEFT_CHOICES) {
     const choice = open.filter((market) => market.trading_ends_at - now >= least);
-    if (choice.length > 0) return choice.reduce((a, b) => (b.volume > a.volume ? b : a));
+    if (choice.length > 0) return choice.reduce((a, b) => (byMoneyOfTraders(a, b) > 0 ? b : a));
   }
   return null;
 }

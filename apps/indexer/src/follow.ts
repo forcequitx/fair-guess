@@ -59,6 +59,8 @@ export async function follow(stop: AbortSignal): Promise<void> {
       /** While it catches up, the records would only be read again and again. */
       if (page.isCaughtUp) {
         await readRecords(page.latestLedger, stop);
+        /** The copy is current only now, because the events alone change no market. */
+        if (!stop.aborted) saveProgress({ cursor: page.cursor, readUntil: page.readAt });
         /** Several computers answer for one RPC address, and the one that was asked can be behind. */
         await alarm.wait(page.latestLedger < newestLedger ? BEHIND_MS : LONGEST_PAUSE_MS);
       }
@@ -84,9 +86,9 @@ async function readNextPage(hasFailed: boolean) {
   const changes = await readChanges(chain, from, EVENTS_PER_REQUEST);
   const { events, poolReturns, markets, positions, rates, cursor, latestLedger, isFull } = changes;
   const isCaughtUp = !isFull && (cursor === progress?.cursor || ledgerOf(cursor) >= latestLedger);
-  const readUntil = isCaughtUp ? Math.floor(Date.now() / 1000) : (progress?.readUntil ?? 0);
+  const readAt = Math.floor(Date.now() / 1000);
   const hasNewRates = inTransaction(() => {
-    saveProgress({ cursor, readUntil });
+    saveProgress({ cursor, readUntil: progress?.readUntil ?? 0 });
     for (const event of events) saveEvent(event);
     for (const poolReturn of poolReturns) savePoolReturn(poolReturn);
     markOutdated({ markets, positions });
@@ -96,7 +98,7 @@ async function readNextPage(hasFailed: boolean) {
     return saveRates(rates);
   });
   if (hasNewRates) announce({ change: latestChange(), markets: [], traders: [], hasNewRates });
-  return { isCaughtUp, isAfterGap: isLost, latestLedger };
+  return { cursor, readAt, isCaughtUp, isAfterGap: isLost, latestLedger };
 }
 
 /** Reads the outdated records from the contract. The answer is at least as new as the last events. What is

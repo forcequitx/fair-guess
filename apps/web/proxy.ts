@@ -2,11 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { limitRequests } from "@fair-guess/service-kit/request-limit";
 
-/** Making a page takes the server 20 to 50 ms and a read of the indexer, which does not count the reads of
-    the site itself. */
-const PAGES_PER_MINUTE = 300;
+/** Making the page of all markets takes the one process of the site about 80 ms, so 750 of them fill a minute. */
+const PAGES_PER_MINUTE = 120;
+/** For a wide network, which is far less than the 10 that cheaper requests get. */
+const WIDE_FACTOR = 3;
 
-const secondsToWait = limitRequests(PAGES_PER_MINUTE);
+const secondsToWait = limitRequests(PAGES_PER_MINUTE, WIDE_FACTOR);
 
 export function proxy(request: NextRequest): NextResponse {
   const wait = secondsToWait(request.headers);

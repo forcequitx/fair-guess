@@ -7,13 +7,14 @@ type Source = IncomingMessage | Headers;
     /48 around it, which one customer can own alone or thousands of phones can share. */
 export type Networks = { narrow: string; wide: string | null };
 
-/** How many times the limit of a narrow network a wide one may use. */
+/** How many times the limit of a narrow network a wide one may usually use. */
 export const WIDE_FACTOR = 10;
 const WINDOW_MS = 60_000;
 const HEADER = "x-forwarded-for";
 
-/** Allows `most` requests a minute from each network. Returns the seconds to wait, or 0 when allowed. */
-export function limitRequests(most: number): (source: Source) => number {
+/** Allows `most` requests a minute from each narrow network, and `wideFactor` times as many from a wide one.
+    Returns the seconds to wait, or 0 when allowed. */
+export function limitRequests(most: number, wideFactor = WIDE_FACTOR): (source: Source) => number {
   let narrow = new Map<string, number>();
   let wide = new Map<string, number>();
   let windowEndsAt = 0;
@@ -27,7 +28,7 @@ export function limitRequests(most: number): (source: Source) => number {
     const networks = networksOf(source);
     if (networks === null) return 0;
     const isOverNarrow = countOne(narrow, networks.narrow) > most;
-    const isOverWide = networks.wide !== null && countOne(wide, networks.wide) > most * WIDE_FACTOR;
+    const isOverWide = networks.wide !== null && countOne(wide, networks.wide) > most * wideFactor;
     return isOverNarrow || isOverWide ? Math.ceil((windowEndsAt - now) / 1000) : 0;
   };
 }

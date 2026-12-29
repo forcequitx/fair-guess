@@ -5,6 +5,7 @@ import { type Networks, networksOf, WIDE_FACTOR } from "@fair-guess/service-kit/
 
 import { changesSince } from "./changes.ts";
 import { onUpdate, type Update } from "./live.ts";
+import { secondsBehind } from "./progress.ts";
 import { latestRates } from "./records.ts";
 
 /** Pushes every change to the visitors with an open connection, as server-sent events. */
@@ -50,6 +51,7 @@ export function openStream(request: IncomingMessage, response: ServerResponse, s
 
   const missed = changesSince(since);
   response.write(missed ? message(missed.change, missed.markets, [], missed.rates) : RESET);
+  response.write(alive());
 }
 
 function countStream(networks: Networks | null, by: 1 | -1): void {
@@ -70,6 +72,7 @@ export function closeStreams(): void {
 }
 
 const RESET = "event: reset\ndata: {}\n\n";
+const alive = () => `event: alive\ndata: {"secondsBehind":${secondsBehind()}}\n\n`;
 
 function message(change: number, markets: readonly string[], traders: readonly string[], rates: string) {
   const data = `{"markets":[${markets.join(",")}],"traders":${JSON.stringify(traders)},"rates":${rates}}`;
@@ -90,4 +93,4 @@ onUpdate(({ change, markets, traders, hasNewRates }: Update) => {
   sendToAll(message(change, markets, traders, hasNewRates ? latestRates() : "[]"));
 });
 
-const heartbeat = setInterval(() => sendToAll("event: alive\ndata: {}\n\n"), HEARTBEAT_MS);
+const heartbeat = setInterval(() => sendToAll(alive()), HEARTBEAT_MS);

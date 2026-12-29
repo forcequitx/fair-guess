@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import { type ChangesAnswer, liveMessage } from "@/lib/api";
+import { aliveMessage, type ChangesAnswer, liveMessage } from "@/lib/api";
 import { pollChanges } from "@/lib/change-polling";
 import { knownMarkets, learnNext, NOTHING_KNOWN } from "@/lib/known-markets";
 import { announceChange } from "@/lib/stellar/changes";
@@ -14,8 +14,16 @@ const SILENT_AFTER_MS = 45_000;
 /** After so long without a message on a new connection, the page asks for the changes itself. */
 const POLL_AFTER_MS = 10_000;
 
-/** Whether the numbers on the page may be old, because neither the live connection nor asking works. */
-export const isConnectionLost = createStore(false);
+/** A copy that follows the network is a few seconds old. */
+const MOST_SECONDS_BEHIND = 60;
+
+/** Why the numbers on the page may be old. `interrupted`: neither the live connection nor asking works.
+    `behind`: both work, but the server itself cannot read the network. */
+type LiveState = "current" | "interrupted" | "behind";
+export const liveState = createStore<LiveState>("current");
+
+const learnAge = (secondsBehind: number) =>
+  liveState.write(secondsBehind > MOST_SECONDS_BEHIND ? "behind" : "current");
 
 /** Receives every change of the markets while the page is visible. While the live connection does not work,
     the page asks for the changes instead and goes on trying to connect. `onReset` is called when too much
@@ -33,7 +41,7 @@ export function openLiveConnection(onReset: () => void): () => void {
     if (until === null || document.hidden || source || retry) return;
     source = new EventSource(`/api/stream?since=${until}`);
     source.addEventListener("message", receive);
-    source.addEventListener("alive", waitForMore);
+    source.addEventListener("alive", receiveAge);
     source.addEventListener("reset", reset);
     source.addEventListener("error", tryAgain);
     waitForMore();
@@ -54,15 +62,21 @@ export function openLiveConnection(onReset: () => void): () => void {
     const isAfterFailure = failures > 0;
     failures = 0;
     endBackup();
-    isConnectionLost.write(false);
+    if (liveState.read() === "interrupted") liveState.write("current");
     learnNext({ ...message.output, change: Number(event.lastEventId) });
     const address = currentAddress();
     /** The first message after a gap does not say whose positions changed in between. */
     if (address && (isAfterFailure || message.output.traders.includes(address))) announceChange();
   }
 
-  function receiveAnswer({ isReset, ...news }: ChangesAnswer): void {
-    isConnectionLost.write(false);
+  function receiveAge(event: MessageEvent<string>): void {
+    waitForMore();
+    const message = v.safeParse(aliveMessage, event.data);
+    if (message.success) learnAge(message.output.secondsBehind);
+  }
+
+  function receiveAnswer({ isReset, secondsBehind, ...news }: ChangesAnswer): void {
+    learnAge(secondsBehind);
     if (isReset) {
       reset();
       return;
@@ -101,7 +115,7 @@ export function openLiveConnection(onReset: () => void): () => void {
       backup = null;
       stopPolling = pollChanges({
         onAnswer: receiveAnswer,
-        onFailure: () => isConnectionLost.write(true),
+        onFailure: () => liveState.write("interrupted"),
       });
     }, POLL_AFTER_MS);
   }
@@ -138,7 +152,7 @@ export function openLiveConnection(onReset: () => void): () => void {
   return () => {
     stopListening();
     document.removeEventListener("visibilitychange", onVisible);
-    isConnectionLost.write(false);
+    liveState.write("current");
     close();
     endBackup();
   };
