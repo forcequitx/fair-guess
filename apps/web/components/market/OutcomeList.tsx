@@ -30,10 +30,11 @@ export function OutcomeList({ market, rate, chosen, onPick }: Props) {
   /** The list opens at the likeliest range. Later trades must not move it under the pointer. */
   useLayoutEffect(() => {
     const [middle = 0] = likeliest(chances, 1);
-    const [box, row] = [list.current, list.current?.children[middle]];
-    if (!box || !row) return;
-    const above = Math.floor(box.clientHeight / row.clientHeight / 2);
-    box.scrollTop = Math.max(0, middle - above) * row.clientHeight;
+    const box = list.current;
+    const rows = box?.querySelectorAll("li");
+    if (!box || !rows?.[0]) return;
+    const above = Math.floor(box.clientHeight / rows[0].clientHeight / 2);
+    box.scrollTop = (rows[Math.max(0, middle - above)]?.offsetTop ?? 0) - rows[0].offsetTop;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list appears
   }, []);
 

@@ -27,7 +27,10 @@
     color: var(--positive);
     font: 600 14px/1.3 var(--font);
   }
+}
 
+/** A tablet has no room for this button beside the search. The account menu leads to the same window. */
+@media (width >= 1024px) {
   .add {
     display: block;
     margin-inline: var(--space-1);

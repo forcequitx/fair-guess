@@ -71,6 +71,19 @@
 }
 
 /** An address has no place to break. */
-.prose > p > code {
+.prose > p > code,
+.prose > table td + td code {
   overflow-wrap: anywhere;
+}
+
+/** On a phone a wide table slides by itself, so that the page keeps its width. */
+@media (width < 768px) {
+  .prose > table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .prose > table td + td code {
+    overflow-wrap: normal;
+  }
 }

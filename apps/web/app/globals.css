@@ -18,7 +18,7 @@
   --on-brand: #ffffff;
   --link: #2450e0;
 
-  --positive: #007e26;
+  --positive: #007323;
   --positive-soft: #d9f0df;
   --negative: #c90c11;
   --negative-soft: #fce9e9;
@@ -53,7 +53,9 @@
 
   --page-width: 1348px;
   --reading-width: 680px;
+  /** What the header and the bar of a phone cover while the page scrolls. */
   --header-height: 108px;
+  --bottom-bar-height: calc(58px + env(safe-area-inset-bottom));
   --control-height: 40px;
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -113,7 +115,15 @@
 @media (width >= 768px) {
   :root {
     --gutter: 24px;
+    --bottom-bar-height: 0px;
     --heading-1: 600 28px/1.2 var(--font);
+  }
+}
+
+/** Such a low screen has no room for a header that stays, so it scrolls away with the page. */
+@media (height < 480px) {
+  :root {
+    --header-height: 0px;
   }
 }
 
@@ -129,9 +139,15 @@
 
 html {
   scrollbar-gutter: stable;
-  scroll-padding-top: calc(var(--header-height) + var(--space-6));
+  scroll-padding: calc(var(--header-height) + var(--space-6)) 0
+    calc(var(--bottom-bar-height) + var(--space-3));
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/** The page stays still behind an open window. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body {

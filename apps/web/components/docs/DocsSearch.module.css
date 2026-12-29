@@ -25,7 +25,14 @@
 }
 
 .opener > kbd {
+  display: none;
   font: 500 12px/1 var(--font);
+}
+
+@media (width >= 768px) {
+  .opener > kbd {
+    display: block;
+  }
 }
 
 .input {

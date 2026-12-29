@@ -12,6 +12,9 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
     <SiteFrame search={<DocsSearch />} tabs={<DocsTabs />}>
       <div className={styles.docs}>
         <div>
+          <div className={styles.search}>
+            <DocsSearch />
+          </div>
           <DocsNav />
         </div>
         <div className={styles.page}>{children}</div>

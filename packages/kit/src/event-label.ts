@@ -2,7 +2,8 @@
     range named with "<" or ">". */
 export type Ends = { low: string | null; high: string | null; isIncluded: boolean };
 
-const NUMBER = String.raw`[-−]?\$?[\d,]*\.?\d+(?:\s?(?:[A-Za-z]+|%|°[CF]))?`;
+/** The word "to" between two numbers is not a unit. */
+const NUMBER = String.raw`[-−]?\$?[\d,]*\.?\d+(?:\s?(?!to\b)(?:[A-Za-z]+|%|°[CF]))?`;
 const BELOW = new RegExp(`^([<≤])\\s*(${NUMBER})$`);
 const ABOVE = new RegExp(`^([>≥])\\s*(${NUMBER})$`);
 const OR_BELOW = new RegExp(`^(${NUMBER}) or (?:below|fewer|less|lower)$`, "i");

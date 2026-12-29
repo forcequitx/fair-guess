@@ -20,10 +20,11 @@ export function MarketSearch() {
   const [lastQuery, setLastQuery] = useState(query);
   const isOnList = pathname === LIST;
 
-  /** A link to another category drops the search from the address, so the field empties too. */
+  /** A link to another category drops the search from the address, so the field empties too. The way back
+      brings the search again. In any other case the visitor is typing, and the address follows the field. */
   if (query !== lastQuery) {
     setLastQuery(query);
-    if (query === "") setText("");
+    if (query === "" || text === "") setText(query);
   }
 
   useEffect(() => {

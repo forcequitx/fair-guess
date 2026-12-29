@@ -2,6 +2,8 @@
 
 import { type MouseEvent, type ReactNode, useRef } from "react";
 
+import { closeOnLeave } from "@/lib/close-on-leave";
+
 import styles from "./Menu.module.css";
 
 type Props = {
@@ -32,6 +34,7 @@ export function Menu({ id, label, children }: Props) {
       aria-label={label}
       className={styles.menu}
       onClick={closeAfterChoice}
+      onBlur={closeOnLeave}
     >
       {children}
     </div>

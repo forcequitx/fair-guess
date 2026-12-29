@@ -52,6 +52,8 @@
 
 .buttons > * {
   min-height: 46px;
+  padding-inline: var(--space-2);
+  white-space: nowrap;
 }
 
 .periods {

@@ -15,6 +15,7 @@ test("the ends of a range are read as they are written", () => {
   assert.deepEqual(ends("1.5B+"), ["1.5B", null]);
   assert.deepEqual(ends("20°C"), ["20°C", "20°C"]);
   assert.deepEqual(ends("38°F to 39°F"), ["38°F", "39°F"]);
+  assert.deepEqual(ends("-300 to -200"), ["-300", "-200"]);
   assert.deepEqual(ends("225-250M"), ["225M", "250M"]);
   assert.deepEqual(ends("-0.9 – -0.5%"), ["-0.9%", "-0.5%"]);
   assert.deepEqual(ends("$750B-$1.00T"), ["$750B", "$1.00T"]);

@@ -2,7 +2,7 @@
 
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
 import { useRouter } from "next/navigation";
-import { type KeyboardEvent, useEffect, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { Dialog } from "@/components/ui/Dialog";
 import { DOCS_PAGES, docsPageAt } from "@/lib/docs-pages";
@@ -12,6 +12,7 @@ import styles from "./DocsSearch.module.css";
 /** Finds a page of the documentation. Ctrl K or Command K opens it. */
 export function DocsSearch() {
   const router = useRouter();
+  const opener = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [text, setText] = useState("");
   const [at, setAt] = useState(0);
@@ -24,6 +25,8 @@ export function DocsSearch() {
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent): void {
       if (event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey)) return;
+      /** The header and the page have a search each, and only the one that is visible can open. */
+      if (!opener.current?.offsetParent) return;
       event.preventDefault();
       setIsOpen(true);
     }
@@ -56,7 +59,7 @@ export function DocsSearch() {
 
   return (
     <>
-      <button type="button" className={styles.opener} onClick={() => setIsOpen(true)}>
+      <button ref={opener} type="button" className={styles.opener} onClick={() => setIsOpen(true)}>
         <MagnifyingGlassIcon size={18} aria-hidden />
         <span>Search documentation</span>
         <kbd aria-hidden>Ctrl K</kbd>
@@ -73,7 +76,7 @@ export function DocsSearch() {
             aria-controls="docs-found"
             aria-activedescendant={found.length > 0 ? optionId(at) : undefined}
             autoComplete="off"
-            autoFocus
+            data-autofocus
             value={text}
             onChange={(event) => {
               setText(event.target.value);

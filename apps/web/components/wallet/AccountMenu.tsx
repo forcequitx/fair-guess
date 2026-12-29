@@ -12,6 +12,7 @@ import Link from "next/link";
 import { type MouseEvent, useRef } from "react";
 
 import { AccountPicture } from "@/components/wallet/AccountPicture";
+import { closeOnLeave } from "@/lib/close-on-leave";
 import { accountUrl } from "@/lib/explorer";
 import { shortAddress } from "@/lib/format";
 import { disconnect } from "@/lib/stellar/wallet";
@@ -39,7 +40,14 @@ export function AccountMenu({ address }: { address: string }) {
       <button type="button" className={styles.opener} popoverTarget={ID} aria-label="Account menu">
         <AccountPicture address={address} />
       </button>
-      <div ref={menu} id={ID} popover="auto" className={styles.menu} onClick={closeAfterChoice}>
+      <div
+        ref={menu}
+        id={ID}
+        popover="auto"
+        className={styles.menu}
+        onClick={closeAfterChoice}
+        onBlur={closeOnLeave}
+      >
         <div className={styles.head}>
           <AccountPicture address={address} />
           <span>{shortAddress(address)}</span>
