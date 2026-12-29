@@ -33,13 +33,13 @@ export function MarketRules({ market }: { market: Market }) {
           ),
         }
       : {
-          text: "The Fair Guess server copies it from Polymarket.",
+          text: "Fair Guess copies it from Polymarket.",
           link: <ExternalLink href={polymarketUrl(source.page)}>View question on Polymarket</ExternalLink>,
         };
 
   return (
     <div className={styles.rules}>
-      <p>Each share pays $1 if the result is in its range. {text} Without one, everyone is refunded.</p>
+      <p>A share pays $1 if the result is in its range. {text} Without one, all are refunded.</p>
       {link}
       <Facts
         facts={[
