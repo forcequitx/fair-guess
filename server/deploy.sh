@@ -56,7 +56,14 @@ build() {
 
 	install -d "$new"
 	cp -R "$web/.next/standalone" "$new/web"
-	cp -R "$web/.next/static" "$new/web/apps/web/.next/static"
+	# A page that was opened before the deployment still asks for the files of its own version, so they stay for a week.
+	local static=web/apps/web/.next/static
+	install -d "$new/$static"
+	if [ -d "$before/$static" ]; then
+		cp -Rp "$before/$static/." "$new/$static/"
+		find "$new/$static" -type f -mtime +7 -delete
+	fi
+	cp -R "$web/.next/static/." "$new/$static/"
 	cp -R "$web/public" "$new/web/apps/web/public"
 	cp -R "$SOURCE/apps/indexer/dist" "$new/indexer"
 	cp -R "$SOURCE/apps/keeper/dist" "$new/keeper"
