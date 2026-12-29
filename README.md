@@ -78,7 +78,7 @@ I built Fair Guess alone for Stellar Hacks: Full Orbit. This is how it answers w
 | **Innovation:** is it new for Stellar?                               | It is a distribution market, and I know of no other on Stellar. One pool prices the whole forecast, other contracts can read it, and one trade can protect a bill.                                                                                                            | [How it works](#-how-it-works) and [`pool.rs`](contracts/market/src/pool.rs)               |
 | **Market fit:** who is it for, and would they use it?                | Forecasters, and companies with bills in pesos or reais. This is my own reasoning. Fair Guess has no users yet.                                                                                                                                                               | [Why I built Fair Guess](#-why-i-built-fair-guess)                                         |
 | **Code quality:** would another developer trust it and build on it?  | One contract holds the money and enforces the rules. The kit gives other developers the same prices and calls that the site uses. The tests play 240 random markets, and GitHub runs `npm run verify` and `npm start` on Linux, Windows and macOS after every push to `main`. | [Verify each claim](VERIFY.md#-verify-each-claim) and [`ci.yml`](.github/workflows/ci.yml) |
-| **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 35 transactions.                                                                                                                                                                                                       | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
+| **Runs on Stellar:** where are the contracts and transactions?       | Two contracts are on testnet, and `VERIFY.md` links to 41 transactions.                                                                                                                                                                                                       | [How it uses Stellar](#-how-it-uses-stellar) and [the links](VERIFY.md#-one-whole-market)  |
 
 ## <img src="assets/icons/trophy.svg" alt="" width="18" height="18"> How to run
 
@@ -165,7 +165,7 @@ flowchart LR
 5. **The market settles.** For a price, the contract reads the result from Reflector. For an event, the keeper posts the range that won on Polymarket.
 6. **Everyone is paid.** The traders come first. Then the rest of the pool goes back to the creator of the market, with the fees. The keeper sends the payments. If it is offline, anyone can send them.
 
-Sometimes there is no fair result, for example because the price feed stood still. Then every trader gets back what they paid, including fees, and the creator gets back the whole pool.
+Sometimes there is no fair result, for example because the price feed stood still or failed. Then every trader gets back what they paid, including fees, and the creator gets back the whole pool.
 
 <!-- prettier-ignore -->
 | Bill protection | A question from Polymarket |
@@ -193,7 +193,7 @@ sequenceDiagram
 
 - **A trade takes slightly more than the price for a moment.** The price changes a little every second, but a signature covers one exact amount. The contract collects the limit you signed and returns the rest in the same transaction.
 - **The profit from an early sale arrives later.** When you sell, you get your own money back at once. Any profit is paid with the result, because the market must still be able to refund everyone.
-- **The same trade moves the price more near the end.** The pool gets smaller over time, which protects its money when the answer is almost known.
+- **The same trade moves the price more near the end.** The part of the pool that answers trades falls evenly to a tenth when trading ends, which protects its money when the answer is almost known.
 - **The pool of your own market comes back last.** The contract returns it after every trader is paid. Until then, the portfolio shows a dash instead of a gain or loss, because nobody knows it yet.
 - **Reflector quotes the peso the other way around.** It gives dollars per peso, and the contract turns this into pesos per dollar.
 - **A range includes its lower end.** Exactly 20.00 belongs to "20.00 – 20.25".
@@ -204,8 +204,19 @@ sequenceDiagram
 
 | Contract on testnet                    | ID, with a link to Stellar Expert                                                                                                                                       |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Market contract                        | [`CDV4GWQLOOPJJN7Z6VN73PTCWCZUFWJ2EDN7LBXLV44M2BM6FZZ6VN33`](https://stellar.expert/explorer/testnet/contract/CDV4GWQLOOPJJN7Z6VN73PTCWCZUFWJ2EDN7LBXLV44M2BM6FZZ6VN33) |
-| Example contract that reads a forecast | [`CABHVKRHVNJQF2GZELEIMB7RWOYJYZSU2WLO2EYUXM7WQNMXDD4BOL7M`](https://stellar.expert/explorer/testnet/contract/CABHVKRHVNJQF2GZELEIMB7RWOYJYZSU2WLO2EYUXM7WQNMXDD4BOL7M) |
+| Market contract                        | [`CAGRVLBKJ2DOZCK5U7OYTZJRBYXV36EIX2F6QGW7UWI7WMJTI3N2C6EY`](https://stellar.expert/explorer/testnet/contract/CAGRVLBKJ2DOZCK5U7OYTZJRBYXV36EIX2F6QGW7UWI7WMJTI3N2C6EY) |
+| Example contract that reads a forecast | [`CA6W3YTKSU3LIQQHPZZM5WHLLJTGDF3444LT5OTPC7XV6QZWGAJPHTA6`](https://stellar.expert/explorer/testnet/contract/CA6W3YTKSU3LIQQHPZZM5WHLLJTGDF3444LT5OTPC7XV6QZWGAJPHTA6) |
+
+These transactions show one market from start to end. [`VERIFY.md`](VERIFY.md#-one-whole-market) has all of its steps:
+
+| Step                                | Transaction                                                                                                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Open a market                       | [16cdca43](https://stellar.expert/explorer/testnet/tx/16cdca433ee1e58539d55958148e52765b8f1fd6b75c489a111c7827172d8333) |
+| Buy a range                         | [efaaee88](https://stellar.expert/explorer/testnet/tx/efaaee880378f22df1b71d2814b405e281dd272b672c0977fc2802a965835e63) |
+| An attack that the contract refused | [bd4600c5](https://stellar.expert/explorer/testnet/tx/bd4600c5a8a91f25b0fbcf28c05542eaef29521ddcb1cc3ace758fdfe607e5fb) |
+| Settle from Reflector's price       | [3512fad3](https://stellar.expert/explorer/testnet/tx/3512fad3ecfeaa3050a79733a968c7851577896844383186732ec7ee6d30ad6e) |
+| Pay a trader                        | [fe2123ab](https://stellar.expert/explorer/testnet/tx/fe2123ab0cadc55f9efbbb3c3cd3e68cfaee82dbecfbdf530e42f3e96fbb7357) |
+| Return the pool to its creator      | [184a3300](https://stellar.expert/explorer/testnet/tx/184a330043505ff8953ea957921b8a4905e4a9f9177045b9c7ae9324f957bbdf) |
 
 - **Soroban:** the market contract holds the money and enforces every rule. The site and the services only read it or call it. Nobody can change it, not even me. [Claim 5](VERIFY.md#-verify-each-claim) shows how to check that it was built from this repository.
 - **USDC:** trades and payments use Circle's testnet USDC, which has no value.
@@ -259,7 +270,7 @@ The `pnpm` commands need [pnpm](https://pnpm.io) 10, which you can install with 
 
 **To run the full keeper on your computer,** write `KEEPER_SECRET` and `RESOLVER_SECRET` into a file named `apps/keeper/.env`. As soon as this file exists, `npm start` uses it, and the keeper also opens markets and posts the results of events. Never run two keepers with the same keys at the same time, because their transactions would get in each other's way. Keep the file out of Git: this repository has no `.gitignore`, so first add a line with `.env` to `.git/info/exclude`.
 
-**My contract accepts event markets and their results only from my own resolver key.** To use other keys, first put your own contract on testnet with `pnpm build:contracts` and `pnpm deploy:contracts`. Write its address and the public address of your keeper into both `.env.development` files, and delete `apps/indexer/history.db*`, which holds the markets of my contract.
+**My contract accepts event markets and their results only from my own resolver key.** To use other keys, first put your own contract on testnet with `pnpm build:contracts` and `pnpm deploy:contracts`. Write its address and the public address of your keeper into both `.env.development` files. The next start then replaces the saved markets of my contract with those of yours.
 
 | Variable                     | Used by                  | Purpose                                                                                                  |
 | ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |
@@ -304,9 +315,9 @@ The site, the indexer and the keeper of <https://fairguess.xyz> all run on one L
 **Limits you should know:**
 
 1. Bill protection works down to the rate shown on the page, 17.75 pesos per dollar in the example. Below that rate, the bill can cost more.
-2. The pool can lose all of its money to traders who guess better than the market, but never more than that. If you create a market, this is your money.
+2. The pool can lose all of its money to traders who guess better than the market, but never more than that. Programs with faster prices than Reflector will find such trades, above all in short crypto markets. The fee, the shrinking pool and the early end of trading make this harder, not impossible. If you create a market, this is your money.
 3. For event markets, you have to trust me. My keeper posts the result, and I also supply the pool. The contract accepts only one of the ranges saved at the opening, only once, and only after the close.
-4. All prices come from one source, Reflector.
+4. All prices come from one source, Reflector, whose owners can change its contract. If it fails, a market can be refunded 7 days after its close.
 5. Nobody can change the contract, not even me. This also means that I cannot fix a mistake in it.
 6. Stellar resets its testnet from time to time. All markets and transactions are then gone.
 7. Some things have not happened on testnet yet. [`VERIFY.md`](VERIFY.md#-what-you-cannot-check-yet) lists them.

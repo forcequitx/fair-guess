@@ -75,7 +75,7 @@ git --git-dir=/srv/fair-guess/repo.git show main:server/deploy.sh > /srv/fair-gu
 bash /srv/fair-guess/deploy.sh
 ```
 
-1. It builds the commit as a user who can reach nothing else, because packages may run code while they are installed. Root then takes only the finished programs. The site keeps running during this time.
+1. It builds the commit as a user who can reach nothing else, because packages may run code while they are installed. Root then takes only the finished programs. The site keeps running during this time. The scripts and styles of earlier versions stay for a week, for pages that are still open.
 2. It checks the file for Caddy before it changes anything.
 3. It switches to the new version, changes the database, and restarts the programs. For a few seconds the site waits, and open pages connect again by themselves.
 4. It checks that the indexer follows the network, that the pages answer, that the site answers over HTTPS with a valid certificate, and that the keeper keeps running. It waits up to 5 minutes for the certificate, which Caddy fetches during the first deployment.
@@ -83,7 +83,7 @@ bash /srv/fair-guess/deploy.sh
 
 `deploy.sh <commit>` puts any other commit on the site. The last three versions stay on the server, so going back to one of them takes no build.
 
-**What going back does not undo.** Changes to the database stay. If an older version cannot read it, put back a copy of the database (see below). The contract cannot be changed at all, so a new contract always has a new address, which `public.env` brings to all programs at once. Before you deploy a new address, stop the indexer and delete `history.db*` in `/var/lib/fair-guess-indexer`, or the markets of both contracts mix.
+**What going back does not undo.** Changes to the database stay. If an older version cannot read it, put back a copy of the database (see below). The contract cannot be changed at all, so a new contract always has a new address, which `public.env` brings to all programs at once. With a new address, `migrate.ts` empties the database, and the indexer reads the markets of the new contract. Versions from before December 29, 2026 cannot do this. After going back to one of them, stop the indexer, delete `history.db*` in `/var/lib/fair-guess-indexer`, run `systemctl start fair-guess-migrate` and start the indexer again, or the markets of both contracts mix.
 
 ## Checking the running site
 
@@ -103,7 +103,7 @@ bash /srv/fair-guess/deploy.sh
 | Keeper stops                        | systemd starts it again. Until then users can settle price markets and claim, event results wait, and only users create new markets             | Read its log if it happens again                                                   |
 | Indexer stops                       | systemd starts it again. Until then the site says that the markets could not be loaded                                                          | Read its log if it happens again                                                   |
 | A live connection breaks            | The programs and the open pages connect again by themselves. Meanwhile they ask at fixed times: pages every 10 seconds, the keeper every minute | Nothing                                                                            |
-| Polymarket's API is down or changed | Event results wait. After 7 days anyone can refund                                                                                              | Compare with Polymarket's page. If it does not come back, refund the market        |
+| Polymarket's API is down or changed | Event results wait. After 21 days anyone can refund                                                                                             | Compare with Polymarket's page. If it does not come back, refund the market        |
 | Public RPC is slow or refuses       | Reads and trades fail                                                                                                                           | Add `RPC_URL` and `NEXT_PUBLIC_RPC_URL` to `public.env`, and deploy the new commit |
 | Server restarts                     | Everything starts by itself                                                                                                                     | Check the running site                                                             |
 | Keeper runs out of money            | It gets more by itself. If that fails it warns, and opens no new markets                                                                        | Send test XLM and USDC to its address                                              |
@@ -119,9 +119,8 @@ bash /srv/fair-guess/deploy.sh
    ```
 
 2. Write the new address of the market contract into `server/public.env`, `apps/web/.env.development` and `apps/indexer/.env.development`, and the new addresses of both contracts into the README and `VERIFY.md`. The address of the example contract is also in `apps/web/app/docs/forecasts-in-contracts/page.tsx`.
-3. On the server, stop the indexer and delete `history.db*` in `/var/lib/fair-guess-indexer`, because the old markets are gone. On every computer that has used `npm start`, delete `apps/indexer/history.db*` too.
-4. Deploy the new commit. The keeper opens the markets by itself.
-5. The examples in `apps/web/lib/code-samples.ts` and the commands in `VERIFY.md` use market 21, a peso market. Write the number of a new peso market there, replace the sample answers and the links to transactions, and deploy again. The example for the markets of a creator uses market 427 and the address that created it, so replace these too.
+3. Deploy the new commit. The saved markets of the old contract are removed, and the keeper opens new ones by itself.
+4. The examples in `apps/web/lib/code-samples.ts` and the commands in `VERIFY.md` use market 4, a peso market. Write the number of a new peso market there, replace the sample answers and the links to transactions, and deploy again. The example for the markets of a creator uses market 6 and the address that created it, so replace these too.
 
 ## Copies and logs
 

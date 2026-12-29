@@ -3,7 +3,7 @@ import { CONTRACT_ID, KEEPER_ADDRESS } from "@/lib/stellar/config";
 
 /** The code of the documentation. The peso market stays open for a month, and readers put in their own number. */
 
-const EXAMPLE_ID = 21;
+const EXAMPLE_ID = 4;
 const API_URL = new URL("/api", SITE.url).href;
 
 export const READ_WITH_KIT = `import { PUBLIC_RPC_URL } from "@fair-guess/kit/addresses";
@@ -52,7 +52,7 @@ import { readMarkets, readPositions } from "@fair-guess/kit/read";
 import { chain } from "./chain.ts";
 
 const now = Math.floor(Date.now() / 1000);
-const markets = await readMarkets(chain, [${EXAMPLE_ID}, 22, 23]);
+const markets = await readMarkets(chain, [${EXAMPLE_ID}, 5, 6]);
 const open = markets.filter((market) => stageOf(market, now) === "open");
 
 // What one account has in market ${EXAMPLE_ID}, or null
@@ -163,51 +163,51 @@ if (market.source.kind === "price" && market.source.inverted) {
 export const API_REQUEST = `curl "${API_URL}/markets/${EXAMPLE_ID}"`;
 
 export const API_ANSWER = `{
-  "change": 1284,
+  "change": 11,
   "market": {
     "id": ${EXAMPLE_ID},
-    "change": 1190,
+    "change": 9,
     "source": {
       "kind": "price",
       "feed": "currencies",
       "asset": "MXN",
       "inverted": true,
-      "opening_rate": 19.93641888733152,
+      "opening_rate": 19.91013935608085,
       "first_edge": 18,
       "step": 0.25
     },
-    "creator": "GDMGSETF5TM7UULC27LXQGLGSFN5XYKTD2M53BW6PX5P6BT23G2C2BNS",
-    "chances": [0.04493465, 0.04434098, 0.05849743, "..."],
+    "creator": "GAEFHDNW5WBKVDSV3YFJWKCYOXQ72S6U3NRBEKVS577UF6LOTS2GQMO6",
+    "chances": [0.04637134, 0.04593587, 0.06084421, "..."],
     "backing": "50000000000",
-    "opening_depth": 863.9484259,
-    "opened_at": 1798287125,
-    "trading_ends_at": 1800231932,
-    "closes_at": 1800880200,
-    "vault": "55050011015",
-    "volume": "5000010905",
-    "trades": 2,
+    "opening_depth": 860.9589651,
+    "opened_at": 1798533941,
+    "trading_ends_at": 1800488036,
+    "closes_at": 1801139400,
+    "vault": "55050850274",
+    "volume": "5099159872",
+    "trades": 3,
     "traders": 2,
     "unpaid_positions": 2,
     "status": "open",
     "result": 0,
     "closing_rate": 0
   },
-  "rates": [{ "feed": "currencies", "asset": "MXN", "price": 0.0502200734808, "time": 1798440300 }]
+  "rates": [{ "feed": "currencies", "asset": "MXN", "price": 0.0502256655323, "time": 1798533900 }]
 }`;
 
-const EXAMPLE_CREATOR = "GB63GJN53B3BBSE6YQWFGSPHROIRF5MZSUQPF3HXDOMXKRJZTGUJI4GL";
+const EXAMPLE_CREATOR = "GCAE27ZLUJJLMNODBOP2OVWYJJJML3WBAP66LADBPAJT24UBCXY2YY22";
 
 export const API_CREATED_REQUEST = `curl "${API_URL}/creators/${EXAMPLE_CREATOR}/markets?limit=1"`;
 
 export const API_CREATED = `{
-  "change": 1284,
+  "change": 27,
   "next": null,
   "markets": [
     {
       "market": {
-        "id": 427,
+        "id": 6,
         "creator": "${EXAMPLE_CREATOR}",
-        "backing": "2000000000",
+        "backing": "2500000000",
         "vault": "0",
         "traders": 2,
         "unpaid_positions": 0,
@@ -215,8 +215,8 @@ export const API_CREATED = `{
         "...": "..."
       },
       "pool_return": {
-        "amount": "2274708636",
-        "hash": "86d8b73d68b5bd81abbace8c43caa3c45dbd8255103b44a14764ecd88faa6c3b"
+        "amount": "2372197577",
+        "hash": "1f5ac6ba447ab0f3d797412dc154c27db46033d72106f28a01fd1222e9399953"
       }
     }
   ]
@@ -232,29 +232,29 @@ stream.onmessage = ({ data, lastEventId }) => {
 };`;
 
 export const API_STREAM_ANSWER = `{
-  "markets": [{ "id": ${EXAMPLE_ID}, "change": 1285, "chances": [0.0449, 0.0443, "..."], "...": "..." }],
-  "traders": ["GCYDASXL47KNTZLVQ2VVFOK547BQOQAVJZ7CBEQUG35HQ4CBJVVJKOBK"],
+  "markets": [{ "id": ${EXAMPLE_ID}, "change": 12, "chances": [0.0464, 0.0459, "..."], "...": "..." }],
+  "traders": ["GBF4I4WZ4A3WRJOGZMDM4ZUDZYFQXAXKW2O763WCHKFJEQCBZAZWUPUG"],
   "rates": []
 }`;
 
 export const API_EVENTS = `{
   "events": [
     {
-      "id": "0027845131973521408-0000000002",
+      "id": "0027926122171830272-0000000002",
       "market_id": ${EXAMPLE_ID},
       "type": "traded",
-      "time": 1798439661,
-      "hash": "d7362bc9c11e00bfb03c613f601223f9188b3d3353d95924ed9441c8191687d6",
-      "trader": "GCYDASXL47KNTZLVQ2VVFOK547BQOQAVJZ7CBEQUG35HQ4CBJVVJKOBK",
-      "chances": [0.0449, 0.0443, 0.0585, "..."],
-      "orders": [{ "first": 4, "last": 8, "shares": 9.6800673 }],
-      "amount": "50000003"
+      "time": 1798533946,
+      "hash": "5f3c6ef9cfe8d2b459a258270d4ae8101e6619abf7aa9e34ccf964972cd56999",
+      "trader": "GBF4I4WZ4A3WRJOGZMDM4ZUDZYFQXAXKW2O763WCHKFJEQCBZAZWUPUG",
+      "chances": [0.0055, 0.0078, 0.0147, "..."],
+      "orders": [{ "first": 4, "last": 8, "shares": 20.0332431 }],
+      "amount": "100000002"
     }
   ],
-  "next": "0027845131973521408-0000000002"
+  "next": "0027926122171830272-0000000002"
 }`;
 
-export const API_NEXT_PAGE = `curl "${API_URL}/trades?limit=50&before=0027845131973521408-0000000002"`;
+export const API_NEXT_PAGE = `curl "${API_URL}/trades?limit=50&before=0027926122171830272-0000000002"`;
 
 export const API_PROBLEM = `{
   "type": "about:blank",
