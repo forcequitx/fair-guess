@@ -1,0 +1,32 @@
+name: Uptime
+
+# Asks the site from outside the server. GitHub sends an email when a run on a schedule fails.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: uptime
+
+env:
+  SITE: https://fairguess.xyz
+  ASK: curl --fail --silent --show-error --max-time 20 --retry 3 --retry-delay 20 --retry-all-errors
+
+jobs:
+  site:
+    name: ask the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: The markets page opens
+        run: $ASK --output /dev/null "$SITE/markets"
+      - name: The copy of the contract is less than 5 minutes old
+        if: always()
+        run: $ASK "$SITE/api/health" | jq --exit-status '.secondsBehind < 300'
+      # A 5-minute market closes every few minutes, so an old result means that the keeper stands still.
+      - name: The last crypto result is less than an hour old
+        if: always()
+        run: $ASK "$SITE/api/results?kind=crypto&limit=1" | jq --exit-status 'now - .markets[0].closes_at < 3600'
