@@ -7,7 +7,10 @@ import type { ListedMarket } from "@fair-guess/kit/market-json";
 import { timeframeOf } from "@fair-guess/kit/timeframe";
 
 import { readResults, type ResultFilter } from "@/lib/api";
+import { retryPause } from "@/lib/retry-pause";
 import { useKnownMarkets } from "@/lib/use-known-markets";
+
+const LONGEST_PAUSE_MS = 2 * 60_000;
 
 type Page = { markets: ListedMarket[]; next: string | null };
 
@@ -19,7 +22,8 @@ export function useResults({ kind, timeframe }: ResultFilter) {
   /** Counts the requests, so that the next one starts when it grows. */
   const [wanted, setWanted] = useState(1);
   const [answered, setAnswered] = useState(0);
-  const [hasFailed, setHasFailed] = useState(false);
+  /** How often the current request has failed in a row. */
+  const [failures, setFailures] = useState(0);
   const before = page?.next ?? null;
 
   useEffect(() => {
@@ -29,12 +33,12 @@ export function useResults({ kind, timeframe }: ResultFilter) {
       ({ markets, next }) => {
         if (!isCurrent) return;
         setPage((shown) => ({ markets: [...(shown?.markets ?? []), ...markets], next }));
-        setHasFailed(false);
+        setFailures(0);
         setAnswered(wanted);
       },
       () => {
         if (!isCurrent) return;
-        setHasFailed(true);
+        setFailures((count) => count + 1);
         setAnswered(wanted);
       },
     );
@@ -42,6 +46,17 @@ export function useResults({ kind, timeframe }: ResultFilter) {
       isCurrent = false;
     };
   }, [kind, timeframe, before, wanted, answered]);
+
+  useEffect(() => {
+    if (failures === 0 || answered !== wanted) return;
+    const again = () => void (document.hidden || setWanted(answered + 1));
+    const timer = setTimeout(again, retryPause(failures, LONGEST_PAUSE_MS));
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", again);
+    };
+  }, [failures, answered, wanted]);
 
   const belongs = (market: Market) =>
     market.status !== "open" &&
@@ -61,7 +76,7 @@ export function useResults({ kind, timeframe }: ResultFilter) {
     hasOlder: before !== null,
     isLoading: answered !== wanted,
     /** The last request failed. */
-    hasFailed,
+    hasFailed: failures > 0,
     /** Asks for the next page, or once more for one that failed. */
     readMore: () => setWanted(answered + 1),
   };

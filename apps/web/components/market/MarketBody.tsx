@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { stageOf } from "@fair-guess/kit/market";
 import type { ListedMarket } from "@fair-guess/kit/market-json";
@@ -14,11 +14,14 @@ import { MarketRules } from "@/components/market/MarketRules";
 import { OutcomeList } from "@/components/market/OutcomeList";
 import { ResultPanel } from "@/components/market/ResultPanel";
 import { PositionPanel } from "@/components/position/PositionPanel";
+import { UnknownPosition } from "@/components/position/UnknownPosition";
+import { LastTrade } from "@/components/trade/LastTrade";
 import { TradeTicket } from "@/components/trade/TradeTicket";
 import { Tabs } from "@/components/ui/Tabs";
 import type { Span } from "@/lib/market-text";
 import { pickRange } from "@/lib/range-choice";
 import { useOwnPosition } from "@/lib/stellar/own-account";
+import { useTrade } from "@/lib/stellar/use-trade";
 import type { TicketChoice } from "@/lib/ticket";
 import { useMarketTime, useRate } from "@/lib/use-known-markets";
 import { useMarketHistory } from "@/lib/use-market-history";
@@ -33,6 +36,9 @@ const INFO_TABS = [
   { value: "activity", text: "Activity" },
 ] as const;
 
+/** The same width as in `MarketView.module.css`. */
+const ONE_COLUMN = "(width < 1024px)";
+
 /** Links to a market can choose the ranges, and open the ticket for a sale. */
 function readStart(parameters: URLSearchParams, count: number): Partial<TicketChoice> {
   const action = parameters.get("action") === "sell" ? "sell" : "buy";
@@ -45,13 +51,24 @@ export function MarketBody({ market }: { market: ListedMarket }) {
   const parameters = useSearchParams();
   const now = useMarketTime();
   const rate = useRate(market.source);
-  const position = useOwnPosition(market.id);
+  const own = useOwnPosition(market.id);
+  const { position } = own;
+  const trading = useTrade();
   const history = useMarketHistory(market);
   const events = history.value;
   const [info, chooseInfo] = useUrlChoice("info", INFO);
-  const ticket = useTicket(market, position, now, readStart(parameters, market.chances.length));
+  const start = readStart(parameters, market.chances.length);
+  /** The reason why the last trade failed does not belong to another one. */
+  const ticket = useTicket(market, position, now, start, trading.clearProblem);
   const isOpen = stageOf(market, now) === "open";
   const aside = useRef<HTMLDivElement>(null);
+
+  /** On a phone the ticket is below the chart. Whoever comes from a button such as "Buy at 51.3¢" has
+      already chosen the range, so the page goes on to the ticket. */
+  useEffect(() => {
+    const isChosen = new URLSearchParams(window.location.search).has("from");
+    if (isChosen && window.matchMedia(ONE_COLUMN).matches) aside.current?.scrollIntoView();
+  }, []);
 
   /** On a phone the ticket is above the position, so a sale would start out of view. */
   function sell(span: Span): void {
@@ -66,7 +83,9 @@ export function MarketBody({ market }: { market: ListedMarket }) {
         <MarketCounter market={market} rate={rate} />
         <ForecastPanel
           market={market}
-          events={events ?? []}
+          events={events}
+          hasFailed={history.hasFailed}
+          onRetry={history.readAgain}
           rate={rate}
           now={now}
           chosen={isOpen ? ticket.span : null}
@@ -75,15 +94,19 @@ export function MarketBody({ market }: { market: ListedMarket }) {
       </div>
       <div ref={aside} className={styles.aside}>
         {isOpen ? (
-          <TradeTicket market={market} ticket={ticket} now={now} />
+          <TradeTicket market={market} ticket={ticket} own={own} trading={trading} now={now} />
         ) : (
-          <ResultPanel market={market} now={now} />
+          <>
+            <LastTrade trading={trading} />
+            <ResultPanel market={market} now={now} />
+          </>
         )}
       </div>
       <div className={styles.rest}>
         {position && (
           <PositionPanel market={market} position={position} now={now} onSell={isOpen ? sell : null} />
         )}
+        {!own.isKnown && own.hasFailed && <UnknownPosition onRetry={own.readAgain} />}
         <OutcomeList
           market={market}
           rate={rate}

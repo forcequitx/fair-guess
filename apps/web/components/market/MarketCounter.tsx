@@ -1,8 +1,9 @@
 "use client";
 
-import type { Market } from "@fair-guess/kit/market";
+import { type Market, stageOf } from "@fair-guess/kit/market";
 
-import { formatRate, spanLabel, unitOf } from "@/lib/market-text";
+import { formatTime } from "@/lib/format";
+import { formatRate, spanLabel, STAGE_TEXT, unitOf } from "@/lib/market-text";
 import { useNow } from "@/lib/use-now";
 
 import styles from "./MarketCounter.module.css";
@@ -13,9 +14,10 @@ const [MINUTE, HOUR, DAY] = [60, 60 * 60, 24 * 60 * 60];
     `null` while the feed has none, and always for events. */
 export function MarketCounter({ market, rate }: { market: Market; rate: number | null }) {
   const now = useNow();
-  const { source, status, result, closing_rate: closingRate, chances } = market;
-  const isSettled = status === "settled";
-  const isTrading = now < market.trading_ends_at;
+  const { source, result, closing_rate: closingRate, chances } = market;
+  const stage = stageOf(market, now);
+  const isSettled = stage === "settled";
+  const isTrading = stage === "open";
   const left = Math.max(0, (isTrading ? market.trading_ends_at : market.closes_at) - now);
   const tiles = [
     { name: "Days", value: Math.floor(left / DAY) },
@@ -47,7 +49,13 @@ export function MarketCounter({ market, rate }: { market: Market; rate: number |
           </p>
         </div>
       )}
-      {status === "open" && (
+      {stage === "waiting" && (
+        <div>
+          <p className={styles.name}>Closed {formatTime(market.closes_at)}</p>
+          <p className={styles.number}>{STAGE_TEXT.waiting}</p>
+        </div>
+      )}
+      {(stage === "open" || stage === "closing") && (
         <div className={styles.time}>
           <p className={styles.name}>{isTrading ? "Trading ends in" : "Result in"}</p>
           <dl className={styles.tiles}>

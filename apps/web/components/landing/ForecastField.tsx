@@ -5,6 +5,7 @@ import { type CSSProperties, useRef } from "react";
 import type { Market } from "@fair-guess/kit/market";
 
 import { formatCents } from "@/lib/format";
+import { LOADING_HEIGHTS } from "@/lib/loading-shape";
 import { type Span, spanLabel } from "@/lib/market-text";
 import { chanceOfSpan } from "@/lib/range-choice";
 import { useSwell } from "@/lib/use-swell";
@@ -15,7 +16,8 @@ import styles from "./ForecastField.module.css";
 const LOWEST_COLUMN = 0.02;
 
 type Props = {
-  market: Market;
+  /** Without one, the columns show the usual shape of a forecast. */
+  market: Market | undefined;
   /** The range that opens into the next scene. */
   opening: Span;
   /** The range that names its price now, or `null`. */
@@ -28,13 +30,14 @@ const isIn = (span: Span | null, column: number) =>
   span !== null && column >= span.first && column <= span.last;
 
 /** A forecast over the whole width of the screen. */
-export function ForecastField({ market: { source, chances }, opening, chosen, result }: Props) {
+export function ForecastField({ market, opening, chosen, result }: Props) {
   const field = useRef<HTMLDivElement>(null);
+  const chances = market?.chances ?? LOADING_HEIGHTS;
   useSwell(field, chances.length);
   const highest = Math.max(...chances);
   const middle = (opening.first + opening.last) / 2;
   const heights = chances.map((chance) => Math.max(LOWEST_COLUMN, chance / highest));
-  const nameOf = (span: Span) => spanLabel(source, chances.length, span);
+  const nameOf = (span: Span) => market && spanLabel(market.source, chances.length, span);
   const pays = result !== null && isIn(chosen, result);
   return (
     <div ref={field} className={`${styles.field} ${chosen ? styles.hasPrice : ""}`} aria-hidden>

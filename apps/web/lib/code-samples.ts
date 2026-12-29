@@ -94,7 +94,7 @@ const sent = await send(chain, {
       marketId: market.id,
       trader: address,
       orders: estimate.orders,
-      maxCost: toUnits(costLimit(estimate.cost)),
+      maxCost: toUnits(costLimit(market, estimate.orders, estimate.cost, now)),
       expiresAt: now + 120,
     }),
   ],

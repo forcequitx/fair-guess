@@ -1,6 +1,7 @@
 import "server-only";
 
 import { connection } from "next/server";
+import { cache } from "react";
 import * as v from "valibot";
 
 import { readMarket, readMarkets } from "@/lib/api";
@@ -29,10 +30,11 @@ export function findMarkets(): Promise<MarketNews | null> {
   return find(() => readMarkets(INDEXER_URL));
 }
 
-export function findMarket(id: number): Promise<MarketNews | "missing" | null> {
-  return find(async () => {
+/** The page and its title need the same market, so one request reads it once. */
+export const findMarket = cache((id: number): Promise<MarketNews | "missing" | null> =>
+  find(async () => {
     const answer = await readMarket(id, INDEXER_URL);
     if (!answer) return "missing";
     return { change: answer.change, markets: [answer.market], rates: answer.rates };
-  });
-}
+  }),
+);

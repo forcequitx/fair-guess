@@ -25,8 +25,15 @@ export function ResultList({ section, part, query }: { section: Section; part: P
       <MarketGrid
         markets={markets ?? null}
         hasFailed={results.hasFailed && !results.isLoading}
-        onRetry={results.readMore}
+        retry={
+          <Button variant="secondary" onClick={results.readMore}>
+            Try again
+          </Button>
+        }
         isSearch={query !== ""}
+        {...(results.hasOlder && {
+          noMatchText: `No match in the latest ${results.markets?.length} results`,
+        })}
       />
       {markets && results.hasOlder && (
         <div className={styles.more}>

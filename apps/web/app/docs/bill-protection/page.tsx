@@ -47,6 +47,10 @@ const PARTS = [
           total, as long as the rate ends at {lowest} pesos per dollar or higher.
         </p>
         <BillChart source={EXAMPLE_SOURCE} rows={rows} />
+        <p>
+          Shares that the wallet already holds in the same market count for the bill on the page. For several
+          bills in one currency, enter their sum, because each share pays only once.
+        </p>
       </>
     ),
   },

@@ -1,14 +1,14 @@
 "use client";
 
 import { CalendarBlankIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
-import { useRouter } from "next/navigation";
 import { type ReactNode, useDeferredValue, useState } from "react";
 
 import { BillForm } from "@/components/bill/BillForm";
 import { BillFrame } from "@/components/bill/BillFrame";
 import { BillOffer } from "@/components/bill/BillOffer";
-import { Button } from "@/components/ui/Button";
+import { LastTrade } from "@/components/trade/LastTrade";
 import { Placeholder } from "@/components/ui/Placeholder";
+import { RefreshButton } from "@/components/ui/RefreshButton";
 import {
   billAmount,
   type BillInput,
@@ -20,14 +20,15 @@ import {
 } from "@/lib/bill-form";
 import { formatDay } from "@/lib/format";
 import { withoutResult } from "@/lib/known-markets";
+import { useTrade } from "@/lib/stellar/use-trade";
 import { parseNumber } from "@/lib/ticket";
 import { useKnownMarkets, useMarketTime } from "@/lib/use-known-markets";
 
 /** What a bill can cost on the left, and the bill with its protection on the right. */
 export function BillPlanner() {
-  const router = useRouter();
   const known = useKnownMarkets();
   const now = useMarketTime();
+  const trading = useTrade();
   const [bill, setBill] = useState<BillInput>(EXAMPLE_BILL);
   /** Planning takes a moment, so it follows the typing instead of blocking it. */
   const planned = useDeferredValue(bill);
@@ -42,13 +43,23 @@ export function BillPlanner() {
   const budget = parseNumber(planned.budget);
   const title = billQuestion(bill, market?.closes_at ?? null);
 
-  const form = (
-    <BillForm bill={bill} dateText={dateText} onChange={(change) => setBill({ ...bill, ...change })} />
-  );
+  /** The reason why the last trade failed does not belong to another bill. */
+  function change(part: Partial<BillInput>): void {
+    trading.clearProblem();
+    setBill({ ...bill, ...part });
+  }
+
+  const form = <BillForm bill={bill} dateText={dateText} onChange={change} />;
 
   function renderEmpty(content: ReactNode) {
+    const ticket = (
+      <>
+        {form}
+        <LastTrade trading={trading} />
+      </>
+    );
     return (
-      <BillFrame currency={bill.currency} title={title} ticket={form}>
+      <BillFrame currency={bill.currency} title={title} ticket={ticket}>
         {content}
       </BillFrame>
     );
@@ -59,11 +70,7 @@ export function BillPlanner() {
       <Placeholder
         icon={<WarningCircleIcon size={28} aria-hidden />}
         text="The markets could not be loaded"
-        action={
-          <Button variant="secondary" onClick={() => router.refresh()}>
-            Try again
-          </Button>
-        }
+        action={<RefreshButton />}
       />,
     );
   }
@@ -79,6 +86,7 @@ export function BillPlanner() {
       currency={bill.currency}
       title={title}
       market={market}
+      trading={trading}
       bill={amount !== null && budget >= 1 ? { amount, budget } : null}
       paymentDay={paymentDay}
       now={now}

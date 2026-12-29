@@ -11,8 +11,8 @@ import { ForecastWithFacts } from "@/components/chart/ForecastWithFacts";
 import { AssetIcon } from "@/components/market/AssetIcon";
 import { ClosingTime } from "@/components/market/ClosingTime";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { formatCents, formatChance, formatShortMoney } from "@/lib/format";
-import { marketTitle, marketTopic, type Span, spanLabel, unitOf } from "@/lib/market-text";
+import { formatCents, formatChance } from "@/lib/format";
+import { marketTitle, marketTopic, type Span, spanLabel, unitOf, volumeText } from "@/lib/market-text";
 import { chanceOfSpan, likelySpan } from "@/lib/range-choice";
 import { useRate } from "@/lib/use-known-markets";
 
@@ -20,7 +20,7 @@ import styles from "./FeaturedMarket.module.css";
 
 /** One market in a large card. A range chosen on its chart is taken along to the page of the market. */
 export function FeaturedMarket({ market }: { market: Market }) {
-  const { id, source, chances, volume } = market;
+  const { id, source, chances } = market;
   const rate = useRate(source);
   const [picked, setPicked] = useState<Span | null>(null);
   const span = picked ?? likelySpan(chances, 0.5);
@@ -46,7 +46,7 @@ export function FeaturedMarket({ market }: { market: Market }) {
             {`Buy at ${formatCents(chance)}`}
           </ButtonLink>
         }
-        foot={[`${formatShortMoney(volume)} Vol.`, <ClosingTime key="closing" market={market} />]}
+        foot={[volumeText(market), <ClosingTime key="closing" market={market} />]}
       >
         <ForecastChart
           source={source}

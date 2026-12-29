@@ -27,12 +27,14 @@ export type Ticket = TicketChoice & {
   typeHeld: (part: number) => void;
 };
 
-/** The ticket of one market. `start` is what the address of the page asks for. */
+/** The ticket of one market. `start` is what the address of the page asks for. `onEdit` runs whenever the
+    visitor changes the order. */
 export function useTicket(
   market: Market,
   position: Position | null,
   now: number,
   start: Partial<TicketChoice>,
+  onEdit: () => void,
 ): Ticket {
   const [choice, setChoice] = useState<TicketChoice>(() => ({
     action: start.action ?? "buy",
@@ -44,7 +46,10 @@ export function useTicket(
   const situation = situationOf(market, position, now);
   const held = mostToSell(situation, choice.span);
   const plan = planTicket(situationOf(market, position, typed.at), choice, typed.text);
-  const type = (text: string) => setTyped({ text, at: now });
+  function type(text: string): void {
+    onEdit();
+    setTyped({ text, at: now });
+  }
 
   return {
     ...choice,

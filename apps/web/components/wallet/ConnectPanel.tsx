@@ -39,7 +39,11 @@ export function ConnectPanel() {
     setAsked(null);
     setProblem(null);
     try {
-      await startTestWallet();
+      if (!(await startTestWallet())) {
+        setProblem(
+          "This browser blocks storage, so it could not keep a test wallet. Allow storage for this site and try again.",
+        );
+      }
     } catch {
       setProblem("The test wallet could not be opened. Check the internet connection and try again.");
     }

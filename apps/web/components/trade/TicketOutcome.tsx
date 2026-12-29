@@ -3,7 +3,7 @@ import type { Estimate } from "@fair-guess/kit/trade";
 import { toNumber } from "@fair-guess/kit/units";
 
 import { Facts } from "@/components/ui/Facts";
-import { formatCents, formatMoney } from "@/lib/format";
+import { formatCents, formatChance, formatMoney } from "@/lib/format";
 import type { TicketAction } from "@/lib/ticket";
 
 import styles from "./TicketOutcome.module.css";
@@ -13,16 +13,22 @@ type Props = {
   trade: { estimate: Estimate; shares: number };
   /** The contract's own numbers. The estimate stands in until they arrive. */
   quote: Quote | null;
+  /** Of the chosen range, before and after this trade. */
+  chance: { now: number; after: number };
 };
 
 const SMALLEST_AMOUNT = 0.005;
 
 /** What a purchase can bring, or what a sale pays. */
-export function TicketOutcome({ action, trade: { estimate, shares }, quote }: Props) {
+export function TicketOutcome({ action, trade: { estimate, shares }, quote, chance }: Props) {
   const fee = quote ? toNumber(quote.fee) : estimate.fee;
   const cost = quote ? toNumber(quote.cost) : estimate.cost;
   const payment = quote ? toNumber(quote.payment) : estimate.payment;
   const price = { name: "Average price", value: formatCents(Math.abs(cost - fee) / shares) };
+  const move = {
+    name: "Chance after the trade",
+    value: `${formatChance(chance.now)} → ${formatChance(chance.after)}`,
+  };
 
   if (action === "buy") {
     return (
@@ -32,6 +38,7 @@ export function TicketOutcome({ action, trade: { estimate, shares }, quote }: Pr
         </p>
         <Facts
           facts={[
+            move,
             price,
             { name: "Fee, 1%", value: formatMoney(fee) },
             { name: "Total", value: formatMoney(cost) },
@@ -49,6 +56,7 @@ export function TicketOutcome({ action, trade: { estimate, shares }, quote }: Pr
       </p>
       <Facts
         facts={[
+          move,
           price,
           { name: "Fee, 1%", value: formatMoney(fee) },
           ...(waiting > SMALLEST_AMOUNT

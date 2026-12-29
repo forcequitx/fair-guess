@@ -10,7 +10,7 @@ import { Notice } from "@/components/ui/Notice";
 import { formatWholeMoney } from "@/lib/format";
 import { useOwnBalances } from "@/lib/stellar/own-account";
 import { SEND_STAGE_TEXT } from "@/lib/stellar/send-text";
-import type { SendState } from "@/lib/stellar/use-send";
+import type { Sending } from "@/lib/stellar/use-send";
 import { useWallet } from "@/lib/stellar/wallet";
 import { openWalletDialog } from "@/lib/wallet-dialog";
 
@@ -22,7 +22,7 @@ type Props = {
   purpose: "order" | "pool";
   /** What the wallet pays. `null` while there is nothing to send. */
   cost: bigint | null;
-  state: SendState;
+  sending: Pick<Sending, "state" | "cancel">;
   doneText: string;
   onSend: () => Promise<void>;
   /** Notices that stand above the button. */
@@ -30,7 +30,8 @@ type Props = {
 };
 
 /** Sends a transaction that costs test USDC, or leads to the wallet or the money that is still missing. */
-export function SendButton({ label, purpose, cost, state, doneText, onSend, children }: Props) {
+export function SendButton({ label, purpose, cost, sending, doneText, onSend, children }: Props) {
+  const { state, cancel } = sending;
   const wallet = useWallet();
   const { value: balances } = useOwnBalances();
   const isConnected = wallet.status === "connected";
@@ -84,6 +85,12 @@ export function SendButton({ label, purpose, cost, state, doneText, onSend, chil
         </Notice>
       )}
       {renderButton()}
+      {/** Some wallets say nothing when their window is closed. The test wallet signs at once. */}
+      {isConnected && wallet.kind === "own" && state.kind === "working" && state.stage === "signing" && (
+        <Button variant="secondary" isWide onClick={cancel}>
+          Cancel
+        </Button>
+      )}
       <SendNotice state={state} doneText={doneText} />
     </div>
   );

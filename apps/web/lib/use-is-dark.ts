@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { store } from "@/lib/browser-storage";
 import { THEME_STORAGE_NAME } from "@/lib/theme";
 
 const listeners = new Set<() => void>();
@@ -16,7 +17,7 @@ function listen(listener: () => void): () => void {
 export function switchTheme(): void {
   const next = isDark() ? "light" : "dark";
   document.documentElement.dataset.theme = next;
-  localStorage.setItem(THEME_STORAGE_NAME, next);
+  store(THEME_STORAGE_NAME, next);
   for (const listener of listeners) listener();
 }
 

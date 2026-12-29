@@ -7,8 +7,8 @@ import { ForecastPreview } from "@/components/chart/ForecastPreview";
 import { AssetIcon } from "@/components/market/AssetIcon";
 import { ClosingTime } from "@/components/market/ClosingTime";
 import { NewTag } from "@/components/market/NewTag";
-import { formatChance, formatShortMoney } from "@/lib/format";
-import { marketTitle, partText, spanLabel } from "@/lib/market-text";
+import { formatChance } from "@/lib/format";
+import { marketTitle, partText, spanLabel, volumeText } from "@/lib/market-text";
 import { isOurs } from "@/lib/our-markets";
 import { chanceOfSpan, likelySpan } from "@/lib/range-choice";
 
@@ -19,7 +19,7 @@ const LIKELY = 0.5;
 
 /** One market with its forecast. A finished one shows the range that won. */
 export function MarketCard({ market }: { market: Market }) {
-  const { id, source, chances, status, volume, result } = market;
+  const { id, source, chances, status, result } = market;
   const isSettled = status === "settled";
   const span = isSettled ? { first: result, last: result } : likelySpan(chances, LIKELY);
   return (
@@ -39,7 +39,7 @@ export function MarketCard({ market }: { market: Market }) {
       </p>
       <p className={styles.foot}>
         <span>
-          {partText(market)} · {isOurs(market) ? `${formatShortMoney(volume)} Vol.` : "Community"}
+          {partText(market)} · {isOurs(market) ? volumeText(market) : "Community"}
         </span>
         <span className={styles.time}>
           <ClockIcon size={14} aria-hidden />

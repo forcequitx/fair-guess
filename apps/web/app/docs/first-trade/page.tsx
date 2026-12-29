@@ -59,8 +59,9 @@ const PARTS = [
       <>
         <DocsSteps steps={TRADE} />
         <Callout>
-          Other people can trade at the same time, so the price can change. The contract refuses a trade that
-          has become more than 2% more expensive than shown.
+          The price can change until the trade arrives. Other people trade at the same time, and in a market
+          of a few minutes the price of a range also changes with every second. The contract refuses a trade
+          that costs over 2% more than the same trade would cost a minute after you press the button.
         </Callout>
       </>
     ),

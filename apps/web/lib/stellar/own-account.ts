@@ -6,6 +6,7 @@ import type { Balances } from "@fair-guess/kit/balances";
 import type { Position } from "@fair-guess/kit/market";
 
 import type { CreatedMarket, HistoryEvent, OwnPosition } from "@/lib/api";
+import { useAddress } from "@/lib/stellar/wallet";
 
 export type Shared<Value> = {
   /** `undefined` while it loads, and without a wallet. */
@@ -33,10 +34,20 @@ export function useOwnTrades(): Shared<OwnTrades> {
   return useContext(OwnTradesContext);
 }
 
-/** What the connected wallet has in one market. `null` also while it loads. */
-export function useOwnPosition(marketId: number): Position | null {
-  const { value } = useOwnTrades();
-  return value?.positions.find(({ market }) => market.id === marketId)?.position ?? null;
+export type OwnPositionRead = {
+  /** `null` when the wallet has none, and also as long as `isKnown` is false. */
+  position: Position | null;
+  isKnown: boolean;
+  hasFailed: boolean;
+  readAgain: () => void;
+};
+
+/** What the connected wallet has in one market. Without a wallet, it is known that there is nothing. */
+export function useOwnPosition(marketId: number): OwnPositionRead {
+  const address = useAddress();
+  const { value, hasFailed, readAgain } = useOwnTrades();
+  const position = value?.positions.find(({ market }) => market.id === marketId)?.position ?? null;
+  return { position, isKnown: address === null || value !== undefined, hasFailed, readAgain };
 }
 
 /** The markets that the connected wallet created, the newest first. */

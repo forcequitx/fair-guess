@@ -6,11 +6,11 @@ import { readTestKey, saveTestKey } from "@/lib/stellar/test-key";
 
 /** A throwaway key for testnet. It is made in this browser, stays here and never signs anything else. */
 
-/** Opens the test wallet of this browser, or makes one, and returns its address. */
-export function createTestWallet(): string {
+/** Opens the test wallet of this browser, or makes one, and returns its address. `null` when the browser
+    does not keep the key, because the money in the wallet would be lost with the page. */
+export function createTestWallet(): string | null {
   const key = readKey() ?? Keypair.random();
-  saveTestKey(key.secret());
-  return key.publicKey();
+  return saveTestKey(key.secret()) ? key.publicKey() : null;
 }
 
 export function signWithTestWallet(text: string): string {

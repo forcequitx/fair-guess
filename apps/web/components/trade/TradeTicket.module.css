@@ -22,6 +22,7 @@
 
 .choice {
   font: var(--heading-3);
+  overflow-wrap: anywhere;
 }
 
 .choice > span {

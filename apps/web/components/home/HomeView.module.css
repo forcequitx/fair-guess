@@ -27,6 +27,10 @@
   width: 100%;
 }
 
+.incomplete {
+  margin-bottom: var(--space-4);
+}
+
 /** Small phones have just enough room for all states in one line. */
 @media (width < 412px) {
   .states {

@@ -2,7 +2,7 @@
 
 import { DownloadSimpleIcon, ListMagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
 
-import { Bone } from "@/components/ui/Bone";
+import { AmountText } from "@/components/position/AmountText";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { formatMoney } from "@/lib/format";
@@ -18,15 +18,19 @@ export function WorthCard({ cash, invested, pooled, total }: OwnWorth) {
       <div className={styles.head}>
         <div>
           <h2 className={styles.name}>Portfolio</h2>
-          <p className={styles.total}>{total === null ? <Bone width="6ch" /> : formatMoney(total)}</p>
+          <p className={styles.total}>
+            <AmountText amount={total} />
+          </p>
           <p className={styles.note}>
-            {invested === null ? <Bone width="6ch" /> : formatMoney(invested)} in positions
-            {pooled !== null && pooled > 0 && ` · ${formatMoney(pooled)} in pools`}
+            <AmountText amount={invested} /> in positions
+            {typeof pooled === "number" && pooled > 0 && ` · ${formatMoney(pooled)} in pools`}
           </p>
         </div>
         <div className={styles.free}>
           <p className={styles.note}>Available to trade</p>
-          <p className={styles.amount}>{cash === null ? <Bone width="6ch" /> : formatMoney(cash)}</p>
+          <p className={styles.amount}>
+            <AmountText amount={cash} />
+          </p>
         </div>
       </div>
       <div className={styles.buttons}>

@@ -10,7 +10,7 @@ export function ClosingTime({ market }: { market: Market }) {
   const now = useMarketTime();
   const { status, trading_ends_at: tradingEnds, closes_at: closes } = market;
   if (status !== "open") return formatTime(closes);
-  if (now < tradingEnds) return `${formatTimeLeft(tradingEnds - now)} left`;
+  if (now < tradingEnds) return `${formatTimeLeft(tradingEnds - now)} to trade`;
   if (now < closes) return `Result in ${formatTimeLeft(closes - now)}`;
   return "Awaiting result";
 }

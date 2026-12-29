@@ -2,7 +2,6 @@
 
 import { ChartLineIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -14,9 +13,9 @@ import { CreateForm } from "@/components/create/CreateForm";
 import { CreateFrame } from "@/components/create/CreateFrame";
 import { CreatePreview } from "@/components/create/CreatePreview";
 import { PoolNotice } from "@/components/create/PoolNotice";
-import { Button } from "@/components/ui/Button";
 import { Facts } from "@/components/ui/Facts";
 import { Placeholder } from "@/components/ui/Placeholder";
+import { RefreshButton } from "@/components/ui/RefreshButton";
 import {
   closeAfter,
   type CreateInput,
@@ -42,7 +41,6 @@ type SentMarket = { market: ReadyMarket; created: NewMarket | null };
 
 /** The first forecast of a new market on the left, and the form that describes it on the right. */
 export function MarketCreator() {
-  const router = useRouter();
   const known = useKnownMarkets();
   const time = useMarketTime();
   const [input, setInput] = useState<CreateInput>(FIRST_INPUT);
@@ -81,11 +79,7 @@ export function MarketCreator() {
         <Placeholder
           icon={<WarningCircleIcon size={28} aria-hidden />}
           text="The price could not be loaded"
-          action={
-            <Button variant="secondary" onClick={() => router.refresh()}>
-              Try again
-            </Button>
-          }
+          action={<RefreshButton />}
         />
       );
     }

@@ -11,7 +11,7 @@ import { rangeAt } from "@fair-guess/kit/ranges";
 import { isRound, type Timeframe, timeframeOf } from "@fair-guess/kit/timeframe";
 
 import { TOPIC_NAMES, topicOf } from "@/lib/event-topic";
-import { formatClock, formatNumber, formatShortDay } from "@/lib/format";
+import { formatClock, formatNumber, formatShortDay, formatShortMoney } from "@/lib/format";
 
 /** Neighbouring ranges, chosen as one. */
 export type Span = { first: number; last: number };
@@ -83,6 +83,21 @@ export function marketTopic(market: Lifetime): string {
   if (source.kind === "event") return `${kind} · ${partText(market)}`;
   const pair = source.inverted ? `USD/${source.asset}` : `${source.asset}/USD`;
   return `${kind} · ${pair} · ${partText(market)}`;
+}
+
+/** How much was traded, such as "$120 Vol.". An open market without a trade names its pool instead, which
+    is there to trade with from the start. */
+export function volumeText({ status, volume, backing }: Market): string {
+  const isUntouched = status === "open" && volume === 0n;
+  return isUntouched ? `${formatShortMoney(backing)} pool` : `${formatShortMoney(volume)} Vol.`;
+}
+
+/** The name of a market on the server, which does not know the time zone of the visitor. So a round is
+    named by its length, such as "Bitcoin, 15 min market". */
+export function titleWithoutTime(market: Lifetime): string {
+  const { source } = market;
+  if (source.kind === "event" || !isRound(market)) return marketTitle(market);
+  return `${assetName(source.asset)}, ${partText(market)} market`;
 }
 
 /** What the numbers of a market count. */

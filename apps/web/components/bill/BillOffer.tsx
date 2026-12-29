@@ -19,16 +19,20 @@ import { Placeholder } from "@/components/ui/Placeholder";
 import {
   type BillCurrency,
   type BillMarket,
+  billName,
   billRows,
   coveredSpan,
   mostBillCost,
   toDateText,
+  usualCost,
 } from "@/lib/bill-form";
 import { formatDay, formatMoney } from "@/lib/format";
-import { formatEdge } from "@/lib/market-text";
+import { assetName, formatEdge } from "@/lib/market-text";
 import { useOwnPosition } from "@/lib/stellar/own-account";
 import { useQuote } from "@/lib/stellar/use-quote";
+import type { Trading } from "@/lib/stellar/use-trade";
 import { useAddress } from "@/lib/stellar/wallet";
+import { useRate } from "@/lib/use-known-markets";
 
 import styles from "./BillOffer.module.css";
 
@@ -42,6 +46,7 @@ type Props = {
   currency: BillCurrency;
   title: string;
   market: BillMarket;
+  trading: Trading;
   /** `null` until both numbers of the form can be used. */
   bill: Bill | null;
   /** The end of the day the bill is paid, in Unix seconds. */
@@ -52,12 +57,14 @@ type Props = {
   form: ReactNode;
 };
 
-const DONE_TEXT = "Protection is in place.";
+/** Trades have made the protection expensive when it costs this many times the usual price. */
+const EXPENSIVE_FACTOR = 2;
 
 /** The trade that puts the lowest limit on the cost of one bill, and that cost at different rates. */
-export function BillOffer({ currency, title, market, bill, paymentDay, now, form }: Props) {
+export function BillOffer({ currency, title, market, trading, bill, paymentDay, now, form }: Props) {
   const address = useAddress();
-  const position = useOwnPosition(market.id);
+  const { position } = useOwnPosition(market.id);
+  const rate = useRate(market.source);
   /** The plan keeps to one moment, so that it does not change while the visitor reads it. */
   const [plannedAt] = useState(now);
   /** The last trade from this page, and the bill it was for. */
@@ -81,6 +88,9 @@ export function BillOffer({ currency, title, market, bill, paymentDay, now, form
   const cost = quote?.ok ? toNumber(quote.value.cost) : (estimate?.cost ?? 0);
   const fee = quote?.ok ? toNumber(quote.value.fee) : (estimate?.fee ?? 0);
   const closesOnTheDay = toDateText(market.closes_at) === toDateText(paymentDay);
+  const usual = estimate && rate !== null ? usualCost(market, estimate.orders, rate, now) : null;
+  const isExpensive = usual !== null && cost > EXPENSIVE_FACTOR * usual;
+  const doneText = `The ${billName(currency, bill?.amount ?? null)} is protected.`;
 
   const ticket = (
     <>
@@ -96,14 +106,15 @@ export function BillOffer({ currency, title, market, bill, paymentDay, now, form
           />
         )}
         {isDone ? (
-          <DoneNotice text={DONE_TEXT} hash={done.hash} />
+          <DoneNotice text={doneText} hash={done.hash} />
         ) : (
           <TradeButton
             market={market}
+            trading={trading}
             orders={plan?.trade.orders ?? null}
             quote={quote}
             label="Protect this bill"
-            doneText={DONE_TEXT}
+            doneText={doneText}
             onDone={(hash) => bill && setDone({ hash, ...bill })}
           />
         )}
@@ -117,6 +128,7 @@ export function BillOffer({ currency, title, market, bill, paymentDay, now, form
         {bill ? (
           <BillLimit
             market={market}
+            amount={bill.amount}
             most={mostBillCost(source, bill.amount, held)}
             mostWithout={Math.max(...billCosts(source, market.chances.length, bill.amount))}
             lowest={formatEdge(source, lowestRate(source))}
@@ -130,6 +142,22 @@ export function BillOffer({ currency, title, market, bill, paymentDay, now, form
         {bill && !plan && !isDone && (
           <Notice>
             <p>This budget is too small to lower the highest cost of the bill.</p>
+          </Notice>
+        )}
+        {isExpensive && (
+          <Notice tone="warning">
+            <p>
+              Earlier trades have made this protection expensive. At the usual moves of the{" "}
+              {assetName(currency)}, the same shares would cost about {formatMoney(usual)}.
+            </p>
+          </Notice>
+        )}
+        {bill && situation.shares.some((shares) => shares > 0) && (
+          <Notice>
+            <p>
+              The shares that this wallet already holds count for this bill. For several bills, enter their
+              sum.
+            </p>
           </Notice>
         )}
         {!closesOnTheDay && (

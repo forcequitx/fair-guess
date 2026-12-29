@@ -43,6 +43,8 @@ export const END_TIME_TEXT: Record<EndTime, string> = {
 
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
+/** In seconds. A newcomer needs about this long to read a market and to set up a wallet. */
+const TIME_TO_TRADE = 5 * 60;
 
 const PARTS = {
   all: ["all"],
@@ -86,12 +88,14 @@ export function endsIn(market: Market, time: EndTime, now: number): boolean {
 
 /** Expects the markets as `inListOrder` gives them. Anyone can open any number of price markets, so in the
     orders that visitors choose, those of others follow the ones of Fair Guess. */
-export function sortMarkets(markets: readonly Market[], sort: Sort): Market[] {
+export function sortMarkets(markets: readonly Market[], sort: Sort, now: number): Market[] {
   const oursFirst = (a: Market, b: Market) => Number(isOurs(b)) - Number(isOurs(a));
   const endingFirst = (a: Market, b: Market) => a.trading_ends_at - b.trading_ends_at || a.id - b.id;
+  const isEnding = (market: Market) =>
+    isRound(market) && now < market.trading_ends_at && market.trading_ends_at - now < TIME_TO_TRADE;
   switch (sort) {
     case "featured":
-      return mixParts(markets);
+      return mixParts(markets).toSorted((a, b) => Number(isEnding(a)) - Number(isEnding(b)));
     case "ending":
       return markets.toSorted((a, b) => oursFirst(a, b) || endingFirst(a, b));
     case "newest":
@@ -116,12 +120,12 @@ export function openingsSoon(markets: readonly Market[], now: number): NextOpeni
   );
 }
 
-/** Takes one market of each part in turn, so that the many short markets do not fill the first screen.
-    Within a part, the order stays. */
+/** Takes one market of each part in turn, so that the many short markets do not fill the first screen. The
+    rounds count as one part, whatever their length. Within a part, the order stays. */
 function mixParts(markets: readonly Market[]): Market[] {
   const parts = new Map<string, Market[]>();
   for (const market of markets) {
-    const name = `${kindOf(market.source)} ${partOf(market)}`;
+    const name = isRound(market) ? "rounds" : `${kindOf(market.source)} ${partOf(market)}`;
     parts.set(name, [...(parts.get(name) ?? []), market]);
   }
   const lists = [...parts.values()];

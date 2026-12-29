@@ -22,8 +22,12 @@ export type SendProblem =
   | { kind: "declined" }
   | { kind: "no-account" }
   | { kind: "not-enough-xlm" }
+  /** The wallet gave no answer while the transaction was valid. */
+  | { kind: "no-signature" }
   /** The network could not be reached before anything was sent. */
   | { kind: "unreachable" }
+  /** The network turned the transaction away, for example while another one of the account is on its way. */
+  | { kind: "not-accepted" }
   /** The transaction was not included in time and no longer can be. */
   | { kind: "expired" }
   /** The network included the transaction, but it changed nothing. */
@@ -39,6 +43,8 @@ export type SendOptions = {
   operations: xdr.Operation[];
   sign: Sign;
   onStage?: (stage: SendStage) => void;
+  /** Ends the wait for the signature, as if the owner had declined. Later stages take no notice of it. */
+  cancel?: AbortSignal | undefined;
 };
 
 /** In stroops for each operation. The usual fee is 100, and only what is needed is charged. */
@@ -60,11 +66,11 @@ export async function send(chain: Chain, options: SendOptions): Promise<Result<S
   onStage("signing");
   let signed: Transaction | null;
   try {
-    signed = await signInTime(prepared.value, options.sign);
+    signed = await signInTime(prepared.value, options);
   } catch {
     return { ok: false, error: { kind: "declined" } };
   }
-  if (!signed) return { ok: false, error: { kind: "expired" } };
+  if (!signed) return { ok: false, error: { kind: "no-signature" } };
 
   onStage("confirming");
   const refusal = await submit(chain, signed);
@@ -115,15 +121,19 @@ function isFromToken(events: readonly xdr.DiagnosticEvent[]): boolean {
 }
 
 /** `null` when no signature came while the transaction was valid. Some wallets give no answer when their
-    window is closed. */
-async function signInTime(transaction: Transaction, sign: Sign): Promise<Transaction | null> {
+    window is closed. A signature that comes later is not used. */
+async function signInTime(
+  transaction: Transaction,
+  { sign, cancel }: Pick<SendOptions, "sign" | "cancel">,
+): Promise<Transaction | null> {
   const timeLeft = Number(transaction.timeBounds?.maxTime) * 1000 - Date.now();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const expiry = new Promise<null>((resolve) => {
+  const end = new Promise<null>((resolve, reject) => {
     timer = setTimeout(() => resolve(null), timeLeft);
+    cancel?.addEventListener("abort", () => reject(new Error("canceled")), { once: true });
   });
   try {
-    return await Promise.race([sign(transaction.toXDR()).then(fromText), expiry]);
+    return await Promise.race([sign(transaction.toXDR()).then(fromText), end]);
   } finally {
     clearTimeout(timer);
   }
@@ -138,15 +148,16 @@ async function submit(chain: Chain, transaction: Transaction): Promise<SendProbl
       if (answer.status === "PENDING" || answer.status === "DUPLICATE") return null;
       if (answer.status === "ERROR") {
         if (mayHaveArrived) return null;
-        const isPoor = answer.errorResult?.result.type === "txInsufficientBalance";
-        return { kind: isPoor ? "not-enough-xlm" : "expired" };
+        const cause = answer.errorResult?.result.type;
+        if (cause === "txInsufficientBalance") return { kind: "not-enough-xlm" };
+        return { kind: cause === "txTooLate" ? "expired" : "not-accepted" };
       }
     } catch {
       mayHaveArrived = true;
     }
     await wait(attempt * POLL_MS + Math.random() * 500);
   }
-  return mayHaveArrived ? null : { kind: "unreachable" };
+  return mayHaveArrived ? null : { kind: "not-accepted" };
 }
 
 async function confirm(chain: Chain, transaction: Transaction): Promise<Result<Sent, SendProblem>> {

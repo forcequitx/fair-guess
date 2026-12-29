@@ -33,8 +33,9 @@ export function PositionPanel({ market, position, now, onSell }: Props) {
   const holdings = holdingsOf(position.shares);
   const single = holdings.length === 1 ? holdings[0] : undefined;
   const { main, change, rest } = moneyOf(market, position, now);
-  /** Several ranges have their Sell buttons in the fold, so it starts open for them. */
-  const [isOpen, setIsOpen] = useState(holdings.length > 1);
+  /** Several ranges have their Sell buttons in the fold, so it is open for them until the visitor decides. */
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const isOpen = choice ?? holdings.length > 1;
   const foldId = useId();
 
   const labelOf = (holding: Holding) => spanLabel(source, chances.length, holding);
@@ -70,7 +71,7 @@ export function PositionPanel({ market, position, now, onSell }: Props) {
             className={styles.toggle}
             aria-expanded={isOpen}
             aria-controls={foldId}
-            onClick={() => setIsOpen(!isOpen)}
+            onClick={() => setChoice(!isOpen)}
           >
             <CaretDownIcon size={16} className={styles.caret} aria-hidden />
             Position

@@ -1,9 +1,10 @@
 "use client";
 
+import { AmountText } from "@/components/position/AmountText";
 import { ProfitLine } from "@/components/position/ProfitLine";
-import { Bone } from "@/components/ui/Bone";
 import { formatChange } from "@/lib/format";
 import type { ProfitPoint } from "@/lib/profit";
+import type { OwnAmount } from "@/lib/stellar/use-own-worth";
 import { useUrlChoice } from "@/lib/use-url-choice";
 
 import styles from "./PortfolioCard.module.css";
@@ -13,8 +14,8 @@ const DAY = 24 * 60 * 60;
 const LENGTHS = { all: Infinity, "1m": 30 * DAY, "1w": 7 * DAY, "1d": DAY };
 
 type Props = {
-  /** Over all positions, open and finished, and the pools that came back. `null` while they load. */
-  profit: number | null;
+  /** Over all positions, open and finished, and the pools that came back. */
+  profit: OwnAmount;
   points: readonly ProfitPoint[];
   now: number;
 };
@@ -26,14 +27,16 @@ export function ProfitCard({ profit, points, now }: Props) {
   const before = points.findLast(({ time }) => time < from)?.profit ?? 0;
   const inPeriod = points.filter(({ time }) => time >= from);
   const shown = period === "all" ? inPeriod : [{ time: from, profit: before }, ...inPeriod];
-  const change = period === "all" ? profit : profit === null ? null : profit - before;
+  const change = period === "all" || typeof profit !== "number" ? profit : profit - before;
 
   return (
     <section className={styles.card}>
       <div className={styles.head}>
         <div>
           <h2 className={styles.name}>Profit/Loss</h2>
-          <p className={styles.total}>{change === null ? <Bone width="6ch" /> : formatChange(change)}</p>
+          <p className={styles.total}>
+            <AmountText amount={change} format={formatChange} />
+          </p>
         </div>
         <div className={styles.periods} role="group" aria-label="Period of the profit or loss">
           {PERIODS.toReversed().map((option) => (

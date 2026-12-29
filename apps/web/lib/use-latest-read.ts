@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 
+import { retryPause } from "@/lib/retry-pause";
 import { onChange } from "@/lib/stellar/changes";
 
 type Answer<Value> = { read: unknown; value: Value | undefined; hasFailed: boolean };
-
-const LONGEST_WAIT_FACTOR = 8;
 
 /** Reads again and again while the page is visible, and drops the answer of an older read. A new `read`
     starts from nothing, so it must keep its identity between renders. A new `version` also reads at once,
@@ -43,8 +42,10 @@ export function useLatestRead<Value>(
           hasFailed: true,
         }));
       }
-      const wait = pauseMs * Math.min(LONGEST_WAIT_FACTOR, 2 ** failures);
-      timer = setTimeout(() => void (document.hidden || run()), wait);
+      timer = setTimeout(
+        () => void (document.hidden || run()),
+        failures === 0 ? pauseMs : retryPause(failures, pauseMs),
+      );
     }
 
     const onVisible = () => void (document.hidden || run());

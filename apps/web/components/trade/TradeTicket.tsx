@@ -14,8 +14,9 @@ import { Tabs } from "@/components/ui/Tabs";
 import { formatCents, formatMoney, formatNumber } from "@/lib/format";
 import { marketTitle, spanLabel, unitOf } from "@/lib/market-text";
 import { chanceOfSpan } from "@/lib/range-choice";
-import { useOwnBalances } from "@/lib/stellar/own-account";
+import { type OwnPositionRead, useOwnBalances } from "@/lib/stellar/own-account";
 import { useQuote } from "@/lib/stellar/use-quote";
+import type { Trading } from "@/lib/stellar/use-trade";
 import { useAddress } from "@/lib/stellar/wallet";
 import { parseNumber } from "@/lib/ticket";
 import type { Ticket } from "@/lib/use-ticket";
@@ -25,6 +26,8 @@ import styles from "./TradeTicket.module.css";
 type Props = {
   market: ListedMarket;
   ticket: Ticket;
+  own: OwnPositionRead;
+  trading: Trading;
   /** Unix seconds. */
   now: number;
 };
@@ -41,12 +44,13 @@ const PARTS = [
 ];
 
 /** Buys or sells shares that pay $1 when the result falls inside the chosen range. */
-export function TradeTicket({ market, ticket, now }: Props) {
+export function TradeTicket({ market, ticket, own, trading, now }: Props) {
   const address = useAddress();
   const { value: balances } = useOwnBalances();
   const { action, span, trade, held } = ticket;
   const { source, chances } = market;
   const name = spanLabel(source, chances.length, span);
+  const chance = chanceOfSpan(chances, span);
   const isBuying = action === "buy";
   const quote = useQuote({
     market,
@@ -54,6 +58,11 @@ export function TradeTicket({ market, ticket, now }: Props) {
     orders: trade?.estimate.orders ?? null,
     now,
   });
+
+  function describeHeld(): string {
+    if (own.isKnown) return `${formatNumber(held, 2)} available`;
+    return own.hasFailed ? "Not available" : "Loading…";
+  }
 
   return (
     <section className={styles.ticket} aria-label="Trade">
@@ -65,7 +74,7 @@ export function TradeTicket({ market, ticket, now }: Props) {
             {name} <span>{unitOf(source)}</span>
           </p>
         </div>
-        <p className={styles.price}>{formatCents(chanceOfSpan(chances, span))}</p>
+        <p className={styles.price}>{formatCents(chance)}</p>
       </div>
       <div className={styles.actions}>
         <Tabs
@@ -84,15 +93,11 @@ export function TradeTicket({ market, ticket, now }: Props) {
       <div>
         <AmountField
           label={isBuying ? "Amount" : "Shares"}
-          note={
-            isBuying
-              ? balances && `${formatMoney(balances.usdc ?? 0n)} cash`
-              : `${formatNumber(held, 2)} available`
-          }
+          note={isBuying ? balances && `${formatMoney(balances.usdc ?? 0n)} cash` : describeHeld()}
           sign={isBuying ? "$" : undefined}
           value={ticket.text}
           onChange={ticket.type}
-          problem={ticket.problem}
+          problem={isBuying || own.isKnown ? ticket.problem : null}
         />
         <div className={styles.chips}>
           {isBuying
@@ -111,9 +116,17 @@ export function TradeTicket({ market, ticket, now }: Props) {
               ))}
         </div>
       </div>
-      {trade && <TicketOutcome action={action} trade={trade} quote={quote?.ok ? quote.value : null} />}
+      {trade && (
+        <TicketOutcome
+          action={action}
+          trade={trade}
+          quote={quote?.ok ? quote.value : null}
+          chance={{ now: chance, after: chanceOfSpan(trade.estimate.chances, span) }}
+        />
+      )}
       <TradeButton
         market={market}
+        trading={trading}
         orders={trade?.estimate.orders ?? null}
         quote={quote}
         label={`${isBuying ? "Buy" : "Sell"} ${name}`}

@@ -12,6 +12,7 @@ import { RisingWords } from "@/components/landing/RisingWords";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { billMarkets } from "@/lib/bill-form";
 import { marketInFront, useLandingMarkets } from "@/lib/landing-markets";
+import { LOADING_HEIGHTS } from "@/lib/loading-shape";
 import type { Span } from "@/lib/market-text";
 import { between, eased, followScene, partOf, wantsLessMotion } from "@/lib/motion";
 import { followMouse } from "@/lib/pointer";
@@ -80,7 +81,9 @@ export function Film() {
   const [moment, setMoment] = useState(0);
 
   const market = list && marketInFront(list);
-  const opening = spanAround(market?.chances ?? [], RANGE_WIDTH);
+  /** The film needs its columns also while no market is known. Only prices and names wait for one. */
+  const chances = market?.chances ?? LOADING_HEIGHTS;
+  const opening = spanAround(chances, RANGE_WIDTH);
   const billMarket = list && billMarkets(list.markets, "MXN", list.time).at(-1);
   /** The place of the range that opens depends on these. */
   const shape = market ? `${market.id}:${opening.first}:${opening.last}:${market.chances.length}` : "";
@@ -169,9 +172,11 @@ export function Film() {
             </div>
           </div>
           <div className={styles.forecast} data-part="forecast">
-            {market && (
-              <ForecastField market={market} opening={opening} {...shownAt(moment, market.chances)} />
-            )}
+            <ForecastField
+              market={market}
+              opening={opening}
+              {...(market ? shownAt(moment, chances) : { chosen: null, result: null })}
+            />
           </div>
         </div>
 
@@ -195,7 +200,7 @@ export function Film() {
         </div>
 
         <div className={`${styles.layer} ${styles.bill}`} data-part="bill" onFocus={() => goTo(STOPS.bill)}>
-          <ForecastColumns chances={market?.chances ?? []} className={styles.wipe} />
+          <ForecastColumns chances={chances} className={styles.wipe} />
           <div className={styles.content}>
             {list && billMarket ? (
               <BillScene market={billMarket} time={list.time} />

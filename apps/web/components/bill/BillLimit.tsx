@@ -2,12 +2,14 @@ import { ForecastChart } from "@/components/chart/ForecastChart";
 import { ForecastWithFacts } from "@/components/chart/ForecastWithFacts";
 import { ClosingTime } from "@/components/market/ClosingTime";
 import type { BillMarket } from "@/lib/bill-form";
-import { formatShortMoney, formatWholeMoney } from "@/lib/format";
-import { type Span, spanLabel, unitOf } from "@/lib/market-text";
+import { formatWholeMoney } from "@/lib/format";
+import { type Span, spanLabel, unitOf, volumeText } from "@/lib/market-text";
 import { useRate } from "@/lib/use-known-markets";
 
 type Props = {
   market: BillMarket;
+  /** The size of the bill in its own currency. */
+  amount: number;
   /** The most the bill costs with what is planned or held, and without it. */
   most: number;
   mostWithout: number;
@@ -18,8 +20,8 @@ type Props = {
 };
 
 /** The limit on the cost of a bill, over the forecast with the results that pay for it. */
-export function BillLimit({ market, most, mostWithout, lowest, covered }: Props) {
-  const { source, chances, volume } = market;
+export function BillLimit({ market, amount, most, mostWithout, lowest, covered }: Props) {
+  const { source, chances } = market;
   const rate = useRate(source);
   const unit = unitOf(source);
   return (
@@ -30,14 +32,18 @@ export function BillLimit({ market, most, mostWithout, lowest, covered }: Props)
           value: formatWholeMoney(most),
           note: `${covered ? "Protection included, down" : "Down"} to ${lowest} ${unit}`,
         },
-        { name: "Without protection", value: formatWholeMoney(mostWithout) },
+        {
+          name: "At most without protection",
+          value: formatWholeMoney(mostWithout),
+          note: rate === null ? undefined : `${formatWholeMoney(amount / rate)} at today’s rate`,
+        },
         {
           name: "Protection pays",
           value: covered ? spanLabel(source, chances.length, covered) : "Nothing",
           note: covered ? unit : undefined,
         },
       ]}
-      foot={[`${formatShortMoney(volume)} Vol.`, <ClosingTime key="closing" market={market} />]}
+      foot={[volumeText(market), <ClosingTime key="closing" market={market} />]}
     >
       <ForecastChart
         source={source}

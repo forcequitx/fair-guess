@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 import { kindOf, stageOf } from "@fair-guess/kit/market";
 
@@ -13,6 +13,7 @@ import { ResultList } from "@/components/home/ResultList";
 import { MarketSearch } from "@/components/site/MarketSearch";
 import { Chip } from "@/components/ui/Chip";
 import { Notice } from "@/components/ui/Notice";
+import { RefreshButton } from "@/components/ui/RefreshButton";
 import { withoutResult } from "@/lib/known-markets";
 import {
   END_TIMES,
@@ -41,7 +42,6 @@ const TITLES: Record<Section, string> = { all: "All markets", ...KIND_NAMES };
 
 /** The busiest open market on top, and below it all markets of the chosen section. */
 export function HomeView() {
-  const router = useRouter();
   const [section] = useUrlChoice("kind", SECTIONS);
   const [part, choosePart] = useUrlChoice("only", partsOf(section));
   const [state, chooseState] = useUrlChoice("state", LIST_STATES);
@@ -109,6 +109,13 @@ export function HomeView() {
             <MarketSearch />
           </div>
         </div>
+        {state !== "ended" && known.hasList && !known.isComplete && (
+          <div className={styles.incomplete}>
+            <Notice tone="warning">
+              <p>There are more open markets than this page can list. Some older ones are missing.</p>
+            </Notice>
+          </div>
+        )}
         {state === "ended" && (
           <ResultList key={`${section} ${part} ${known.since}`} section={section} part={part} query={query} />
         )}
@@ -122,20 +129,15 @@ export function HomeView() {
         )}
         {state !== "ended" && (state !== "soon" || !known.hasList) && (
           <MarketGrid
-            markets={known.hasList ? sortMarkets(markets, isListOpen ? sort : "featured") : null}
+            markets={known.hasList ? sortMarkets(markets, isListOpen ? sort : "featured", now) : null}
             hasFailed={!known.hasList}
-            onRetry={() => router.refresh()}
+            retry={<RefreshButton />}
             isSearch={query !== ""}
             canCreate={isListOpen && (section === "crypto" || section === "currencies")}
             onShowAnyTime={isListOpen && endTime !== "any" ? () => chooseEndTime("any") : undefined}
           />
         )}
       </section>
-      {known.hasList && !known.isComplete && (
-        <Notice tone="warning">
-          <p>There are more open markets than this page can list. Some older ones are missing.</p>
-        </Notice>
-      )}
     </>
   );
 }

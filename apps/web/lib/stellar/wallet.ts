@@ -5,6 +5,7 @@ import * as v from "valibot";
 
 import type { Result } from "@fair-guess/kit/result";
 
+import { forgetStored, readStored, store } from "@/lib/browser-storage";
 import { WALLET_STORAGE_NAME } from "@/lib/stellar/remembered-wallet";
 import { forgetTestKey } from "@/lib/stellar/test-key";
 
@@ -33,9 +34,10 @@ function update(next: Wallet): void {
   wallet = next;
   if (next.status === "connected") {
     const { kind, name, address } = next;
-    localStorage.setItem(WALLET_STORAGE_NAME, JSON.stringify({ kind, name, address }));
+    /** In a browser that keeps nothing, the wallet stays connected until the page closes. */
+    store(WALLET_STORAGE_NAME, JSON.stringify({ kind, name, address }));
   } else {
-    localStorage.removeItem(WALLET_STORAGE_NAME);
+    forgetStored(WALLET_STORAGE_NAME);
   }
   for (const listener of listeners) listener();
 }
@@ -43,7 +45,7 @@ function update(next: Wallet): void {
 function findAccount(): Wallet {
   const saved = v.safeParse(
     v.pipe(v.string(), v.parseJson(), accountSchema),
-    localStorage.getItem(WALLET_STORAGE_NAME),
+    readStored(WALLET_STORAGE_NAME),
   );
   return saved.success ? { status: "connected", ...saved.output } : { status: "disconnected" };
 }
@@ -89,10 +91,12 @@ export function currentAddress(): string | null {
     one, and that answer must not replace the later choice. */
 let askedId: string | null = null;
 
-/** Opens the test wallet of this browser, or makes one, and returns its address. */
-export async function openTestWallet(): Promise<string> {
+/** Opens the test wallet of this browser, or makes one, and returns its address. `null` when the browser
+    does not keep its key. */
+export async function openTestWallet(): Promise<string | null> {
   askedId = null;
   const address = (await loadTestWallet()).createTestWallet();
+  if (address === null) return null;
   update({ status: "connected", kind: "test", name: TEST_WALLET_NAME, address });
   return address;
 }

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 
+import { AmountText } from "@/components/position/AmountText";
 import { ThemeButton } from "@/components/site/ThemeButton";
 import { Bone } from "@/components/ui/Bone";
 import { Button } from "@/components/ui/Button";
 import { AccountMenu } from "@/components/wallet/AccountMenu";
 import { BeforeWallet } from "@/components/wallet/BeforeWallet";
-import { formatMoney } from "@/lib/format";
 import { useOwnWorth } from "@/lib/stellar/use-own-worth";
 import { useWallet } from "@/lib/stellar/wallet";
 import { openWalletDialog } from "@/lib/wallet-dialog";
@@ -35,7 +35,9 @@ export function AccountBar() {
       {amounts.map(({ name, value }) => (
         <Link key={name} href="/positions" className={styles.amount}>
           <span>{name}</span>
-          <b>{value === null ? <Bone width="7ch" /> : formatMoney(value)}</b>
+          <b>
+            <AmountText amount={value} width="7ch" />
+          </b>
         </Link>
       ))}
       <span className={styles.add}>

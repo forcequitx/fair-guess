@@ -1,13 +1,16 @@
 "use client";
 
-import { ClockIcon } from "@phosphor-icons/react/ssr";
+import { ClockIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 
 import type { Market } from "@fair-guess/kit/market";
 
 import { ChanceChart } from "@/components/chart/ChanceChart";
+import { ChanceChartSkeleton } from "@/components/chart/ChanceChartSkeleton";
 import { ChartLegend } from "@/components/chart/ChartLegend";
 import { ForecastChart } from "@/components/chart/ForecastChart";
+import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { Placeholder } from "@/components/ui/Placeholder";
 import { Segments } from "@/components/ui/Segments";
 import type { HistoryEvent } from "@/lib/api";
 import { CHART_SPANS, chancePoints, likeliest, usefulSpans } from "@/lib/chance-history";
@@ -27,7 +30,10 @@ const VIEW_OPTIONS = [
 
 type Props = {
   market: Market;
-  events: readonly HistoryEvent[];
+  /** `undefined` while they load. */
+  events: readonly HistoryEvent[] | undefined;
+  hasFailed: boolean;
+  onRetry: () => void;
   /** Today's price or rate, if the market follows one. */
   rate: number | null;
   /** Unix seconds. */
@@ -38,7 +44,8 @@ type Props = {
 };
 
 /** The forecast of the whole market, on which a range is chosen, or how it moved until now. */
-export function ForecastPanel({ market, events, rate, now, chosen, onChoose }: Props) {
+export function ForecastPanel(props: Props) {
+  const { market, events, hasFailed, onRetry, rate, now, chosen, onChoose } = props;
   const [view, chooseView] = useUrlChoice("view", VIEWS);
   const [length, chooseLength] = useUrlChoice("chart", CHART_SPANS);
   const { source, chances, volume, status, result, closing_rate: closingRate, closes_at: closes } = market;
@@ -102,11 +109,25 @@ export function ForecastPanel({ market, events, rate, now, chosen, onChoose }: P
       ) : (
         <>
           <ChartLegend lines={lines.map((range) => ({ name: nameOf(range), chance: chances[range] ?? 0 }))} />
-          <ChanceChart
-            points={chancePoints(market, events, shownLength, now)}
-            ranges={lines}
-            nameOf={nameOf}
-          />
+          {events ? (
+            <ChanceChart
+              points={chancePoints(market, events, shownLength, now)}
+              ranges={lines}
+              nameOf={nameOf}
+            />
+          ) : hasFailed ? (
+            <Placeholder
+              icon={<WarningCircleIcon size={24} aria-hidden />}
+              text="The history could not be loaded"
+              action={
+                <Button variant="secondary" onClick={onRetry}>
+                  Try again
+                </Button>
+              }
+            />
+          ) : (
+            <ChanceChartSkeleton />
+          )}
           <div className={styles.choices} role="group" aria-label="Time shown in the chart">
             {lengths.toReversed().map((option) => (
               <Chip key={option} isChosen={option === shownLength} onClick={() => chooseLength(option)}>
@@ -120,7 +141,7 @@ export function ForecastPanel({ market, events, rate, now, chosen, onChoose }: P
         <p className={styles.facts}>
           <b>{formatMoney(volume)} Vol.</b>
           <span>
-            <ClockIcon size={16} aria-hidden /> {formatTime(closes)}
+            <ClockIcon size={16} aria-hidden /> Result {formatTime(closes)}
           </span>
         </p>
         <Segments label="View of the forecast" options={VIEW_OPTIONS} chosen={view} onChoose={chooseView} />

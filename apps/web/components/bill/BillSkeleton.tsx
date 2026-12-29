@@ -43,7 +43,11 @@ export function BillSkeleton() {
                 </>
               ),
             },
-            { name: "Without protection", value: <Bone width="6ch" /> },
+            {
+              name: "At most without protection",
+              value: <Bone width="6ch" />,
+              note: <Bone width="21ch" />,
+            },
             { name: "Protection pays", value: <Bone width="9ch" />, note: <Bone width="12ch" /> },
           ]}
           foot={[<Bone key="volume" width="8ch" />, <Bone key="closing" width="8ch" />]}

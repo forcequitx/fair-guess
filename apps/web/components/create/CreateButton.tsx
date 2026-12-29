@@ -18,12 +18,12 @@ type Props = {
 
 /** Creates the market on the screen, and pays its pool from the connected wallet. */
 export function CreateButton({ market, onStart, onEnd }: Props) {
-  const { state, run } = useSend();
+  const sending = useSend();
 
   async function create(): Promise<void> {
     if (!market) return;
     onStart(market);
-    const outcome = await run(({ createPriceMarkets }, creator) => [
+    const outcome = await sending.run(({ createPriceMarkets }, creator) => [
       createPriceMarkets(CONTRACT_ID, creator, [termsOf(market)]),
     ]);
     if (!outcome) return;
@@ -35,7 +35,7 @@ export function CreateButton({ market, onStart, onEnd }: Props) {
       label="Create market"
       purpose="pool"
       cost={market && toUnits(market.pool)}
-      state={state}
+      sending={sending}
       doneText="The market is created."
       onSend={create}
     />

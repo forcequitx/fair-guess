@@ -22,7 +22,8 @@ const REFUSAL_TEXT: Partial<Record<ContractError, string>> = {
   TradingEnded: "Trading has closed for this market.",
   QuoteExpired:
     "The quote expired. Review the updated numbers and try again. If this repeats, the clock of this device may be wrong.",
-  CostAboveLimit: "The price moved by more than 2%. Review the updated numbers and try again.",
+  CostAboveLimit:
+    "The price moved further than this order allows. Review the updated numbers and try again. An order for all of your cash leaves no room for that, so enter a little less.",
   ForecastLimit: "This order would make one of the ranges almost impossible. Enter a smaller amount.",
   TradeTooSmall: "This order is below the $0.10 minimum.",
   NotEnoughShares: "The wallet does not hold that many of these shares.",
@@ -53,7 +54,9 @@ export function problemText(problem: Problem): string {
     case "refused":
       return refusalText(problem.reason);
     case "declined":
-      return "The request was declined in the wallet. Nothing was sent.";
+      return "The transaction was not signed. Nothing was sent.";
+    case "no-signature":
+      return "No signature arrived from the wallet. Nothing was sent. Allow pop-up windows for this site if the wallet opens in one, and try again.";
     case "disconnected":
       return "Connect a wallet to continue.";
     case "wrong-network":
@@ -66,6 +69,8 @@ export function problemText(problem: Problem): string {
       return "The wallet does not hold enough test XLM for the network fee.";
     case "unreachable":
       return "Stellar could not be reached. Nothing was sent. Try again.";
+    case "not-accepted":
+      return "Stellar did not accept the transaction, for example because another one of this wallet is still on its way. Nothing changed. Try again in a few seconds.";
     case "expired":
       return "The transaction expired before it was accepted. Nothing changed. Try again. If this repeats, the clock of this device may be wrong.";
     case "failed":

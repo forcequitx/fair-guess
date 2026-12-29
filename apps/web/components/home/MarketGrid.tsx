@@ -1,5 +1,5 @@
 import { ChartLineIcon, MagnifyingGlassIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
-import { useDeferredValue } from "react";
+import { type ReactNode, useDeferredValue } from "react";
 
 import type { Market } from "@fair-guess/kit/market";
 
@@ -18,8 +18,11 @@ type Props = {
   /** `null` until the first answer. */
   markets: readonly Market[] | null;
   hasFailed: boolean;
-  onRetry: () => void;
+  /** The button under the message that the markets could not be loaded. */
+  retry: ReactNode;
   isSearch: boolean;
+  /** Stands in place of the markets when the search finds none. */
+  noMatchText?: string;
   /** Set where a market that the visitor creates would appear. */
   canCreate?: boolean;
   /** Set while only markets that end at a chosen time are listed. */
@@ -27,7 +30,8 @@ type Props = {
 };
 
 export function MarketGrid(props: Props) {
-  const { markets, hasFailed, onRetry, isSearch, canCreate = false, onShowAnyTime } = props;
+  const { markets, hasFailed, retry, isSearch, canCreate = false, onShowAnyTime } = props;
+  const { noMatchText = "No market matches this search" } = props;
   /** The first cards appear at once, and the others right after them, without blocking the page. */
   const shown = useDeferredValue(markets, markets?.slice(0, FIRST_CARDS) ?? null);
 
@@ -38,11 +42,7 @@ export function MarketGrid(props: Props) {
         <Placeholder
           icon={<WarningCircleIcon size={28} aria-hidden />}
           text="The markets could not be loaded"
-          action={
-            <Button variant="secondary" onClick={onRetry}>
-              Try again
-            </Button>
-          }
+          action={retry}
         />
       </div>
     );
@@ -54,7 +54,7 @@ export function MarketGrid(props: Props) {
       <div className={styles.frame}>
         <Placeholder
           icon={<Icon size={28} aria-hidden />}
-          text={isSearch ? "No market matches this search" : reason}
+          text={isSearch ? noMatchText : reason}
           action={
             onShowAnyTime ? (
               <Button variant="secondary" onClick={onShowAnyTime}>

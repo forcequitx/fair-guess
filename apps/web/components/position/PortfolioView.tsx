@@ -18,7 +18,7 @@ import { poolProfitOf } from "@/lib/created-market";
 import { profitOf } from "@/lib/position";
 import { profitPoints } from "@/lib/profit";
 import { useOwnMarkets, useOwnTrades } from "@/lib/stellar/own-account";
-import { useOwnWorth } from "@/lib/stellar/use-own-worth";
+import { amountOf, sumOf, useOwnWorth } from "@/lib/stellar/use-own-worth";
 import { useWallet } from "@/lib/stellar/wallet";
 import { useMarketTime } from "@/lib/use-known-markets";
 import { useUrlChoice } from "@/lib/use-url-choice";
@@ -43,11 +43,14 @@ export function PortfolioView() {
 
   if (wallet.status === "reconnecting") return <PortfolioSkeleton />;
   if (wallet.status === "disconnected") return <PortfolioWithoutWallet />;
-  const profits = own &&
-    created && [
-      ...own.positions.map((each) => profitOf(each, now)),
-      ...created.map((each) => poolProfitOf(each) ?? 0),
-    ];
+  const profit = sumOf([
+    amountOf(own, ownRead.hasFailed, ({ positions }) =>
+      positions.reduce((sum, each) => sum + profitOf(each, now), 0),
+    ),
+    amountOf(created, createdRead.hasFailed, (markets) =>
+      markets.reduce((sum, each) => sum + (poolProfitOf(each) ?? 0), 0),
+    ),
+  ]);
 
   function renderList() {
     if (list === "markets") {
@@ -91,7 +94,7 @@ export function PortfolioView() {
       <div className={styles.cards}>
         <WorthCard {...worth} />
         <ProfitCard
-          profit={profits ? profits.reduce((sum, part) => sum + part, 0) : null}
+          profit={profit}
           points={own && created ? profitPoints(own, created, now) : []}
           now={now}
         />

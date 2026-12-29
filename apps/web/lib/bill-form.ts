@@ -1,8 +1,11 @@
 import { billCosts } from "@fair-guess/kit/bill";
-import { type PriceSource, stageOf } from "@fair-guess/kit/market";
+import { type Order, type PriceSource, stageOf } from "@fair-guess/kit/market";
 import type { ListedMarket } from "@fair-guess/kit/market-json";
-import type { Situation } from "@fair-guess/kit/trade";
-import { rangeAt } from "@fair-guess/kit/ranges";
+import { chanceBelow } from "@fair-guess/kit/normal";
+import { poolAt } from "@fair-guess/kit/pool";
+import { CURRENCIES, usualSpread } from "@fair-guess/kit/price-asset";
+import { rangeAt, toWeights } from "@fair-guess/kit/ranges";
+import { estimateTrade, type Situation } from "@fair-guess/kit/trade";
 
 import { formatNumber, formatShortDay } from "@/lib/format";
 import type { Span } from "@/lib/market-text";
@@ -41,12 +44,16 @@ export function billAmount({ amount }: BillInput): number | null {
   return size > 0 && size <= LARGEST_BILL ? size : null;
 }
 
+/** Such as "bill of 400,000 pesos". */
+export function billName(currency: BillCurrency, amount: number | null): string {
+  const unit = BILL_CURRENCIES.find(({ value }) => value === currency)?.unit ?? "";
+  return amount === null ? `bill in ${unit}` : `bill of ${formatNumber(amount, 0)} ${unit}`;
+}
+
 /** The question that the page answers. `closesAt` is when the market for the bill gets its result. */
 export function billQuestion(bill: BillInput, closesAt: number | null): string {
-  const unit = BILL_CURRENCIES.find(({ value }) => value === bill.currency)?.unit ?? "";
-  const size = billAmount(bill);
-  const what = size === null ? `a bill in ${unit}` : `a bill of ${formatNumber(size, 0)} ${unit}`;
-  return `What can ${what} cost${closesAt === null ? "" : ` on ${formatShortDay(closesAt)}`}?`;
+  const day = closesAt === null ? "" : ` on ${formatShortDay(closesAt)}`;
+  return `What can a ${billName(bill.currency, billAmount(bill))} cost${day}?`;
 }
 
 export type BillMarket = ListedMarket & { source: PriceSource };
@@ -81,6 +88,28 @@ export function endOfDay(text: string): number | null {
   if (!parts) return null;
   const [year = 0, month = 1, day = 1] = parts;
   return Math.floor(new Date(year, month - 1, day, 23, 59, 59).getTime() / 1000);
+}
+
+/** What the orders would cost if the pool expected the usual moves of the currency around the present rate. */
+export function usualCost(
+  { source, chances, ...times }: BillMarket,
+  orders: Order[],
+  rate: number,
+  now: number,
+): number | null {
+  const currency = CURRENCIES.find(({ asset }) => asset === source.asset);
+  if (!currency) return null;
+  const spread = (rate * usualSpread(currency, times.closes_at - now)) / 100;
+  const below = (edge: number) => chanceBelow((edge - rate) / spread);
+  const weights = toWeights(
+    chances.map((_, i) => {
+      const { low, high } = rangeAt(source, chances.length, i);
+      return (high === null ? 1 : below(high)) - (low === null ? 0 : below(low));
+    }),
+  );
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const pool = poolAt({ ...times, chances: weights.map((weight) => weight / total) }, now);
+  return estimateTrade({ pool, shares: chances.map(() => 0), spent: 0 }, orders).cost;
 }
 
 /** What a trader holds, and the money that is still in it. */

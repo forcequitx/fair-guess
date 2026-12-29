@@ -26,22 +26,32 @@ export async function sendFromWallet(
   address: string,
   operations: Operation[],
   onStage: (stage: SendStage) => void = () => {},
+  cancel?: AbortSignal,
 ): Promise<SendOutcome> {
   /** The code of the wallet is loaded here, which fails without a connection. */
   const signer = await readySigner().catch(() => null);
   if (!signer) return { kind: "problem", problem: { kind: "unreachable" } };
   if (!signer.ok) return { kind: "problem", problem: { kind: signer.error } };
   if (signer.value.address !== address) return { kind: "problem", problem: { kind: "wrong-signer" } };
-  return inTurn(address, () => sendWith(signer.value, operations, onStage));
+  return inTurn(address, () => sendWith(signer.value, operations, onStage, cancel));
+}
+
+/** A page that is reloaded can no longer say how its transaction ended. */
+function askBeforeLeaving(event: BeforeUnloadEvent): void {
+  event.preventDefault();
 }
 
 async function sendWith(
   { address, sign, problem }: Signer,
   operations: Operation[],
   onStage: (stage: SendStage) => void,
+  cancel: AbortSignal | undefined,
 ): Promise<SendOutcome> {
   if (currentAddress() !== address) return { kind: "problem", problem: { kind: "disconnected" } };
-  const sent = await send(chain, { source: address, operations, sign, onStage });
+  window.addEventListener("beforeunload", askBeforeLeaving);
+  const sent = await send(chain, { source: address, operations, sign, onStage, cancel }).finally(() =>
+    window.removeEventListener("beforeunload", askBeforeLeaving),
+  );
   /** After a failed transaction the numbers on the page may be old as well. */
   announceChange();
   if (sent.ok) return { kind: "done", ...sent.value };

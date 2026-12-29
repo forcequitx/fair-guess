@@ -80,7 +80,7 @@ async function trade(
       marketId: id,
       trader: wallet.address,
       orders,
-      maxCost: toUnits(costLimit(toNumber(quote.value.cost))),
+      maxCost: toUnits(costLimit(found, orders, toNumber(quote.value.cost), now())),
       expiresAt: now() + 120,
     }),
   );

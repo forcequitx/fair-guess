@@ -23,9 +23,12 @@ const NOT_LOADED = { step: "xlm", problem: "The page could not load a part of it
 export const testMoney = createStore(NOTHING);
 
 /** Opens the test wallet of this browser, or makes one, and fills it unless it already holds test USDC.
-    Rejects when the code for it could not be loaded. */
-export async function startTestWallet(): Promise<void> {
-  await fill(await openTestWallet(), true);
+    `false` when the browser does not keep its key. Rejects when the code for it could not be loaded. */
+export async function startTestWallet(): Promise<boolean> {
+  const address = await openTestWallet();
+  if (address === null) return false;
+  await fill(address, true);
+  return true;
 }
 
 /** Swaps once more, however much the account holds. */

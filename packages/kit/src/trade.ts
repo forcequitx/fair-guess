@@ -27,8 +27,10 @@ export type Estimate = {
 const FEE_SHARE = 0.01;
 /** The contract refuses a trade of less than this many dollars. */
 export const SMALLEST_TRADE = 0.1;
-/** How much worse a price may become between the estimate and the trade. */
+/** How much worse other trades may make a price between the estimate and the trade. */
 const PRICE_TOLERANCE = 0.02;
+/** The time for reading a price, signing it and the transaction to arrive. */
+const LANDING_SECONDS = 60;
 
 export function situationOf(market: Market, position: Position | null, now: number): Situation {
   return {
@@ -73,9 +75,12 @@ export function mostToSpend({ pool }: Situation, ranges: readonly number[]): num
   return mostValue(pool, ranges) * (1 + FEE_SHARE);
 }
 
-/** The cost that a trader signs as the limit. A sale must return at least the negative of it. */
-export function costLimit(cost: number): number {
-  return cost + Math.abs(cost) * PRICE_TOLERANCE;
+/** The cost that a trader signs as the limit. A sale must return at least the negative of it. `cost` is what
+    the orders cost at `now`. They cost more later, because the pool gets shallower with every second. */
+export function costLimit(market: Market, orders: readonly Order[], cost: number, now: number): number {
+  const landing = Math.min(now + LANDING_SECONDS, market.trading_ends_at);
+  const highest = Math.max(cost, estimateTrade(situationOf(market, null, landing), [...orders]).cost);
+  return highest + Math.abs(highest) * PRICE_TOLERANCE;
 }
 
 /** What a position pays when a range wins, less the money that is still in it. */
