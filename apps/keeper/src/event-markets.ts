@@ -1,7 +1,7 @@
 import { type Market, stageOf } from "@fair-guess/kit/market";
 import { createEventMarket, type EventMarketTerms, refund, settleEvent } from "@fair-guess/kit/operation";
 
-import { chain, hasMoney, perform } from "./accounts.ts";
+import { chain, collectMoney, perform } from "./accounts.ts";
 import type { EventResults } from "./event-results.ts";
 import { dueEvents } from "./event-schedule.ts";
 import type { IsResting, Next } from "./lane.ts";
@@ -9,10 +9,12 @@ import { resolver } from "./own-accounts.ts";
 import { warn } from "./report.ts";
 import { readUnfinished } from "./unfinished.ts";
 
-/** Times are in seconds. Polymarket sometimes corrects itself, so an unclear result gets a day. */
-const UNCLEAR_RESULT_WAIT = 24 * 60 * 60;
+/** Times are in seconds. */
+const DAY = 24 * 60 * 60;
+/** Polymarket sometimes corrects itself, so an unclear result gets this long from when it was first seen. */
+const UNCLEAR_RESULT_WAIT = DAY;
 /** From then on anyone can refund an event market, so waiting longer has no use. */
-const MISSING_RESULT_WAIT = 7 * 24 * 60 * 60;
+const MISSING_RESULT_WAIT = 21 * DAY;
 const LONGEST_IDLE = 60;
 
 /** Markets that Polymarket's questions ask for and that are not open yet. */
@@ -61,7 +63,7 @@ export async function nextResolverJob(results: EventResults, isResting: IsRestin
 const nameOf = ({ question }: EventMarketTerms) => `opening ${question.page}`;
 
 async function open(terms: EventMarketTerms): Promise<void> {
-  if (!(await hasMoney(resolver, terms.backing))) return;
+  if ((await collectMoney(resolver, terms.backing)) < terms.backing) return;
   const text = `opened a market on ${terms.question.page}`;
   const sent = await perform(resolver, text, createEventMarket(chain.contractId, terms));
   /** Goes back on the list after a problem of the network. If the market did open after all, its question
@@ -71,12 +73,11 @@ async function open(terms: EventMarketTerms): Promise<void> {
 
 /** What to do with a closed market now, or `null` when only waiting helps. */
 function decide(market: Market, results: EventResults, now: number): (() => Promise<unknown>) | null {
-  const waited = now - market.closes_at;
   const result = results.resultOf(market.id);
   if (!result || market.source.kind !== "event") return null;
-  /** A clear result counts however late it is, for example after the keeper was off for a week. */
-  if (result.kind !== "won" && waited >= MISSING_RESULT_WAIT) {
-    return () => refundMarket(market, "no result came in a week");
+  /** A clear result counts however late it is, for example after the keeper was off for a month. */
+  if (result.kind !== "won" && now >= market.closes_at + MISSING_RESULT_WAIT) {
+    return () => refundMarket(market, "no result came in three weeks");
   }
   switch (result.kind) {
     case "waiting":
@@ -86,7 +87,7 @@ function decide(market: Market, results: EventResults, now: number): (() => Prom
       return () => perform(resolver, text, settleEvent(chain.contractId, market.id, result.range));
     }
     case "unclear":
-      if (waited >= UNCLEAR_RESULT_WAIT) {
+      if (now >= result.since + UNCLEAR_RESULT_WAIT) {
         return () => refundMarket(market, "Polymarket's result is not one range");
       }
       void warn(`Polymarket's result for market ${market.id} is not one range yet`);

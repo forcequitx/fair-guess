@@ -115,7 +115,7 @@ fn each_kind_of_market_has_its_own_way_to_settle() {
 }
 
 #[test]
-fn anyone_can_refund_a_question_without_a_result_after_a_week() {
+fn anyone_can_refund_a_question_without_a_result_after_three_weeks() {
     let setup = Setup::new();
     let (cancelled, forgotten) = (open(&setup), open(&setup));
     let trader = setup.trader();
@@ -127,9 +127,9 @@ fn anyone_can_refund_a_question_without_a_result_after_a_week() {
     assert_eq!(setup.market.market(&cancelled).status, Status::Refunded);
 
     setup.env.set_auths(&[]);
-    setup.set_time(START + TWO_DAYS + 7 * DAY - 1);
+    setup.set_time(START + TWO_DAYS + 21 * DAY - 1);
     assert!(setup.market.try_void(&forgotten).is_err());
-    setup.set_time(START + TWO_DAYS + 7 * DAY);
+    setup.set_time(START + TWO_DAYS + 21 * DAY);
     setup.market.void(&forgotten);
     setup.market.claim(&forgotten, &trader);
     assert_eq!(setup.usdc.balance(&trader), start);

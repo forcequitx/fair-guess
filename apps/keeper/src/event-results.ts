@@ -19,8 +19,10 @@ const CHECK_ALONE_MS = 60_000;
 const LONGEST_PAUSE_MS = 60 * 60_000;
 const FAILURES_BEFORE_WARNING = 5;
 
-/** `missing` means that Polymarket answered, but no longer has the question. */
-type EventResult = Outcome | { kind: "missing" };
+/** `missing` means that Polymarket answered, but no longer has the question. `since` is when an unclear
+    result was first seen, in Unix seconds. */
+type EventResult =
+  Exclude<Outcome, { kind: "unclear" }> | { kind: "unclear"; since: number } | { kind: "missing" };
 
 type Followed = {
   id: number;
@@ -39,6 +41,11 @@ export type EventResults = {
   /** `null` until the question was read once. */
   resultOf: (marketId: number) => EventResult | null;
 };
+
+function nextResultOf(last: EventResult | null, answer: Outcome | { kind: "missing" }): EventResult {
+  if (answer.kind !== "unclear") return answer;
+  return last?.kind === "unclear" ? last : { ...answer, since: Math.floor(Date.now() / 1000) };
+}
 
 /** Learns the results of questions from Polymarket's live connection, and by reading them at fixed times in
     case a message is lost. A message only starts a check: what counts is the page of the question, which
@@ -100,7 +107,7 @@ export function followResults(onResult: () => void, stop: AbortSignal): EventRes
     }
     each.failures = 0;
     each.tokens = answer?.tokens ?? [];
-    each.result = answer?.outcome ?? { kind: "missing" };
+    each.result = nextResultOf(each.result, answer?.outcome ?? { kind: "missing" });
     const isWatched = each.tokens.length > 0 && stream.isOpen();
     const pause = each.nextChecks.shift() ?? (isWatched ? CHECK_BESIDE_STREAM_MS : CHECK_ALONE_MS);
     each.checkAt = Date.now() + pause;

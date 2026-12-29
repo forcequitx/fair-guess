@@ -6,7 +6,7 @@ mod solvency;
 
 use soroban_sdk::testutils::{Address as _, EnvTestConfig, IssuerFlags, Ledger as _};
 use soroban_sdk::token::{StellarAssetClient, TokenClient};
-use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, Env, Vec};
+use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, Env, Map, Val, Vec};
 
 use crate::price_feed::{Asset, PriceData, PRICE_INTERVAL};
 use crate::{FairGuess, FairGuessClient, Feed, Order, PriceTerms, Quote};
@@ -25,6 +25,7 @@ const ENOUGH: i128 = 100_000 * ONE;
 enum FeedKey {
     At(u64),
     Latest,
+    IsBroken,
 }
 
 /// Stands in for Reflector: it only knows the prices a test gives it.
@@ -48,8 +49,21 @@ impl TestFeed {
         env.storage().instance().get(&FeedKey::Latest)
     }
 
-    pub fn price(env: Env, _asset: Asset, timestamp: u64) -> Option<PriceData> {
-        env.storage().instance().get(&FeedKey::At(timestamp))
+    /// Answers the next questions with an error, until it is repaired.
+    pub fn set_broken(env: Env, is_broken: bool) {
+        env.storage().instance().set(&FeedKey::IsBroken, &is_broken);
+    }
+
+    /// Answers a question about `asked` in a form that no price has.
+    pub fn set_strange(env: Env, asked: u64) {
+        let answer = Map::from_array(&env, [(symbol_short!("price"), symbol_short!("high"))]);
+        env.storage().instance().set(&FeedKey::At(asked), &answer);
+    }
+
+    pub fn price(env: Env, _asset: Asset, timestamp: u64) -> Option<Val> {
+        let store = env.storage().instance();
+        assert!(!store.get(&FeedKey::IsBroken).unwrap_or(false));
+        store.get(&FeedKey::At(timestamp))
     }
 }
 

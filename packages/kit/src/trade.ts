@@ -1,5 +1,6 @@
 import type { Market, Order, Position } from "./market.ts";
 import { fill, mostValue, type Pool, poolAt, sharesFor } from "./pool.ts";
+import { isRound } from "./timeframe.ts";
 import { toNumber } from "./units.ts";
 
 /** Everything about a market and a trader that decides what a trade costs right now. Money is in dollars. */
@@ -27,8 +28,10 @@ export type Estimate = {
 const FEE_SHARE = 0.01;
 /** The contract refuses a trade of less than this many dollars. */
 export const SMALLEST_TRADE = 0.1;
-/** How much worse other trades may make a price between the estimate and the trade. */
-const PRICE_TOLERANCE = 0.02;
+/** How much worse other trades may make a price between the estimate and the trade. Someone who trades just
+    before can take this much, so it is small where prices hardly move within a minute. */
+const PRICE_TOLERANCE = 0.005;
+const ROUND_PRICE_TOLERANCE = 0.02;
 /** The time for reading a price, signing it and the transaction to arrive. */
 const LANDING_SECONDS = 60;
 
@@ -80,7 +83,7 @@ export function mostToSpend({ pool }: Situation, ranges: readonly number[]): num
 export function costLimit(market: Market, orders: readonly Order[], cost: number, now: number): number {
   const landing = Math.min(now + LANDING_SECONDS, market.trading_ends_at);
   const highest = Math.max(cost, estimateTrade(situationOf(market, null, landing), [...orders]).cost);
-  return highest + Math.abs(highest) * PRICE_TOLERANCE;
+  return highest + Math.abs(highest) * (isRound(market) ? ROUND_PRICE_TOLERANCE : PRICE_TOLERANCE);
 }
 
 /** What a position pays when a range wins, less the money that is still in it. */

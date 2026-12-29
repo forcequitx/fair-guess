@@ -80,6 +80,12 @@ export async function readSettleable(chain: Chain, ids: readonly number[]): Prom
   return ids.filter((_, i) => typeof results[i] === "number");
 }
 
+/** Which of these price markets `void_many` would refund right now. */
+export async function readRefundable(chain: Chain, ids: readonly number[]): Promise<number[]> {
+  const results = v.parse(v.array(v.boolean()), await simulate(chain, "void_many", [marketList(ids)]));
+  return ids.filter((_, i) => results[i]);
+}
+
 /** At most 100 at a time, in the order they joined. */
 export async function readTraders(chain: Chain, marketId: number, start: number): Promise<string[]> {
   const args = [marketId, start, TRADERS_PER_REQUEST].map((value) => xdr.ScVal.scvU32(value));

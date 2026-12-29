@@ -66,6 +66,10 @@ fn opening_refuses_unsafe_terms() {
     assert_eq!(open(100_001 * ONE, ONE, ONE, &[1, 1], close), Error::BackingOutOfRange);
     assert_eq!(open(pool, 0, ONE, &[1, 1], close), Error::EdgesInvalid);
     assert_eq!(open(pool, ONE, 0, &[1, 1], close), Error::EdgesInvalid);
+    assert_eq!(open(pool, ONE, ONE / 2, &[1, 1], close), Error::EdgesInvalid);
+    assert_eq!(open(pool, 3 * ONE, 2 * ONE, &[1, 1], close), Error::EdgesInvalid);
+    assert_eq!(open(pool, 10 * OPENING_PRICE, OPENING_PRICE, &[1; 3], close), Error::EdgesInvalid);
+    assert_eq!(open(pool, i128::MAX / ONE * ONE, ONE, &[1; 3], close), Error::EdgesInvalid);
     assert_eq!(open(pool, ONE, ONE, &[1, 0], close), Error::ChancesInvalid);
     assert_eq!(open(pool, ONE, ONE, &[1, 1], close + 1), Error::CloseNotOnPriceTime);
     assert_eq!(open(pool, ONE, ONE, &[1, 1], START + 300), Error::DurationOutOfRange);
@@ -432,13 +436,67 @@ fn a_frozen_price_cannot_settle_but_can_be_refunded_at_once() {
     let setup = Setup::new();
     let id = open_short(&setup);
     let close = START + HALF_HOUR;
-    for time in [close - 600, close - 300, close] {
+    for time in [close - 900, close - 600, close - 300, close] {
         setup.feed.set(&OPENING_PRICE, &time);
     }
     setup.set_time(close);
     assert_eq!(setup.market.try_settle(&id).unwrap_err().unwrap(), Error::PriceFrozen);
     setup.market.void(&id);
     assert_eq!(setup.market.try_settle(&id).unwrap_err().unwrap(), Error::AlreadyFinished);
+}
+
+#[test]
+fn a_price_that_stood_still_only_after_trading_ended_settles() {
+    let setup = Setup::new();
+    let (short, long) = (open_short(&setup), setup.open(1_000 * ONE, &bell(COUNT, 1.5), WEEK));
+    let closed_and_earlier = [(short, START + HALF_HOUR, 3, 900), (long, START + WEEK, 12, 12 * HOUR)];
+    for (id, close, count, earlier) in closed_and_earlier {
+        for i in 0..count {
+            setup.feed.set(&(OPENING_PRICE * 101 / 100), &(close - i * 5 * MINUTE));
+        }
+        setup.set_time(close);
+        assert_eq!(setup.market.try_settle(&id).unwrap_err().unwrap(), Error::PriceMissing);
+        setup.feed.set(&OPENING_PRICE, &(close - earlier));
+        assert_eq!(setup.market.settle(&id), 6);
+    }
+}
+
+#[test]
+fn a_feed_that_fails_holds_up_nothing_else_and_is_refunded_after_a_week() {
+    let setup = Setup::new();
+    let (failed, strange) = (open_short(&setup), open_short(&setup));
+    let close = START + HALF_HOUR;
+    setup.close_at(failed, OPENING_PRICE, 3);
+    setup.feed.set_strange(&close);
+    assert_eq!(setup.market.try_settle(&strange).unwrap_err().unwrap(), Error::FeedFailed);
+
+    setup.feed.set_broken(&true);
+    let ids = Vec::from_array(&setup.env, [failed, strange]);
+    assert_eq!(setup.market.settle_many(&ids), Vec::from_array(&setup.env, [None, None]));
+    setup.set_time(close + WEEK - 1);
+    assert_eq!(setup.market.try_void(&failed).unwrap_err().unwrap(), Error::FeedFailed);
+    assert_eq!(setup.market.void_many(&ids), Vec::from_array(&setup.env, [false, false]));
+    setup.set_time(close + WEEK);
+    assert_eq!(setup.market.void_many(&ids), Vec::from_array(&setup.env, [true, true]));
+    assert_eq!(setup.usdc.balance(&setup.market.address), 0);
+}
+
+#[test]
+fn several_positions_are_paid_together() {
+    let setup = Setup::new();
+    let id = open_short(&setup);
+    let (right, wrong, stranger) = (setup.trader(), setup.trader(), setup.trader());
+    setup.trade(id, &right, &[(6, 6, 100 * ONE)]);
+    setup.trade(id, &wrong, &[(3, 3, 100 * ONE)]);
+    let asked = Vec::from_array(&setup.env, [right.clone(), stranger, wrong, right]);
+    assert_eq!(setup.market.claim_many(&id, &asked), Vec::from_array(&setup.env, [None, None, None, None]));
+
+    setup.close_at(id, OPENING_PRICE * 101 / 100, 3);
+    setup.market.settle(&id);
+    let paid = [Some(100 * ONE), None, Some(0), None];
+    assert_eq!(setup.market.claim_many(&id, &asked), Vec::from_array(&setup.env, paid));
+    setup.market.withdraw_pool(&id);
+    assert_eq!(setup.usdc.balance(&setup.market.address), 0);
 }
 
 #[test]
@@ -473,6 +531,17 @@ fn the_same_trade_costs_more_when_less_time_is_left() {
     let early = setup.market.quote(&id, &None, &orders).cost;
     setup.set_time(START + 10 * MINUTE);
     assert!(setup.market.quote(&id, &None, &orders).cost > early);
+}
+
+#[test]
+fn everyone_can_sell_until_the_last_second_of_trading() {
+    let setup = Setup::new();
+    let id = open_short(&setup);
+    let trader = setup.trader();
+    setup.trade(id, &trader, &[(5, 5, 100 * ONE)]);
+    setup.set_time(setup.market.market(&id).trading_ends_at - 1);
+    let sold = setup.trade(id, &trader, &[(5, 5, -100 * ONE)]);
+    assert!(sold.payment < 0);
 }
 
 #[test]

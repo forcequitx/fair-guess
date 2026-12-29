@@ -68,9 +68,19 @@ const PARTS = [
                 [
                   named("void"),
                   "Anyone",
-                  "Refunds a market without a valid result. For an event, only the resolver can in the first seven days.",
+                  "Refunds a market without a valid result. For an event, only the resolver can in the first 21 days.",
+                ],
+                [
+                  named("void_many"),
+                  "Anyone",
+                  "Refunds several price markets, and skips those that cannot be refunded.",
                 ],
                 [named("claim"), "Anyone", "Sends a payout to the trader it belongs to."],
+                [
+                  named("claim_many"),
+                  "Anyone",
+                  "Sends the payouts of several traders of one market, and skips those that were already paid.",
+                ],
                 [
                   named("withdraw_pool"),
                   "Anyone",

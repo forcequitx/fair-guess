@@ -80,7 +80,11 @@ const PARTS = [
               ["13", code("CloseNotOnPriceTime"), "The closing time is not a full five minutes"],
               ["14", code("QuestionInvalid"), "The question of an event is not valid"],
               ["15", code("OpeningPriceUnavailable"), "The feed has no price from the last 15 minutes"],
-              ["16", code("EdgesInvalid"), "The first edge or the width of the ranges is not above 0"],
+              [
+                "16",
+                code("EdgesInvalid"),
+                "The first edge is not a multiple of the width of the ranges, the width has more than seven decimals, or the last edge is above ten times the price",
+              ],
             ]}
           />
         ),
@@ -114,9 +118,14 @@ const PARTS = [
               ["31", code("AlreadyFinished"), "The market already has a result or was refunded"],
               ["32", code("WrongKindOfMarket"), "The function belongs to the other kind of market"],
               ["33", code("PriceMissing"), "A closing price is missing"],
-              ["34", code("PriceFrozen"), "All closing prices are the same, so the market must be refunded"],
+              [
+                "34",
+                code("PriceFrozen"),
+                "The price did not move after trading ended, so the market must be refunded",
+              ],
               ["35", code("CanBeSettled"), "A refund is not possible, because a valid result exists"],
               ["36", code("RangeNotFound"), "The market has no such range"],
+              ["37", code("FeedFailed"), "The contract of Reflector stopped with an error"],
               ["40", code("NotFinished"), "There is no result yet"],
               ["41", code("AlreadyPaid"), "The position or the pool was already paid"],
               ["42", code("PositionsUnpaid"), "The pool waits until every position is paid"],

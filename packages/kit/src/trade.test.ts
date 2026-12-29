@@ -43,7 +43,7 @@ test("trades cost the same as in the contract", () => {
       chances: situation.pool.chances,
       opening_depth: opening.pool.depth,
       opened_at: START,
-      closes_at: START + Number(duration),
+      trading_ends_at: START + (Number(duration) * 3) / 4,
     };
     const estimate = estimateTrade(
       { ...situation, pool: poolAt(terms, START + Number(after)) },

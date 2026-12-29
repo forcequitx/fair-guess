@@ -13,6 +13,8 @@ const MIN_TRADE: i128 = UNITS_PER_ONE / 10;
 
 /// Trading stops for the last quarter of a market.
 const CLOSED_PART: u64 = 4;
+/// The rest of the depth at the end of trading lets everyone sell until then.
+const LAST_DEPTH_DIVISOR: i128 = 10;
 
 pub struct Trade {
     pub chances: Vec<u64>,
@@ -94,9 +96,11 @@ pub fn refund(position: &Position) -> i128 {
     position.cost.max(0)
 }
 
-/// Falls in a straight line from the opening depth to zero at the close.
+/// Falls in a straight line from the opening depth to a tenth of it at the end of trading, because late
+/// traders know more about the result.
 fn depth_at(market: &Market, now: u64) -> i128 {
-    let left = (market.closes_at - now) as i128;
-    let duration = (market.closes_at - market.opened_at) as i128;
-    market.opening_depth * left / duration
+    let left = (market.trading_ends_at - now) as i128;
+    let duration = (market.trading_ends_at - market.opened_at) as i128;
+    let last = market.opening_depth / LAST_DEPTH_DIVISOR;
+    last + (market.opening_depth - last) * left / duration
 }

@@ -126,8 +126,18 @@ export function refund(contractId: string, marketId: number): xdr.Operation {
   return new Contract(contractId).call("void", u32(marketId));
 }
 
+/** Refunds the price markets that can be refunded and leaves the others as they are. */
+export function refundMany(contractId: string, marketIds: readonly number[]): xdr.Operation {
+  return new Contract(contractId).call("void_many", marketList(marketIds));
+}
+
 export function claim(contractId: string, marketId: number, trader: string): xdr.Operation {
   return new Contract(contractId).call("claim", u32(marketId), address(trader));
+}
+
+/** Pays the positions that can be paid and leaves the others as they are. */
+export function claimMany(contractId: string, marketId: number, traders: readonly string[]): xdr.Operation {
+  return new Contract(contractId).call("claim_many", u32(marketId), xdr.ScVal.scvVec(traders.map(address)));
 }
 
 export function withdrawPool(contractId: string, marketId: number): xdr.Operation {

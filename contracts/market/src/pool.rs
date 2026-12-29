@@ -62,7 +62,8 @@ impl Pool {
     }
 
     /// Fills one order and returns what its shares are worth: positive for a purchase, negative for a
-    /// sale. Each order is rounded by one unit in favor of the pool.
+    /// sale. The result is rounded up by one unit. When a range moves between almost impossible and almost
+    /// certain, the error of the maths can be larger, but it stays far below the fee.
     pub fn fill(&mut self, order: &Order) -> Result<i128, Error> {
         let (first, last) = (order.first as usize, order.last as usize);
         if first > last || last >= self.count || order.shares == 0 {

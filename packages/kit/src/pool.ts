@@ -8,13 +8,20 @@ export type Pool = { chances: readonly number[]; depth: number };
 const LOWEST_CHANCE = 1e-6;
 /** Stays a little clear of that limit, because the pool becomes shallower with every second. */
 const LIMIT_MARGIN = 0.98;
+/** The part of the opening depth that is left at the end of trading. */
+const LAST_DEPTH = 0.1;
 
-export function poolAt(
-  market: { chances: readonly number[]; opening_depth: number; opened_at: number; closes_at: number },
-  now: number,
-): Pool {
-  const left = (market.closes_at - now) / (market.closes_at - market.opened_at);
-  return { chances: market.chances, depth: market.opening_depth * Math.min(1, Math.max(0, left)) };
+type PoolTerms = {
+  chances: readonly number[];
+  opening_depth: number;
+  opened_at: number;
+  trading_ends_at: number;
+};
+
+export function poolAt({ chances, ...terms }: PoolTerms, now: number): Pool {
+  const left = (terms.trading_ends_at - now) / (terms.trading_ends_at - terms.opened_at);
+  const part = LAST_DEPTH + (1 - LAST_DEPTH) * Math.min(1, Math.max(0, left));
+  return { chances, depth: terms.opening_depth * part };
 }
 
 /** What the ordered shares cost without the fee, and the pool after them. A sale has a negative value. */

@@ -1,19 +1,21 @@
 //! Reading the Reflector price feeds.
 
-use soroban_sdk::{contractclient, contracttype, Address, Env, Symbol};
+use soroban_sdk::{contractclient, contracttype, symbol_short, Address, Env, Map, Symbol, TryFromVal, Val};
 
 use crate::errors::Error;
-use crate::types::{Feed, PriceSource, Settings};
+use crate::types::{Feed, Market, PriceSource, Settings};
 
 /// Seconds between two prices of a feed. Each price is about the average of the interval before it.
 pub const PRICE_INTERVAL: u64 = 300;
 const MAX_OPENING_PRICE_AGE: u64 = 3 * PRICE_INTERVAL;
 
 const MOST_PRICES: usize = 12;
-/// A single price cannot show that a feed stands still, so it is compared with the one before.
-const FEWEST_PRICES_READ: usize = 2;
 const HALF_HOUR: u64 = 30 * 60;
-const DAY: u64 = 24 * 60 * 60;
+const HOUR: u64 = 60 * 60;
+const DAY: u64 = 24 * HOUR;
+/// A price that has stood still for longer counts as frozen. The feeds keep their prices for less than
+/// a day, so this leaves some hours to settle.
+const LONGEST_STANDSTILL: u64 = 12 * HOUR;
 
 /// One, squared, with the 14 decimals of the feeds.
 const ONE_SQUARED: i128 = 10_000_000_000_000_000_000_000_000_000;
@@ -36,7 +38,9 @@ pub struct PriceData {
 #[allow(dead_code)]
 pub trait PriceFeed {
     fn lastprice(env: Env, asset: Asset) -> Option<PriceData>;
-    fn price(env: Env, asset: Asset, timestamp: u64) -> Option<PriceData>;
+    /// Gives a `PriceData`. As a map, an answer in another form can be refused without stopping this
+    /// contract, whose markets would otherwise have no end.
+    fn price(env: Env, asset: Asset, timestamp: u64) -> Option<Map<Symbol, Val>>;
 }
 
 fn client<'a>(env: &'a Env, settings: &Settings, feed: Feed) -> PriceFeedClient<'a> {
@@ -82,30 +86,29 @@ pub fn deciding_time(duration: u64) -> u64 {
 /// The middle value of the prices at the close and at each interval before it, in the direction the
 /// market follows. Each price is read by its exact time, so the result does not depend on who asks
 /// or when.
+///
+/// Prices that are all the same count only if the feed moved after trading ended. Otherwise everyone
+/// could have known the result while they traded.
 pub fn closing_rate(
     env: &Env,
     settings: &Settings,
     source: &PriceSource,
-    closes_at: u64,
-    duration: u64,
+    market: &Market,
 ) -> Result<i128, Error> {
     let feed = client(env, settings, source.feed);
     let asset = Asset::Other(source.asset.clone());
-    let used = prices_used(duration);
     let mut all = [0i128; MOST_PRICES];
-    let read = &mut all[..used.max(FEWEST_PRICES_READ)];
-    for (i, slot) in read.iter_mut().enumerate() {
-        let time = closes_at - i as u64 * PRICE_INTERVAL;
-        *slot = feed
-            .price(&asset, &time)
-            .filter(|found| found.timestamp == time && found.price > 0)
-            .ok_or(Error::PriceMissing)?
-            .price;
+    let prices = &mut all[..prices_used(market.closes_at - market.opened_at)];
+    for (i, price) in prices.iter_mut().enumerate() {
+        *price = price_at(env, &feed, &asset, market.closes_at - i as u64 * PRICE_INTERVAL)?;
     }
-    if read.iter().all(|price| *price == read[0]) {
-        return Err(Error::PriceFrozen);
+    if prices.iter().all(|price| *price == prices[0]) {
+        let without_trades = (market.closes_at - market.trading_ends_at).min(LONGEST_STANDSTILL);
+        let earlier = market.closes_at - without_trades / PRICE_INTERVAL * PRICE_INTERVAL;
+        if price_at(env, &feed, &asset, earlier)? == prices[0] {
+            return Err(Error::PriceFrozen);
+        }
     }
-    let prices = &mut read[..used];
     prices.sort_unstable();
     let half = prices.len() / 2;
     let middle = if prices.len() % 2 == 1 {
@@ -114,6 +117,23 @@ pub fn closing_rate(
         prices[half - 1] + (prices[half] - prices[half - 1]) / 2
     };
     Ok(rate(middle, source.inverted))
+}
+
+/// The price that the feed published for exactly this time.
+fn price_at(env: &Env, feed: &PriceFeedClient, asset: &Asset, time: u64) -> Result<i128, Error> {
+    let Ok(Ok(answer)) = feed.try_price(asset, &time) else { return Err(Error::FeedFailed) };
+    let data = answer.ok_or(Error::PriceMissing)?;
+    let price: i128 = field(env, &data, symbol_short!("price"))?;
+    let timestamp: u64 = field(env, &data, symbol_short!("timestamp"))?;
+    if timestamp != time || price <= 0 {
+        return Err(Error::PriceMissing);
+    }
+    Ok(price)
+}
+
+fn field<T: TryFromVal<Env, Val>>(env: &Env, data: &Map<Symbol, Val>, name: Symbol) -> Result<T, Error> {
+    let value = data.get(name).ok_or(Error::FeedFailed)?;
+    T::try_from_val(env, &value).map_err(|_| Error::FeedFailed)
 }
 
 /// The number of the range that holds `rate`, for a market with `count` ranges.

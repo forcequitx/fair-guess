@@ -19,8 +19,8 @@ import styles from "./OpenQuestions.module.css";
 const LIKELY = 0.5;
 const MOST_CARDS = 4;
 
-/** The most traded open markets as cards that pile up while the page scrolls. The forecast of each comes with it: it
-    rises, falls or grows, by the colour of the card. */
+/** Open markets as cards that pile up while the page scrolls. The forecast of each comes with it: it rises,
+    falls or grows, by the colour of the card. */
 export function OpenQuestions() {
   const { list, hasFailed } = useLandingMarkets();
   const markets = list ? openQuestions(list).slice(0, MOST_CARDS) : [];

@@ -31,6 +31,8 @@ pub enum Error {
     PriceFrozen = 34,
     CanBeSettled = 35,
     RangeNotFound = 36,
+    /// The contract of the price feed stopped with an error or answered in another form.
+    FeedFailed = 37,
 
     NotFinished = 40,
     AlreadyPaid = 41,

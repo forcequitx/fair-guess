@@ -52,7 +52,9 @@ const HIGHEST_FEE = "100000";
 const VALID_SECONDS = 120;
 /** The same call may take a little more work when it lands, because the price has moved by then. */
 const EXTRA_INSTRUCTIONS = { cpuInstructions: 3_000_000 };
-const SEND_ATTEMPTS = 3;
+const ATTEMPTS = 3;
+/** A question that took longer than this is not asked again, or the reader would wait for a minute. */
+const ASK_AGAIN_MS = 10_000;
 const POLL_MS = 1_500;
 const GIVE_UP_AFTER_MS = (VALID_SECONDS + 60) * 1000;
 
@@ -81,10 +83,9 @@ export async function send(chain: Chain, options: SendOptions): Promise<Result<S
 async function prepare(chain: Chain, options: SendOptions): Promise<Result<Transaction, SendProblem>> {
   let account;
   try {
-    account = await chain.server.getAccount(options.source);
+    account = await ask(() => chain.server.getAccount(options.source));
   } catch (error) {
-    const isMissing = error instanceof Error && /not found/i.test(error.message);
-    return { ok: false, error: { kind: isMissing ? "no-account" : "unreachable" } };
+    return { ok: false, error: { kind: isMissing(error) ? "no-account" : "unreachable" } };
   }
   const builder = new TransactionBuilder(account, {
     fee: HIGHEST_FEE,
@@ -97,7 +98,7 @@ async function prepare(chain: Chain, options: SendOptions): Promise<Result<Trans
 
   let simulation;
   try {
-    simulation = await chain.server.simulateTransaction(transaction, EXTRA_INSTRUCTIONS);
+    simulation = await ask(() => chain.server.simulateTransaction(transaction, EXTRA_INSTRUCTIONS));
   } catch {
     return { ok: false, error: { kind: "unreachable" } };
   }
@@ -107,6 +108,24 @@ async function prepare(chain: Chain, options: SendOptions): Promise<Result<Trans
     return { ok: false, error: { kind: "refused", reason } };
   }
   return { ok: true, value: assembleTransaction(transaction, simulation).build() };
+}
+
+/** Asks the network something that changes nothing, and asks again when the answer is lost. */
+async function ask<Answer>(question: () => Promise<Answer>): Promise<Answer> {
+  const startedAt = Date.now();
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await question();
+    } catch (error) {
+      const isLate = Date.now() - startedAt > ASK_AGAIN_MS;
+      if (isMissing(error) || isLate || attempt === ATTEMPTS) throw error;
+    }
+    await wait(attempt * POLL_MS + Math.random() * 500);
+  }
+}
+
+function isMissing(error: unknown): boolean {
+  return error instanceof Error && /not found/i.test(error.message);
 }
 
 /** The USDC contract and the market contract use the same numbers for different errors, such as 10 and 13.
@@ -142,7 +161,7 @@ async function signInTime(
 /** Returns a problem only when the transaction can no longer land. Sending the same one twice is harmless. */
 async function submit(chain: Chain, transaction: Transaction): Promise<SendProblem | null> {
   let mayHaveArrived = false;
-  for (let attempt = 1; attempt <= SEND_ATTEMPTS; attempt++) {
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     try {
       const answer = await chain.server.sendTransaction(transaction);
       if (answer.status === "PENDING" || answer.status === "DUPLICATE") return null;

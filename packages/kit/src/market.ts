@@ -104,6 +104,13 @@ export function kindOf(source: Source): MarketKind {
   return source.kind === "event" ? "events" : source.feed;
 }
 
+/** Lists show this many open markets of one creator, the newest. Fair Guess itself has no such limit. */
+export const LISTED_PER_CREATOR = 10;
+
+/** So many positions are paid in one transaction. Its events may take 16 KB, and a payment takes less than
+    0.6 KB of it. */
+export const PAID_TOGETHER = 20;
+
 /** A price that Reflector published, in dollars for one of the asset. `time` is in Unix seconds. */
 export type FeedRate = { feed: (typeof FEEDS)[number]; asset: string; price: number; time: number };
 

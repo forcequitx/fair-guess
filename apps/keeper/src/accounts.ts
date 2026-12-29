@@ -8,7 +8,10 @@ import { log, warn } from "./report.ts";
 
 export const chain = connect(config.CONTRACT_ID, config.RPC_URL);
 
-/** Enough for several days of fees and of rent for the records of new markets. */
+/** The keeper spends 200 to 250 XLM a day on fees and on rent for the records of new markets, so this lasts
+    for more than a week without Friendbot. */
+const WANTED_XLM = toUnits(2_000);
+/** Kept for the fees of results and payments, which take far less. */
 const LOWEST_XLM = toUnits(200);
 const MOST_TOP_UPS = 3;
 /** Friendbot and the test exchange are free services, so they get some time after a failure. */
@@ -36,18 +39,22 @@ export async function perform(wallet: Wallet, text: string, operation: Operation
   return sent;
 }
 
-/** Makes sure that a wallet can pay fees and supply a pool of `usdc`, with free test money if needed. */
-export async function hasMoney(wallet: Wallet, usdc: bigint): Promise<boolean> {
+/** How much of the `wanted` USDC a wallet can supply for new pools, after adding free test money if needed.
+    Nothing when the wallet needs its XLM for the fees of results and payments. */
+export async function collectMoney(wallet: Wallet, wanted: bigint): Promise<bigint> {
   for (let topUps = 0; ; topUps++) {
-    const balances = await wallet.balances();
-    if ((balances.xlm ?? 0n) >= LOWEST_XLM && (balances.usdc ?? -1n) >= usdc) return true;
-    if (topUps === MOST_TOP_UPS || Date.now() < (topUpPausedUntil.get(wallet) ?? 0)) break;
-    if (!(await wallet.topUp())) {
+    const { xlm, usdc } = await wallet.balances();
+    const [fees, pools] = [xlm ?? 0n, usdc ?? 0n];
+    if (fees >= WANTED_XLM && pools >= wanted) return wanted;
+    if (topUps < MOST_TOP_UPS && Date.now() >= (topUpPausedUntil.get(wallet) ?? 0)) {
+      if (await wallet.topUp()) {
+        log(`added test money to ${wallet.address}`);
+        continue;
+      }
       topUpPausedUntil.set(wallet, Date.now() + TOP_UP_PAUSE_MS);
-      break;
     }
-    log(`added test money to ${wallet.address}`);
+    await warn(`${wallet.address} is low on test money`);
+    if (fees < LOWEST_XLM) return 0n;
+    return pools < wanted ? pools : wanted;
   }
-  await warn(`${wallet.address} is low on test money`);
-  return false;
 }

@@ -90,8 +90,10 @@ const PARTS = [
         </p>
         <p>
           Trading in a price market also ends at least 5 minutes before the close. A purchase cannot push any
-          other range below a chance of one in a million, so a small pool may refuse a very large trade.{" "}
-          <Link href="/docs/selling">Selling before the result</Link> explains when money from a sale arrives.
+          other range below a chance of one in a million, so a small pool may refuse a very large trade. If
+          one range is already that low, the market refuses most trades until someone buys a little of it, and
+          $1 is enough. <Link href="/docs/selling">Selling before the result</Link> explains when money from a
+          sale arrives.
         </p>
       </>
     ),

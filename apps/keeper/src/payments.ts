@@ -1,5 +1,5 @@
-import type { Market } from "@fair-guess/kit/market";
-import { claim, withdrawPool } from "@fair-guess/kit/operation";
+import { type Market, PAID_TOGETHER } from "@fair-guess/kit/market";
+import { claimMany, withdrawPool } from "@fair-guess/kit/operation";
 import { readPositions, readTraders } from "@fair-guess/kit/read";
 import type { Wallet } from "@fair-guess/service-kit/wallet";
 
@@ -17,7 +17,7 @@ const refusedPools = new Map<number, number>();
 type Scan = { start: number; unpaid: string[] };
 const scans = new Map<number, Scan>();
 
-/** The next position to pay, or a pool to collect once all are paid. The market with the fewest open
+/** The next positions to pay, or a pool to collect once all are paid. The market with the fewest open
     positions goes first, so that one with thousands of them does not hold up the others. `wallet` pays only
     the network fees. */
 export function nextPayment(wallet: Wallet, markets: readonly Market[], isResting: IsResting): Next | null {
@@ -39,13 +39,13 @@ export function nextPayment(wallet: Wallet, markets: readonly Market[], isRestin
   return null;
 }
 
-/** The next step for a market that still owes payments: to pay a trader of the page that was read last, or
-    to read the next page. */
+/** The next step for a market that still owes payments: to pay traders of the page that was read last, or to
+    read the next page. */
 function nextInList(wallet: Wallet, market: Market, isResting: IsResting): Next | null {
   const item = `list ${market.id}`;
   const scan = scans.get(market.id);
   if (scan && scan.unpaid.length > 0)
-    return { kind: "job", items: [], run: () => payFirst(wallet, market.id, scan.unpaid) };
+    return { kind: "job", items: [], run: () => payNext(wallet, market.id, scan.unpaid) };
   if (scan && scan.start > 0 && scan.start < market.traders)
     return { kind: "job", items: [], run: () => readPage(market, scan) };
   /** Open positions after the last page mean that a payment failed, so all pages are read again. */
@@ -53,10 +53,10 @@ function nextInList(wallet: Wallet, market: Market, isResting: IsResting): Next 
   return { kind: "job", items: [item], run: () => readPage(market, { start: 0, unpaid: [] }) };
 }
 
-async function payFirst(wallet: Wallet, marketId: number, traders: string[]): Promise<void> {
-  const trader = traders.shift();
-  if (!trader) return;
-  await perform(wallet, `paid a position in market ${marketId}`, claim(chain.contractId, marketId, trader));
+async function payNext(wallet: Wallet, marketId: number, unpaid: string[]): Promise<void> {
+  const traders = unpaid.splice(0, PAID_TOGETHER);
+  const text = `paid positions in market ${marketId}: ${traders.length}`;
+  await perform(wallet, text, claimMany(chain.contractId, marketId, traders));
 }
 
 async function readPage(market: Market, scan: Scan): Promise<void> {

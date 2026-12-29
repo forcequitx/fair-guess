@@ -36,7 +36,7 @@ pub struct PriceSource {
     /// The feeds give dollars per unit. When this is true, the market follows units per dollar.
     pub inverted: bool,
     pub opening_rate: i128,
-    /// The first range is everything below this rate.
+    /// The first range is everything below this rate, which is a multiple of `step`.
     pub first_edge: i128,
     /// The ranges between the first and the last are this wide. Each includes its lower edge, and the
     /// last one has no upper edge.
@@ -82,7 +82,7 @@ pub struct Market {
     /// One for each range, as a part of 2^62. Together they are exactly 2^62.
     pub chances: Vec<u64>,
     pub backing: i128,
-    /// It falls in a straight line to zero at the close. See `Pool`.
+    /// It falls in a straight line to a tenth at the end of trading. See `Pool`.
     pub opening_depth: i128,
     pub opened_at: u64,
     pub trading_ends_at: u64,

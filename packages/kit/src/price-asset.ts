@@ -9,8 +9,8 @@ export const COINS = [
   { feed: "crypto", asset: "XLM", inverted: false, weekSpread: 9.7 },
 ] as const;
 
-/** `closeHour` is the hour, UTC, at which the feed of the currency moved on every workday of a measured
-    week. At other times it can stand still, and then a market is refunded. */
+/** `closeHour` is the hour, UTC, at which the feed of the currency usually moves on workdays. It can stand
+    still for some hours at any time. The contract refunds a market when that lasted 12 hours or longer. */
 export const CURRENCIES = [
   { feed: "currencies", asset: "EUR", inverted: false, weekSpread: 0.9, closeHour: 16 },
   { feed: "currencies", asset: "GBP", inverted: false, weekSpread: 0.9, closeHour: 11.5 },

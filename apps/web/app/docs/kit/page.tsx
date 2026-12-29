@@ -93,7 +93,8 @@ const PARTS = [
             <p>
               <code>send</code> builds the transaction, tries it out, asks the wallet for a signature and
               waits until the result is certain. <code>costLimit</code> takes what the trade will cost a
-              minute later, because the pool gets shallower with time, and adds 2% for other trades.
+              minute later, because the pool gets shallower with time. For other trades it adds 0.5%, or 2% in
+              a market of an hour or less.
             </p>
             <CodeBlock samples={[{ name: "send.ts", language: "typescript", code: KIT_SEND }]} />
             <Callout isWarning>

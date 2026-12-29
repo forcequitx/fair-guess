@@ -85,16 +85,20 @@ const PARTS = [
       <>
         <p>
           A refund returns to everyone exactly what they paid and did not get back yet, fees included. It is
-          possible in three cases:
+          possible in four cases:
         </p>
         <ul>
           <li>A price is still missing one hour after the close.</li>
-          <li>The prices before the close did not change at all, which points to a stopped source.</li>
+          <li>
+            All prices used are the same, and so was the price when trading ended. In a long market, the price
+            12 hours before the close takes the place of that one. The result would have been known too early.
+          </li>
+          <li>Reflector itself still fails seven days after the close.</li>
           <li>An event has no clear result.</li>
         </ul>
         <p>
           Anyone can start the refund of a price market. For an event, the Fair Guess server can start it
-          after the close, and anyone can once seven days have passed without a result.
+          after the close, and anyone can once 21 days have passed without a result.
         </p>
         <p>
           The pool goes back in full to the creator of the market. It earns no fees in a market that is

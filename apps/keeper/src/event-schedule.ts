@@ -64,12 +64,13 @@ const posts = (id: number, name: string, most: number): Series => ({
   leastDaysLeft: 0,
 });
 
-/** Questions Polymarket asks again and again. A series fits only if its answer is not published long
-    before the question ends. Home prices are, and so are Tesla's deliveries and the views of a video. */
+/** Questions Polymarket asks again and again. A series fits only if its answer is not known long before the
+    question ends, unlike home prices, Tesla's deliveries, the views of a video, and the posts of a month,
+    which can pass the highest range early. The result must also come soon after the end. For the opening
+    weekends of films it takes up to 17 days. */
 const SERIES: readonly Series[] = [
   posts(10816, "Elon Musk's posts in 2 days", 1),
   posts(10000, "Elon Musk's posts in a week", 2),
-  posts(10181, "Elon Musk's posts in a month", 1),
 
   weather(10005, "New York", "Fahrenheit"),
   weather(10728, "Miami", "Fahrenheit"),
@@ -104,7 +105,6 @@ const SERIES: readonly Series[] = [
   statistic(11847, "the US services index", "points"),
 
   { ...lastDayValue(12251, "US box office", "dollars"), most: 2 },
-  lastDayValue(46, "opening weekends", "dollars"),
   lastDayValue(11550, "the rent of an H200 chip", "dollars per hour"),
   lastDayValue(11647, "the rent of an H100 chip", "dollars per hour"),
   lastDayValue(11551, "the rent of a B200 chip", "dollars per hour"),

@@ -23,18 +23,25 @@ type Kind = Pick<PriceMarketTerms, "feed" | "asset" | "inverted"> & {
   backing: number;
   /** How far the price usually ends from where it started, in percent. */
   spread: number;
+  isRound?: boolean;
   /** `null` when it is too late for this round and too early for the next. */
   closesAt: (now: number) => number | null;
 };
 
 /** Markets that follow one another at round times. Each closes at a multiple of `period`, and trading
-    stops `closed` seconds before. In that time the contract waits for the prices that decide. */
-const ROUNDS: readonly { timeframe: Timeframe; period: number; closed: number; spread: number }[] = [
-  { timeframe: "5m", period: 5 * MINUTE, closed: 5 * MINUTE, spread: 0.3 },
-  { timeframe: "10m", period: 10 * MINUTE, closed: 5 * MINUTE, spread: 0.36 },
-  { timeframe: "15m", period: 15 * MINUTE, closed: 5 * MINUTE, spread: 0.4 },
-  { timeframe: "1h", period: HOUR, closed: 20 * MINUTE, spread: 0.8 },
+    stops `closed` seconds before. In that time the contract waits for the prices that decide. The shortest
+    rounds have the smallest pools, because the price of Reflector is old for the largest part of them. */
+const ROUNDS: readonly (Pick<Kind, "timeframe" | "spread" | "backing"> & {
+  period: number;
+  closed: number;
+})[] = [
+  { timeframe: "5m", period: 5 * MINUTE, closed: 5 * MINUTE, spread: 0.3, backing: 500 },
+  { timeframe: "10m", period: 10 * MINUTE, closed: 5 * MINUTE, spread: 0.36, backing: 500 },
+  { timeframe: "15m", period: 15 * MINUTE, closed: 5 * MINUTE, spread: 0.4, backing: 1_000 },
+  { timeframe: "1h", period: HOUR, closed: 20 * MINUTE, spread: 0.8, backing: 1_000 },
 ];
+/** In dollars. The contract accepts no smaller pool. */
+const SMALLEST_BACKING = 100;
 /** A round is left out when more than this part of its trading time has passed. */
 const LATEST_PART = 0.2;
 
@@ -50,11 +57,10 @@ const MONTH_SPREADS: Partial<Record<Currency["asset"], number>> = { MXN: 3.5, BR
 const KINDS: readonly Kind[] = [
   ...COINS.flatMap(({ weekSpread, ...coin }): Kind[] => {
     return [
-      ...ROUNDS.map(({ timeframe, spread, period, closed }) => ({
+      ...ROUNDS.map(({ period, closed, ...round }) => ({
         ...coin,
-        timeframe,
-        spread,
-        backing: 1_000,
+        ...round,
+        isRound: true,
         closesAt: (now: number) => roundClose(now, period, closed),
       })),
       {
@@ -115,14 +121,19 @@ export function nextOpening(markets: readonly Market[], creator: string, now: nu
   return Math.min(Infinity, ...moments.filter((moment) => moment > now));
 }
 
-/** A market of this kind with ranges around the latest rate. */
-export function priceMarketTerms({ kind, closesAt }: DueKind, rate: number): PriceMarketTerms {
-  const { feed, asset, inverted, backing, spread } = kind;
+/** A market of this kind with ranges around the latest rate. A round gets the smallest pool while
+    `isBraking`. */
+export function priceMarketTerms(
+  { kind, closesAt }: DueKind,
+  rate: number,
+  isBraking: boolean,
+): PriceMarketTerms {
+  const { feed, asset, inverted, backing, spread, isRound } = kind;
   return {
     feed,
     asset,
     inverted,
-    backing: toUnits(backing),
+    backing: toUnits(isBraking && isRound ? SMALLEST_BACKING : backing),
     closesAt,
     ...openingAround(rate, (rate * spread) / 100),
   };

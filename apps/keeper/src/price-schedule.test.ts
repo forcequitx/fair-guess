@@ -38,7 +38,7 @@ test("each kind always has a market to trade, and each market has the timeframe 
       const opensAt = announced.find(({ last }) => kindName(last) === name)?.opensAt;
       /** The site names the minute in which the next market opens. */
       if (opensAt !== undefined) assert.ok(Math.abs(now - opensAt) < MINUTE, `${name} at ${written(now)}`);
-      const terms = priceMarketTerms(due, 1);
+      const terms = priceMarketTerms(due, 1, false);
       const [opened_at, closes_at] = [now + 8, terms.closesAt];
       const duration = closes_at - opened_at;
       const deciding = duration < 30 * MINUTE ? 5 * MINUTE : duration < 24 * 60 * MINUTE ? 15 * MINUTE : 0;
@@ -66,12 +66,12 @@ test("each kind always has a market to trade, and each market has the timeframe 
 test("a market has between 7 and 30 ranges at any price", () => {
   for (const due of dueKinds([], KEEPER, at("2026-12-26T12:04:00Z"))) {
     for (const rate of [0.1154, 0.8033, 1.0704, 5.67, 19.99, 59.9, 1_571, 49_240, 123_456]) {
-      const { weights, backing } = priceMarketTerms(due, rate);
+      const { weights, backing } = priceMarketTerms(due, rate, false);
       assert.ok(
         weights.length >= 7 && weights.length <= 30,
         `${due.kind.asset} at ${rate}: ${weights.length}`,
       );
-      assert.ok(toNumber(backing) >= 1_000);
+      assert.ok(toNumber(backing) >= 500);
     }
   }
 });

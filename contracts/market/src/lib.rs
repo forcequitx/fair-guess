@@ -30,15 +30,23 @@ const MAX_BACKING: i128 = 100_000 * UNITS_PER_ONE;
 
 /// Leaves a price market at least three minutes to trade before its closing price comes about.
 const MIN_DURATION: u64 = 8 * 60;
-const MAX_DURATION: u64 = 90 * 24 * 60 * 60;
+const MAX_DURATION: u64 = 90 * DAY;
+const DAY: u64 = 24 * 60 * 60;
+
+/// The edges of the ranges have at most seven decimals, and rates have 14.
+const EDGE_UNIT: i128 = 10_000_000;
+/// The last edge can be this many times the opening rate.
+const HIGHEST_EDGE: i128 = 10;
 
 const MAX_TEXT_LENGTH: u32 = 200;
 const MAX_LABEL_LENGTH: u32 = 40;
 
 /// How long a missing price may still arrive before anyone can refund the market.
 const MISSING_PRICE_WAIT: u64 = 60 * 60;
+/// How long a feed that fails has to work again before anyone can refund the market.
+const FAILED_FEED_WAIT: u64 = 7 * DAY;
 /// How long the resolver has to post a result before anyone can refund the market.
-const MISSING_RESULT_WAIT: u64 = 7 * 24 * 60 * 60;
+const MISSING_RESULT_WAIT: u64 = 21 * DAY;
 
 const MAX_TRADERS_PER_PAGE: u32 = 100;
 
@@ -73,10 +81,10 @@ impl FairGuess {
             if !market.closes_at.is_multiple_of(price_feed::PRICE_INTERVAL) {
                 return Err(Error::CloseNotOnPriceTime);
             }
-            if first_edge <= 0 || step <= 0 {
+            let opening_rate = price_feed::opening_rate(&env, &settings, feed, &asset, inverted)?;
+            if !are_edges_valid(first_edge, step, market.weights.len(), opening_rate) {
                 return Err(Error::EdgesInvalid);
             }
-            let opening_rate = price_feed::opening_rate(&env, &settings, feed, &asset, inverted)?;
             let source = Source::Price(PriceSource { feed, asset, inverted, opening_rate, first_edge, step });
             let id = open_market(&env, &creator, source, &market.weights, market.backing, market.closes_at)?;
             opened.push_back(id);
@@ -200,55 +208,29 @@ impl FairGuess {
 
     /// Gives everyone back what they put in, fees included, when a market has no fair result.
     ///
-    /// Price markets: a price is still missing an hour after the close, or all prices are the same.
-    /// Event markets: the resolver decides after the close, and after 7 days anyone can.
+    /// Price markets: a price is still missing an hour after the close, the price stood still since
+    /// trading ended, or the feed still fails 7 days after the close.
+    /// Event markets: the resolver decides after the close, and after 21 days anyone can.
     pub fn void(env: Env, market_id: u32) -> Result<(), Error> {
-        let market = closed_market(&env, market_id)?;
-        let waited = env.ledger().timestamp() - market.closes_at;
-        match storage::source(&env, market_id)? {
-            Source::Price(source) => match closing_rate(&env, &market, &source) {
-                Ok(_) => return Err(Error::CanBeSettled),
-                Err(Error::PriceMissing) if waited < MISSING_PRICE_WAIT => return Err(Error::PriceMissing),
-                Err(_) => {}
-            },
-            Source::Event(_) => {
-                if waited < MISSING_RESULT_WAIT {
-                    storage::settings(&env).resolver.require_auth();
-                }
-            }
-        }
-        events::Refunded { market_id }.publish(&env);
-        finish(&env, market_id, market, Status::Refunded);
-        Ok(())
+        refund_market(&env, market_id)
+    }
+
+    /// Refunds several markets like `void`, and says for each whether it was refunded. An event market
+    /// that still needs the signature of the resolver stops the whole call.
+    pub fn void_many(env: Env, market_ids: Vec<u32>) -> Vec<bool> {
+        Vec::from_iter(&env, market_ids.iter().map(|id| refund_market(&env, id).is_ok()))
     }
 
     /// Pays a position to its trader, whoever calls this. If the trader cannot receive USDC, the money
     /// waits in the contract and this can be called again.
     pub fn claim(env: Env, market_id: u32, trader: Address) -> Result<i128, Error> {
-        let mut market = storage::market(&env, market_id)?;
-        let mut position = storage::position(&env, market_id, &trader).ok_or(Error::PositionNotFound)?;
-        if position.status == PositionStatus::Paid {
-            return Err(Error::AlreadyPaid);
-        }
-        if position.status == PositionStatus::Open {
-            position.payout = match market.status {
-                Status::Open => return Err(Error::NotFinished),
-                Status::Settled => trading::payout(&position, market.result),
-                Status::Refunded => trading::refund(&position),
-            };
-            market.vault -= position.payout;
-            market.unpaid_positions -= 1;
-            storage::save_market(&env, market_id, &market);
-        }
+        pay_position(&env, market_id, trader)
+    }
 
-        let amount = position.payout;
-        let contract = env.current_contract_address();
-        let delivered =
-            amount == 0 || matches!(usdc(&env).try_transfer(&contract, &trader, &amount), Ok(Ok(())));
-        position.status = if delivered { PositionStatus::Paid } else { PositionStatus::Waiting };
-        storage::save_position(&env, market_id, &trader, &position, market.closes_at);
-        events::Claimed { market_id, trader, amount, delivered }.publish(&env);
-        Ok(amount)
+    /// Pays several positions of a market like `claim`. One that cannot be paid now gives `None` and
+    /// does not hold up the others.
+    pub fn claim_many(env: Env, market_id: u32, traders: Vec<Address>) -> Vec<Option<i128>> {
+        Vec::from_iter(&env, traders.iter().map(|trader| pay_position(&env, market_id, trader).ok()))
     }
 
     /// Pays the rest of the pool to the creator, whoever calls this. It works only after every
@@ -349,6 +331,16 @@ fn is_question_valid(question: &EventSource) -> bool {
         && has_length(&question.unit, MAX_LABEL_LENGTH)
 }
 
+/// The ranges start at a multiple of their width, so that their edges are round numbers that every program
+/// shows without rounding.
+fn are_edges_valid(first_edge: i128, step: i128, ranges: u32, opening_rate: i128) -> bool {
+    if first_edge <= 0 || step <= 0 || step % EDGE_UNIT != 0 || first_edge % step != 0 {
+        return false;
+    }
+    let last_edge = step.saturating_mul(ranges.saturating_sub(2).into()).saturating_add(first_edge);
+    last_edge <= opening_rate.saturating_mul(HIGHEST_EDGE)
+}
+
 /// Saves a new market. The caller of this function collects its backing.
 fn open_market(
     env: &Env,
@@ -401,8 +393,7 @@ fn closed_market(env: &Env, market_id: u32) -> Result<Market, Error> {
 }
 
 fn closing_rate(env: &Env, market: &Market, source: &PriceSource) -> Result<i128, Error> {
-    let duration = market.closes_at - market.opened_at;
-    price_feed::closing_rate(env, &storage::settings(env), source, market.closes_at, duration)
+    price_feed::closing_rate(env, &storage::settings(env), source, market)
 }
 
 /// Every check comes before the first change, so `settle_many` can go on after an error.
@@ -418,6 +409,55 @@ fn settle_price(env: &Env, market_id: u32) -> Result<u32, Error> {
     events::PriceSettled { market_id, rate, result }.publish(env);
     finish(env, market_id, market, Status::Settled);
     Ok(result)
+}
+
+/// Every check comes before the first change, so `void_many` can go on after an error.
+fn refund_market(env: &Env, market_id: u32) -> Result<(), Error> {
+    let market = closed_market(env, market_id)?;
+    let waited = env.ledger().timestamp() - market.closes_at;
+    match storage::source(env, market_id)? {
+        Source::Price(source) => match closing_rate(env, &market, &source) {
+            Ok(_) => return Err(Error::CanBeSettled),
+            Err(Error::PriceMissing) if waited < MISSING_PRICE_WAIT => return Err(Error::PriceMissing),
+            Err(Error::FeedFailed) if waited < FAILED_FEED_WAIT => return Err(Error::FeedFailed),
+            Err(_) => {}
+        },
+        Source::Event(_) => {
+            if waited < MISSING_RESULT_WAIT {
+                storage::settings(env).resolver.require_auth();
+            }
+        }
+    }
+    events::Refunded { market_id }.publish(env);
+    finish(env, market_id, market, Status::Refunded);
+    Ok(())
+}
+
+/// Every check comes before the first change, so `claim_many` can go on after an error.
+fn pay_position(env: &Env, market_id: u32, trader: Address) -> Result<i128, Error> {
+    let mut market = storage::market(env, market_id)?;
+    let mut position = storage::position(env, market_id, &trader).ok_or(Error::PositionNotFound)?;
+    if position.status == PositionStatus::Paid {
+        return Err(Error::AlreadyPaid);
+    }
+    if position.status == PositionStatus::Open {
+        position.payout = match market.status {
+            Status::Open => return Err(Error::NotFinished),
+            Status::Settled => trading::payout(&position, market.result),
+            Status::Refunded => trading::refund(&position),
+        };
+        market.vault -= position.payout;
+        market.unpaid_positions -= 1;
+        storage::save_market(env, market_id, &market);
+    }
+
+    let amount = position.payout;
+    let contract = env.current_contract_address();
+    let delivered = amount == 0 || matches!(usdc(env).try_transfer(&contract, &trader, &amount), Ok(Ok(())));
+    position.status = if delivered { PositionStatus::Paid } else { PositionStatus::Waiting };
+    storage::save_position(env, market_id, &trader, &position, market.closes_at);
+    events::Claimed { market_id, trader, amount, delivered }.publish(env);
+    Ok(amount)
 }
 
 /// Saves the end of a market. Without positions the pool owes nothing, so it returns at once. If the

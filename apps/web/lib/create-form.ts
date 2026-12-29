@@ -29,8 +29,8 @@ export const ASSETS: Record<Feed, readonly [PriceAsset, ...PriceAsset[]]> = {
   currencies: CURRENCIES,
 };
 
-/** How far away the result can be. The feeds of currencies can stand still for hours, and a market without a
-    moving price is refunded, so currencies have no short lengths. */
+/** How far away the result can be. The feeds of currencies can stand still for hours, and a market whose price
+    did not move after trading ended is refunded, so currencies have no short lengths. */
 export const LENGTHS: Record<Feed, readonly { seconds: number; text: string }[]> = {
   crypto: [
     { seconds: 15 * MINUTE, text: "15 min" },

@@ -23,6 +23,7 @@ const CONTRACT_ERRORS = {
   34: "PriceFrozen",
   35: "CanBeSettled",
   36: "RangeNotFound",
+  37: "FeedFailed",
   40: "NotFinished",
   41: "AlreadyPaid",
   42: "PositionsUnpaid",

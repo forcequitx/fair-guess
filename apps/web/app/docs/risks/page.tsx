@@ -30,6 +30,11 @@ const PARTS = [
           risk: Fair Guess for its own markets, and the creator for a Community market.
         </p>
         <p>
+          On average, a pool loses to traders who know more than the forecast, for example because they follow
+          a faster price than Reflector. The pool gets shallower until trading ends, which makes late
+          knowledge worth less, but it does not remove this loss.
+        </p>
+        <p>
           A market cannot be changed or cancelled, and its pool cannot be taken out before the result.{" "}
           <Link href="/docs/create-a-market#example">Create a market</Link> shows what a pool can win and
           lose.
@@ -52,12 +57,13 @@ const PARTS = [
     title: "Result sources",
     content: (
       <p>
-        Price markets rely on Reflector. Event markets rely on Polymarket and on the Fair Guess server copying
-        the result correctly. Fair Guess also supplies the pools of event markets, so it could gain from a
-        wrong result. Every event market links to the original question for comparison. The creator of a
-        Community market cannot influence its result, which the contract reads from Reflector.{" "}
-        <Link href="/docs/results">Results and refunds</Link> describes both sources and when a market is
-        refunded.
+        Price markets rely on Reflector, whose owner can change its contract. If it stops answering, open
+        price markets wait and can be refunded seven days after their close. Event markets rely on Polymarket
+        and on the Fair Guess server copying the result correctly. Fair Guess also supplies the pools of event
+        markets, so it could gain from a wrong result. Every event market links to the original question for
+        comparison. The creator of a Community market cannot influence its result, which the contract reads
+        from Reflector. <Link href="/docs/results">Results and refunds</Link> describes both sources and when
+        a market is refunded.
       </p>
     ),
   },

@@ -61,7 +61,7 @@ const FINISH = [
   },
   {
     title: "Pay traders",
-    text: "Each click pays one position, so a market with five unpaid traders needs five clicks.",
+    text: "Each click pays up to 20 traders, so a market with 50 unpaid traders needs three clicks.",
   },
   {
     title: "Collect",
@@ -81,8 +81,9 @@ const PARTS = [
           and the money that traders lose.
         </p>
         <p>
-          The pool is also at risk. Traders who guess better than the market win their profit from it, and the
-          fees do not always make up for that.
+          The pool is also at risk. Traders who guess better than the market win their profit from it. In a
+          short market, someone who follows live prices can take a few percent of the pool on average. The
+          fees make up for that only when many others trade too.
         </p>
         <p>
           The page offers the price of Bitcoin, Ethereum, Solana, XRP and Stellar, and the rate of the euro,
@@ -172,9 +173,8 @@ const PARTS = [
         </p>
         <p>
           If the market has no valid result, every trader gets back what they paid, fees included. The creator
-          gets the whole pool back and earns nothing. This happens more often with currencies, because their
-          prices can stand still for hours. <Link href="/docs/results#refunds">Results and refunds</Link>{" "}
-          lists the cases.
+          gets the whole pool back and earns nothing. This can happen with currencies when their price stands
+          still for 12 hours. <Link href="/docs/results#refunds">Results and refunds</Link> lists the cases.
         </p>
       </>
     ),
@@ -212,6 +212,10 @@ const PARTS = [
           <li>A market cannot be changed or cancelled after it was created.</li>
           <li>The money of the pool cannot be taken out before the result.</li>
           <li>The market carries the label “Community” on its card and on its page.</li>
+          <li>
+            The list of markets shows the 10 newest open markets of each creator. Results shows only markets
+            that Fair Guess created. The portfolio has all of them.
+          </li>
           <li>
             <Link href="/docs/bill-protection">Bill protection</Link> uses only the markets that Fair Guess
             created itself.

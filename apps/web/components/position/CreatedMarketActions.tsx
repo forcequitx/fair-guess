@@ -37,8 +37,7 @@ export function CreatedMarketActions({ market, isReturned, now }: Props) {
   function renderNotice() {
     if (collectState.kind !== "idle")
       return <SendNotice state={collectState} doneText="Pool received in the wallet." />;
-    if (payState.kind !== "all-paid")
-      return <SendNotice state={payState} doneText="One position is settled." />;
+    if (payState.kind !== "all-paid") return <SendNotice state={payState} doneText="The traders are paid." />;
     return (
       <Notice isLive>
         <p>Every position of this market is already paid.</p>
