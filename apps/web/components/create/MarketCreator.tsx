@@ -86,7 +86,7 @@ export function MarketCreator() {
     return (
       <Placeholder
         icon={<ChartLineIcon size={28} aria-hidden />}
-        text={`There is no recent price for ${asset.asset}, so no market can be created on it right now. If this stays, the clock of this device may be wrong.`}
+        text={`There is no recent price for ${asset.asset}. Try again in a few minutes.`}
       />
     );
   }
@@ -129,7 +129,7 @@ export function MarketCreator() {
       <CreateFrame asset={asset} title={draft && marketTitle(draft)} ticket={ticket}>
         {renderPreview()}
       </CreateFrame>
-      <PoolNotice feed={asset.feed} />
+      <PoolNotice />
     </>
   );
 }

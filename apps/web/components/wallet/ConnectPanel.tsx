@@ -29,7 +29,7 @@ export function ConnectPanel() {
     setAsked(null);
     if (answer.ok) closeWalletDialog();
     else {
-      setProblem(`${wallet.name} did not share an address. Unlock it, allow the connection and try again.`);
+      setProblem(`${wallet.name} did not connect. Unlock it, allow this site and try again.`);
     }
   }
 
@@ -40,12 +40,10 @@ export function ConnectPanel() {
     setProblem(null);
     try {
       if (!(await startTestWallet())) {
-        setProblem(
-          "This browser blocks storage, so it could not keep a test wallet. Allow storage for this site and try again.",
-        );
+        setProblem("A test wallet needs storage. Allow it for this site.");
       }
     } catch {
-      setProblem("The test wallet could not be opened. Check the internet connection and try again.");
+      setProblem("The test wallet did not open. Try again in a moment.");
     }
     setIsOpening(false);
   }
@@ -58,9 +56,7 @@ export function ConnectPanel() {
             <FlaskIcon size={22} weight="fill" aria-hidden />
             Test wallet
           </h3>
-          <p className={styles.muted}>
-            Created in this browser and filled with free test money. No installation or sign-up.
-          </p>
+          <p className={styles.muted}>Created in this browser with free test money. No sign-up.</p>
         </div>
         <Button isWide isBusy={isOpening} onClick={() => void openTest()}>
           {hasTestWallet ? "Open the test wallet" : "Create a test wallet"}

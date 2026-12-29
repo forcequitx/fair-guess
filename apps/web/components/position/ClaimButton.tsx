@@ -53,7 +53,7 @@ export function ClaimButton({ marketId, isPaid = false }: Props) {
       <div className={styles.notice}>
         {!isPaid && !canReceive ? (
           <Notice tone="warning">
-            <p>This wallet does not accept test USDC yet. Add test money first, then collect the payout.</p>
+            <p>This wallet does not accept test USDC yet. Add test money first.</p>
           </Notice>
         ) : (
           <SendNotice state={state} doneText="Payout received in the wallet." />

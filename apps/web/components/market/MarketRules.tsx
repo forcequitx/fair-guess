@@ -15,9 +15,8 @@ import styles from "./MarketRules.module.css";
 
 function describePrice({ opened_at: opened, closes_at: closes }: Market): string {
   const count = pricesUsed(closes - opened);
-  if (count === 1) return "At the close, the contract reads the price from Reflector.";
-  const middle = count === 3 ? "middle one" : "average of the two in the middle";
-  return `At the close, the contract reads the last ${count} prices from Reflector, five minutes apart, sorts them by size and uses the ${middle}.`;
+  if (count === 1) return "The result is Reflector's price at the close.";
+  return `The result is the median of ${count} Reflector prices.`;
 }
 
 /** What decides the market, when, and the numbers it was opened with. */
@@ -26,7 +25,7 @@ export function MarketRules({ market }: { market: Market }) {
   const { text, link }: { text: string; link: ReactNode } =
     source.kind === "price"
       ? {
-          text: `${describePrice(market)} A range includes its lower end and not its upper end.`,
+          text: describePrice(market),
           link: (
             <ExternalLink href={contractUrl(source.feed === "currencies" ? CURRENCY_FEED : CRYPTO_FEED)}>
               View price source
@@ -34,17 +33,13 @@ export function MarketRules({ market }: { market: Market }) {
           ),
         }
       : {
-          text: "Polymarket decides the result. The Fair Guess server copies the winning range into the contract.",
+          text: "The Fair Guess server copies it from Polymarket.",
           link: <ExternalLink href={polymarketUrl(source.page)}>View question on Polymarket</ExternalLink>,
         };
 
   return (
     <div className={styles.rules}>
-      <p>
-        The result falls into one of the ranges. Each share of a choice that includes it pays $1, and all
-        other shares pay nothing. {text} Without a valid result, everyone gets back what they paid, fees
-        included.
-      </p>
+      <p>Each share pays $1 if the result is in its range. {text} Without one, everyone is refunded.</p>
       {link}
       <Facts
         facts={[

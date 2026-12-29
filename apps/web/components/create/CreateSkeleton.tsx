@@ -48,7 +48,7 @@ export function CreateSkeleton() {
           <ForecastChartSkeleton fillsHeight />
         </ForecastWithFacts>
       </CreateFrame>
-      <PoolNotice feed={asset.feed} />
+      <PoolNotice />
     </Loading>
   );
 }

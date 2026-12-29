@@ -75,9 +75,7 @@ export function AccountPanel({ wallet }: { wallet: Connected }) {
       {isDeleting && (
         <>
           <Notice tone="warning" isLive>
-            <p>
-              Deletion is permanent. The test money and open positions of this wallet cannot be recovered.
-            </p>
+            <p>This is permanent. The test money and open positions cannot be recovered.</p>
           </Notice>
           <Button variant="secondary" isWide onClick={() => leave(deleteTestWallet)}>
             Delete permanently

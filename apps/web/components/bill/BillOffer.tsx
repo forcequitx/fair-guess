@@ -27,11 +27,12 @@ import {
   usualCost,
 } from "@/lib/bill-form";
 import { formatDay, formatMoney } from "@/lib/format";
-import { assetName, formatEdge } from "@/lib/market-text";
+import { formatEdge } from "@/lib/market-text";
 import { useOwnPosition } from "@/lib/stellar/own-account";
 import { useQuote } from "@/lib/stellar/use-quote";
 import type { Trading } from "@/lib/stellar/use-trade";
 import { useAddress } from "@/lib/stellar/wallet";
+import { isSqueezed } from "@/lib/ticket";
 import { useRate } from "@/lib/use-known-markets";
 
 import styles from "./BillOffer.module.css";
@@ -141,31 +142,26 @@ export function BillOffer({ currency, title, market, trading, bill, paymentDay, 
       <div className={styles.notices}>
         {bill && !plan && !isDone && (
           <Notice>
-            <p>This budget is too small to lower the highest cost of the bill.</p>
+            <p>
+              {isSqueezed(market.chances)
+                ? "No protection fits right now. $1 on the least likely range makes room."
+                : "This budget is too small to lower the highest cost of the bill."}
+            </p>
           </Notice>
         )}
         {isExpensive && (
           <Notice tone="warning">
-            <p>
-              Earlier trades have made this protection expensive. At the usual moves of the{" "}
-              {assetName(currency)}, the same shares would cost about {formatMoney(usual)}.
-            </p>
+            <p>Earlier trades made this expensive. It usually costs about {formatMoney(usual)}.</p>
           </Notice>
         )}
         {bill && situation.shares.some((shares) => shares > 0) && (
           <Notice>
-            <p>
-              The shares that this wallet already holds count for this bill. For several bills, enter their
-              sum.
-            </p>
+            <p>Shares in this wallet already count. For several bills, enter their sum.</p>
           </Notice>
         )}
         {!closesOnTheDay && (
           <Notice tone="warning">
-            <p>
-              This market settles on {formatDay(market.closes_at)}, before the payment date. Later changes of
-              the rate are not covered.
-            </p>
+            <p>This market settles on {formatDay(market.closes_at)}. Later changes are not covered.</p>
           </Notice>
         )}
         <PayoutNotice />

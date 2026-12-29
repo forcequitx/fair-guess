@@ -11,7 +11,7 @@ export function Promotions({ isBeside = false }: { isBeside?: boolean }) {
     <div className={`${styles.promotions} ${isBeside ? styles.isBeside : ""}`}>
       <section className={`${styles.card} ${styles.main}`}>
         <h2>{SITE.tagline}</h2>
-        <p>One pool prices every range of the result, so one trade can cover any part of it.</p>
+        <p>One trade can cover any part of the forecast.</p>
         <Link href="/docs/fair-guess-101" className={styles.button}>
           <BookOpenTextIcon size={18} weight="fill" aria-hidden />
           How it works

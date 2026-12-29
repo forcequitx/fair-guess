@@ -12,6 +12,13 @@ export type TicketChoice = { action: TicketAction; span: Span };
 export type TicketPlan = { ok: true; estimate: Estimate; shares: number } | { ok: false; problem: string };
 
 const SMALLEST_PURCHASE = 1;
+/** Ten times the lowest chance that the contract accepts. */
+const SQUEEZED_CHANCE = 1e-5;
+
+/** Whether one of these ranges is so unlikely that the contract refuses most purchases of the others. */
+export function isSqueezed(chances: readonly number[]): boolean {
+  return Math.min(...chances) < SQUEEZED_CHANCE;
+}
 
 /** `NaN` when the text is not one plain number. A comma only separates thousands: many countries write
     one and a half as "1,5", which must not become 15. */
@@ -51,7 +58,9 @@ export function planTicket(situation: Situation, choice: TicketChoice, text: str
   if (number < SMALLEST_PURCHASE) return refuse(`Enter at least ${formatMoney(SMALLEST_PURCHASE)}.`);
   const most = mostToSpend(situation, ranges);
   if (number > most) {
-    return refuse(`This market can take at most ${formatMoney(Math.floor(most))} on this choice right now.`);
+    const limit = `This choice can take at most ${formatMoney(Math.floor(most))}.`;
+    const others = situation.pool.chances.filter((_, i) => !ranges.includes(i));
+    return refuse(isSqueezed(others) ? `${limit} $1 on the least likely range makes room.` : limit);
   }
   const estimate = buy(situation, ranges, number);
   return { ok: true, estimate, shares: estimate.orders[0]?.shares ?? 0 };

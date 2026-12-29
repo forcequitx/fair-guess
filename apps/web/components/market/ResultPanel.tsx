@@ -21,7 +21,7 @@ import styles from "./ResultPanel.module.css";
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
 /** When anyone may refund a market that still has no result. */
-const REFUND_AFTER = { price: HOUR, event: 7 * DAY };
+const REFUND_AFTER = { price: HOUR, event: 21 * DAY };
 
 /** What happened after trading closed, and what anyone can do if the keeper does not finish the market. */
 export function ResultPanel({ market, now }: { market: Market; now: number }) {
@@ -97,11 +97,11 @@ function describe(market: Market, now: number): string {
   const stage = stageOf(market, now);
   if (stage === "refunded") {
     return isPrice
-      ? "No valid price was available at the close. Everyone gets back what they paid, fees included."
-      : "No clear result was published. Everyone gets back what they paid, fees included.";
+      ? "No valid price at the close. Everyone gets their money back."
+      : "There was no clear result. Everyone gets their money back.";
   }
   if (stage !== "waiting") return `The result is due at ${formatTime(market.closes_at)}.`;
   return isPrice
-    ? "The market has closed. Settlement usually takes less than a minute and can also be started here."
-    : "The market has closed. The result follows once Polymarket has published it.";
+    ? "The result usually comes within a minute. It can also be started here."
+    : "The result comes once Polymarket has published it.";
 }
