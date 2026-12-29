@@ -25,6 +25,8 @@ type Props = {
 
 /** A column with almost no chance keeps this height, so the row of columns has no holes. */
 const LOWEST_COLUMN = 0.015;
+/** A finger that moves this far sideways chooses ranges. */
+const DRAG_PX = 8;
 
 /** The whole forecast, with one column for each range. Dragging over the columns, or moving the two
     handles under them, chooses neighbouring ranges. */
@@ -34,6 +36,8 @@ export function ForecastChart(props: Props) {
   const highest = Math.max(...chances);
   /** The column where the pointer went down. */
   const anchor = useRef<number | null>(null);
+  /** A finger on the columns that may still turn out to scroll the page. */
+  const touch = useRef<{ x: number; column: number } | null>(null);
   const [pointed, setPointed] = useState<number | null>(null);
   const nameOf = (range: number) => spanLabel(source, count, { first: range, last: range });
   const markAt = mark && placeOf(source, count, mark.rate);
@@ -44,22 +48,40 @@ export function ForecastChart(props: Props) {
   }
 
   function start(event: PointerEvent<HTMLDivElement>): void {
+    const column = columnAt(event);
+    setPointed(column);
     if (!onChange) return;
+    if (event.pointerType === "touch") {
+      touch.current = { x: event.clientX, column };
+      return;
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
-    anchor.current = columnAt(event);
-    onChange({ first: anchor.current, last: anchor.current });
+    anchor.current = column;
+    onChange({ first: column, last: column });
   }
 
   function follow(event: PointerEvent<HTMLDivElement>): void {
     const column = columnAt(event);
     setPointed(column);
+    if (touch.current && Math.abs(event.clientX - touch.current.x) >= DRAG_PX) {
+      anchor.current = touch.current.column;
+      touch.current = null;
+    }
     if (anchor.current === null) return;
     const next = { first: Math.min(anchor.current, column), last: Math.max(anchor.current, column) };
     if (next.first !== span?.first || next.last !== span.last) onChange?.(next);
   }
 
+  /** A finger that did not move sideways was a tap. */
   function release(): void {
+    if (touch.current) onChange?.({ first: touch.current.column, last: touch.current.column });
+    stop();
+  }
+
+  /** The browser cancels a touch when it scrolls the page with it, and that must not choose anything. */
+  function stop(): void {
     anchor.current = null;
+    touch.current = null;
   }
 
   return (
@@ -69,7 +91,7 @@ export function ForecastChart(props: Props) {
         onPointerDown={start}
         onPointerMove={follow}
         onPointerUp={release}
-        onPointerCancel={release}
+        onPointerCancel={stop}
         onPointerLeave={() => setPointed(null)}
         aria-hidden
       >

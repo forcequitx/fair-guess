@@ -65,7 +65,12 @@ export function ChanceChart({ points, ranges, nameOf }: Props) {
 
   return (
     <div className={styles.chart} aria-hidden>
-      <div className={styles.plot} onPointerMove={follow} onPointerLeave={() => setPointed(null)}>
+      <div
+        className={styles.plot}
+        onPointerDown={follow}
+        onPointerMove={follow}
+        onPointerLeave={() => setPointed(null)}
+      >
         {Array.from({ length: STEPS + 1 }, (_, i) => (
           <div key={i} className={styles.grid} style={{ bottom: `${(100 * i) / STEPS}%` }}>
             <span>{i * step}%</span>
